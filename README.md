@@ -286,6 +286,23 @@ Here the steps to follow:
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
+## Analog output controls
+
+Vimar `SS_Automation_OutputControl` devices (for example a Voltage Analogue
+Dimmer connected to a ventilation system) can be exposed as either a switch
+or a fan. The default remains a switch for backward compatibility.
+
+1. Open **Settings > Devices & services > VIMAR By-me Plus HUB > Configure**.
+2. Open **Analog output controls** and choose **Fan (speed control)** for the desired output.
+3. Submit the options; the integration reloads automatically.
+
+The fan exposes the configured analog output percentage and the minimum level
+reported by the gateway. Speed changes made in Vimar VIEW are reflected in Home
+Assistant. The analog output percentage is a setpoint, not measured fan RPM
+or airflow. When the fan is off, turn it on before setting a nonzero speed.
+Changing the entity domain may require updating dashboards and automations;
+Home Assistant may retain the old entity in its registry.
+
 ## Debugging
 To enable debug add this link on your Home Assistant config YAML:
 
