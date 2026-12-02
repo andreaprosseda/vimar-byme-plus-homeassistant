@@ -44,7 +44,8 @@
         "description": "Pick the section to configure.",
         "menu_options": {
           "counters": "Pulse counter type",
-          "realtime": "Real-time auto-refresh interval"
+          "realtime": "Real-time auto-refresh interval",
+          "output_control_domains": "Analog output controls"
         }
       },
       "counters": {
@@ -54,6 +55,10 @@
       "realtime": {
         "title": "Real-time auto-refresh interval",
         "description": "For each device with a real-time update button, set the interval (in seconds) at which the integration should automatically request fast updates from the gateway. 0 disables the auto-refresh for that device. Range: 0–{max_seconds}s. Detected buttons: {count}."
+      },
+      "output_control_domains": {
+        "title": "Analog output controls",
+        "description": "Choose the entity type for each analog output. Changing domain may change entity IDs."
       }
     }
   },

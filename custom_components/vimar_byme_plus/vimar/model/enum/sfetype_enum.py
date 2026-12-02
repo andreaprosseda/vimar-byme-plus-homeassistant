@@ -2,6 +2,8 @@ from enum import Enum
 
 
 class SfeType(Enum):
+    STATE_VALUE = "SFE_State_Value"
+    CMD_VALUE = "SFE_Cmd_Value"
     CMD_AMBIENT_SETPOINT = "SFE_Cmd_AmbientSetpoint"
     CMD_FAN_MODE = "SFE_Cmd_FanMode"
     CMD_FAN_SPEED = "SFE_Cmd_FanSpeed"
