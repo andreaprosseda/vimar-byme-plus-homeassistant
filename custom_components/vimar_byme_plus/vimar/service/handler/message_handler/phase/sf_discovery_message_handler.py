@@ -12,7 +12,7 @@ class SfDiscoveryMessageHandler(BaseMessageHandler):
     def handle_message(
         self, message: BaseRequestResponse, config: MessageSupportingValues
     ) -> BaseRequestResponse:
-        self.add_components(message)
+        self.collect_components(message, config.discovered_components)
 
         if config.sfcategory:
             log_info(
@@ -23,6 +23,7 @@ class SfDiscoveryMessageHandler(BaseMessageHandler):
             return self.get_sf_discovery_request(config)
 
         log_info(__name__, "SF Discovery Phase completed, sending Register Request...")
+        self.save_components(list(config.discovered_components.values()))
         return self.get_register_request(config)
 
     def get_sf_discovery_request(

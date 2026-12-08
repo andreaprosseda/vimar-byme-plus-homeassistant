@@ -4,6 +4,13 @@ from ...model.repository.user_component import UserComponent
 from ...model.repository.user_element import UserElement
 from .base_repo import BaseRepo
 
+INSERT_ELEMENTS = """
+    INSERT INTO elements
+        (enable, idcomponent, sfetype, value, updated)
+    VALUES
+        (?, ?, ?, ?, ?);
+"""
+
 
 class ElementRepo(BaseRepo):
     def __init__(self, connection: Connection):
@@ -63,13 +70,7 @@ class ElementRepo(BaseRepo):
 
     def _insert_all(self, elements: list[UserElement]):
         elements_data = [element.to_tuple() for element in elements]
-        query = """
-            INSERT INTO elements
-                (enable, idcomponent, sfetype, value, updated)
-            VALUES
-                (?, ?, ?, ?, ?);
-        """
-        self.execute(query, elements_data)
+        self.execute(INSERT_ELEMENTS, elements_data)
 
     def _update_all(self, elements: list[UserElement]):
         elements_data = [element.to_tuple_for_update() for element in elements]

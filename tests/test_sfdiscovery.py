@@ -43,7 +43,8 @@ def _message_handler() -> MessageHandler:
 def _fase_sfdiscovery() -> SfDiscoveryMessageHandler:
     """L'handler della fase, senza il database che aprirebbe il costruttore."""
     fase = SfDiscoveryMessageHandler.__new__(SfDiscoveryMessageHandler)
-    fase.add_components = lambda _messaggio: None
+    fase.collect_components = lambda _messaggio, _raccolta: None
+    fase.save_components = lambda _componenti: None
     fase.get_all_components = list
     fase.get_all_ambient_ids = lambda: [0]
     return fase
@@ -126,16 +127,12 @@ def test_dopo_l_ultima_categoria_si_passa_a_register():
 
 
 def test_i_componenti_delle_due_categorie_si_sommano():
-    """Il motivo per cui la PR esiste.
-
-    `clear_components()` si chiama UNA volta sola, in ambientdiscovery; poi
-    ogni risposta fa `add_components()`. Se una delle due usasse ancora
-    `replace_all`, la seconda tornata cancellerebbe la prima e i componenti
-    del Plant sparirebbero.
-    """
+    """Il motivo per cui la PR esiste: ogni risposta finisce nella raccolta,
+    nessuna sostituisce quella prima. Che la raccolta arrivi intera sul
+    database, e solo alla fine, lo prova `test_discovery_db.py`."""
     fase = _fase_sfdiscovery()
     raccolti: list[str] = []
-    fase.add_components = raccolti.append
+    fase.collect_components = lambda messaggio, _raccolta: raccolti.append(messaggio)
 
     handler = _message_handler()
     for categoria in SF_CATEGORIES:
@@ -164,7 +161,7 @@ def test_una_risposta_in_piu_fa_partire_una_register_anticipata():
     handler = _message_handler()
     fase = _fase_sfdiscovery()
     raccolti: list[str] = []
-    fase.add_components = raccolti.append
+    fase.collect_components = lambda messaggio, _raccolta: raccolti.append(messaggio)
 
     richieste = []
     # ambientdiscovery chiede la prima
@@ -180,6 +177,6 @@ def test_una_risposta_in_piu_fa_partire_una_register_anticipata():
     assert tipi == ["SfDiscoveryRequest", "RegisterRequest", "RegisterRequest"], tipi
     # nessuna categoria persa: entrambe sono state chieste
     assert raccolti == ["plant", "duplicato", "logicprogram"]
-    # e l'ultima register vede tutti i componenti, perche' add_components li
-    # ha accumulati prima che partisse
+    # e l'ultima register vede tutti i componenti, perche' la raccolta li ha
+    # accumulati prima che partisse
     assert isinstance(richieste[-1], RegisterRequest)

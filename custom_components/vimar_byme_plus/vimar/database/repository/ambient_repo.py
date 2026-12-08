@@ -1,7 +1,15 @@
-from sqlite3 import Connection
+from sqlite3 import Connection, Error
 
 from ...model.repository.user_ambient import UserAmbient
+from ...utils.logger import log_error
 from .base_repo import BaseRepo
+
+INSERT_AMBIENTS = """
+    INSERT INTO ambients
+        (dictKey, hash, idambient, idparent, name)
+    VALUES
+        (?, ?, ?, ?, ?);
+"""
 
 
 class AmbientRepo(BaseRepo):
@@ -29,8 +37,21 @@ class AmbientRepo(BaseRepo):
         return record if record else []
 
     def replace_all(self, ambients: list[UserAmbient]):
-        self.delete_all()
-        self.insert_all(ambients)
+        """Swap the whole set in ONE transaction, as ComponentRepo does.
+
+        Components are read joined with their ambient: an empty ambients
+        table hides every component exactly as an empty components table
+        would, and the next start creates no entity.
+        """
+        ambients_data = [ambient.to_tuple() for ambient in ambients]
+        try:
+            # The context manager commits on success and rolls back on error.
+            with self._connection:
+                cursor = self._connection.cursor()
+                cursor.execute("DELETE FROM ambients;")
+                cursor.executemany(INSERT_AMBIENTS, ambients_data)
+        except Error as e:
+            log_error(__name__, f"Ambients not replaced, previous set kept: {e}")
 
     def delete_all(self):
         query = "DELETE FROM ambients;"
@@ -38,13 +59,7 @@ class AmbientRepo(BaseRepo):
 
     def insert_all(self, ambients: list[UserAmbient]):
         ambients_data = [ambient.to_tuple() for ambient in ambients]
-        query = """
-            INSERT INTO ambients
-                (dictKey, hash, idambient, idparent, name)
-            VALUES
-                (?, ?, ?, ?, ?);
-        """
-        self.execute(query, ambients_data)
+        self.execute(INSERT_AMBIENTS, ambients_data)
 
     def get_name_by_id(self, idambient: int) -> str:
         query = "SELECT name FROM ambients WHERE idambient = ?;"

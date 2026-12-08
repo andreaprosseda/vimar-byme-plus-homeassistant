@@ -46,13 +46,23 @@ class BaseMessageHandler(HandlerInterface):
         log_info(__name__, f"Ambients retrieved: {len(ambients)}")
         self._ambient_repo.replace_all(ambients)
 
-    def clear_components(self):
-        self._component_repo.delete_all()
+    def collect_components(
+        self, response: dict, discovered: dict[int, UserComponent]
+    ) -> None:
+        """Gather the components of one sfdiscovery response, in memory.
 
-    def add_components(self, response: dict):
+        Nothing is written here: the table is replaced only when the last
+        category has answered (see save_components). Keyed by idsf, so a
+        response the gateway repeats replaces its own components instead of
+        adding a second copy of each.
+        """
         components = UserComponent.list_from_response(response)
         log_info(__name__, f"Components retrieved: {len(components)}")
-        self._component_repo.insert_all(components)
+        for component in components:
+            discovered[component.idsf] = component
+
+    def save_components(self, components: list[UserComponent]) -> None:
+        self._component_repo.replace_all(components)
 
     def save_component_changes(self, request: dict):
         components = UserComponent.list_from_request(request)

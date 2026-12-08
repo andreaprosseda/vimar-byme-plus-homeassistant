@@ -1,6 +1,7 @@
 from ....model.component.vimar_action import VimarAction
 from ....model.enum.integration_phase import IntegrationPhase
 from ....model.gateway.gateway_info import GatewayInfo
+from ....model.repository.user_component import UserComponent
 from ....model.web_socket.base_request import BaseRequest
 from ....model.web_socket.base_request_response import BaseRequestResponse
 from ....model.web_socket.base_response import BaseResponse
@@ -44,6 +45,7 @@ class MessageHandler:
     _last_msgid: int
     _token: str
     _pending_sf_categories: list[str]
+    _discovered_components: dict[int, UserComponent]
 
     def __init__(self, gateway_info: GatewayInfo) -> None:
         self._gateway_info = gateway_info
@@ -51,6 +53,9 @@ class MessageHandler:
         self._last_msgid = -1
         self._token = get_session_token()
         self._pending_sf_categories = list(SF_CATEGORIES)
+        # Phase handlers are built anew for every message, so what the
+        # discovery gathers across responses has to live here.
+        self._discovered_components = {}
 
     def start_session_phase(self) -> BaseRequest:
         phase = IntegrationPhase.INIT
@@ -93,6 +98,7 @@ class MessageHandler:
         self._last_msgid = -1
         self._token = get_session_token()
         self._pending_sf_categories = list(SF_CATEGORIES)
+        self._discovered_components = {}
 
     def _get_phase(self, message: BaseRequestResponse) -> IntegrationPhase:
         return IntegrationPhase.get(message.function)
@@ -144,6 +150,7 @@ class MessageHandler:
             actions=args[0] if args else [],
             idsf=args[0] if args else [],
             sfcategory=self._take_sf_category(phase),
+            discovered_components=self._discovered_components,
         )
 
     def _get_handler(self, phase: IntegrationPhase) -> HandlerInterface:
