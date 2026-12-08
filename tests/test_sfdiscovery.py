@@ -1,0 +1,143 @@
+"""La coda delle `sfcategory` nel discovery (PR #94).
+
+Il gateway onora SOLO la prima `sfcategory` di una `sfdiscovery` e ignora in
+silenzio le altre. Misurato sul campo: chiedendo
+`args=[Plant, LogicProgram]` tornano 153 funzioni e nessun programma logico,
+mentre chiedendo `args=[LogicProgram]` da solo ne tornano 13. Da qui la coda:
+una categoria per richiesta, e `register` solo quando sono finite.
+
+Qui si verifica la coda e non il protocollo: `MessageHandler.__init__` non
+tocca il database (assegna campi e genera un token casuale), quindi si
+costruisce per davvero. Gli handler di fase invece aprono il SQLite del
+gateway nel costruttore, e si istanziano con `__new__` — come in
+`test_action_handlers.py` — perche' la scelta della richiesta successiva non
+dipende da nulla di quello che il database contiene.
+"""
+
+from __future__ import annotations
+
+from vimar.model.enum.integration_phase import IntegrationPhase
+from vimar.model.gateway.gateway_info import GatewayInfo
+from vimar.model.web_socket.request.register_request import RegisterRequest
+from vimar.model.web_socket.request.sf_discovery_request import SfDiscoveryRequest
+from vimar.service.handler.message_handler.message_handler import (
+    SF_CATEGORIES,
+    MessageHandler,
+)
+from vimar.service.handler.message_handler.phase.sf_discovery_message_handler import (
+    SfDiscoveryMessageHandler,
+)
+
+
+def _message_handler() -> MessageHandler:
+    gateway = GatewayInfo(
+        address="192.168.1.99",
+        port="20000",
+        deviceuid="TESTBENCH0000",
+        plantname="Banco",
+        protocolversion="3.0",
+    )
+    return MessageHandler(gateway)
+
+
+def _fase_sfdiscovery() -> SfDiscoveryMessageHandler:
+    """L'handler della fase, senza il database che aprirebbe il costruttore."""
+    fase = SfDiscoveryMessageHandler.__new__(SfDiscoveryMessageHandler)
+    fase.add_components = lambda _messaggio: None
+    fase.get_all_components = list
+    fase.get_all_ambient_ids = lambda: [0]
+    return fase
+
+
+def _categoria_chiesta(
+    handler: MessageHandler, phase: IntegrationPhase = IntegrationPhase.SF_DISCOVERY
+) -> str | None:
+    """La `sfcategory` che finisce nella richiesta costruita per questa fase.
+
+    E' quello che fa `message_received`: un config per ogni messaggio, e
+    l'handler di fase ci legge dentro la categoria da chiedere.
+    """
+    return handler._get_supporting_config(phase).sfcategory
+
+
+def test_ogni_categoria_viene_chiesta_una_volta_sola():
+    """Una categoria per richiesta, nell'ordine dichiarato — e una sola volta,
+    qualunque sia il numero di risposte `sfdiscovery` che arrivano.
+
+    Il gateway puo' mandarne due per la stessa richiesta, o un messaggio
+    residuo della sessione precedente puo' arrivare dopo la riconnessione.
+    Se la coda avanzasse contando le risposte, una risposta in piu'
+    consumerebbe una categoria mai chiesta: le sue funzioni non arriverebbero
+    mai, e senza nessun errore visibile. La categoria si consuma quando viene
+    CHIESTA, non quando viene risposta, e il conto delle risposte non entra
+    nella decisione.
+    """
+    handler = _message_handler()
+
+    # La prima la chiede l'ambientdiscovery, le altre le risposte successive.
+    chieste = [_categoria_chiesta(handler, IntegrationPhase.AMBIENT_DISCOVERY)]
+    for _ in range(len(SF_CATEGORIES) + 2):
+        chieste.append(_categoria_chiesta(handler))
+
+    assert [c for c in chieste if c] == list(SF_CATEGORIES)
+
+
+def test_le_altre_fasi_non_consumano_categorie():
+    """Un keepalive o un changestatus in mezzo al discovery non deve togliere
+    nulla dalla coda: solo chi costruisce una `sfdiscovery` la consuma."""
+    handler = _message_handler()
+    assert (
+        _categoria_chiesta(handler, IntegrationPhase.AMBIENT_DISCOVERY)
+        == SF_CATEGORIES[0]
+    )
+
+    _categoria_chiesta(handler, IntegrationPhase.CHANGE_STATUS)
+    _categoria_chiesta(handler, IntegrationPhase.KEEP_ALIVE)
+
+    assert _categoria_chiesta(handler) == SF_CATEGORIES[1]
+
+
+def test_finche_restano_categorie_si_chiede_ancora_sfdiscovery():
+    """Con una categoria ancora in coda l'handler non deve mandare register, o
+    le funzioni di quella categoria non arriverebbero mai."""
+    handler = _message_handler()
+    _categoria_chiesta(handler, IntegrationPhase.AMBIENT_DISCOVERY)
+
+    config = handler._get_supporting_config(IntegrationPhase.SF_DISCOVERY)
+    richiesta = _fase_sfdiscovery().handle_message(None, config)
+
+    assert isinstance(richiesta, SfDiscoveryRequest)
+    assert config.sfcategory == SF_CATEGORIES[1]
+
+
+def test_dopo_l_ultima_categoria_si_passa_a_register():
+    """Finite le categorie `sfcategory` e' None, ed e' questo che fa passare
+    l'handler da sfdiscovery a register."""
+    handler = _message_handler()
+    _categoria_chiesta(handler, IntegrationPhase.AMBIENT_DISCOVERY)
+    for _ in range(len(SF_CATEGORIES) - 1):
+        _categoria_chiesta(handler)
+
+    config = handler._get_supporting_config(IntegrationPhase.SF_DISCOVERY)
+    assert config.sfcategory is None
+    assert isinstance(_fase_sfdiscovery().handle_message(None, config), RegisterRequest)
+
+
+def test_i_componenti_delle_due_categorie_si_sommano():
+    """Il motivo per cui la PR esiste.
+
+    `clear_components()` si chiama UNA volta sola, in ambientdiscovery; poi
+    ogni risposta fa `add_components()`. Se una delle due usasse ancora
+    `replace_all`, la seconda tornata cancellerebbe la prima e i componenti
+    del Plant sparirebbero.
+    """
+    fase = _fase_sfdiscovery()
+    raccolti: list[str] = []
+    fase.add_components = raccolti.append
+
+    handler = _message_handler()
+    for categoria in SF_CATEGORIES:
+        config = handler._get_supporting_config(IntegrationPhase.SF_DISCOVERY)
+        fase.handle_message(f"componenti-{categoria}", config)
+
+    assert raccolti == [f"componenti-{c}" for c in SF_CATEGORIES]

@@ -23,10 +23,19 @@ from .phase.session_message_handler import SessionMessageHandler
 from .phase.sf_discovery_message_handler import SfDiscoveryMessageHandler
 from .phase.unknown_message_handler import UnknownMessageHandler
 
-# The gateway honours only the FIRST sfcategory of an sfdiscovery
-# request and silently ignores the remaining ones, so every category has
-# to be asked for in its own request.
+# The gateway honours only the FIRST sfcategory of an sfdiscovery request and
+# silently ignores the remaining ones, so every category has to be asked for in
+# its own request. Measured on a real plant: asking args=[Plant, LogicProgram]
+# returns 153 functions and no logic program at all, while asking
+# args=[LogicProgram] alone returns 13 of them.
 SF_CATEGORIES: tuple[str, ...] = ("Plant", "LogicProgram")
+
+# The phases whose handler builds an sfdiscovery request: ambientdiscovery sends
+# the first one, and every sfdiscovery response sends the next until the queue
+# runs out. No other phase may consume a category.
+SF_DISCOVERY_SENDERS: frozenset[IntegrationPhase] = frozenset(
+    {IntegrationPhase.AMBIENT_DISCOVERY, IntegrationPhase.SF_DISCOVERY}
+)
 
 
 class MessageHandler:
@@ -68,16 +77,15 @@ class MessageHandler:
         return self.message_from_phase(phase, idsf)
 
     def message_from_phase(self, phase: IntegrationPhase, *args) -> BaseRequestResponse:
-        config = self._get_supporting_config(*args)
+        config = self._get_supporting_config(phase, *args)
         handler = self._get_handler(phase)
         return handler.handle_message(None, config)
 
     def message_received(self, message: BaseRequestResponse) -> BaseRequestResponse:
         phase = self._get_phase(message)
-        self._complete_sf_category_if_needed(phase)
         self._save_msgid_if_needed(message)
         self._save_token_if_needed(phase, message)
-        config = self._get_supporting_config()
+        config = self._get_supporting_config(phase)
         handler = self._get_handler(phase)
         return handler.handle_message(message, config)
 
@@ -89,16 +97,22 @@ class MessageHandler:
     def _get_phase(self, message: BaseRequestResponse) -> IntegrationPhase:
         return IntegrationPhase.get(message.function)
 
-    def _complete_sf_category_if_needed(self, phase: IntegrationPhase):
-        """Drop the category whose sfdiscovery response just arrived."""
-        if phase == IntegrationPhase.SF_DISCOVERY and self._pending_sf_categories:
-            self._pending_sf_categories.pop(0)
+    def _take_sf_category(self, phase: IntegrationPhase) -> str | None:
+        """Take the category the sfdiscovery built for this phase will ask for.
 
-    def _next_sf_category(self) -> str | None:
-        """Return the category the next sfdiscovery has to ask for."""
-        if not self._pending_sf_categories:
+        A category is consumed when it is ASKED, not when it is answered, so
+        the number of sfdiscovery messages that come back never enters the
+        decision: each category in SF_CATEGORIES is asked exactly once, and
+        None means the queue is empty and the handler moves on to register.
+
+        Counting responses instead would skip a category whenever one arrived
+        twice — the gateway repeating itself, or a message left over from the
+        previous session landing after a reconnect. The skipped category is
+        never asked for and its functions never arrive, with nothing logged.
+        """
+        if phase not in SF_DISCOVERY_SENDERS or not self._pending_sf_categories:
             return None
-        return self._pending_sf_categories[0]
+        return self._pending_sf_categories.pop(0)
 
     def _save_msgid_if_needed(self, message: BaseRequestResponse):
         if message.msgid:
@@ -110,7 +124,9 @@ class MessageHandler:
         if phase == IntegrationPhase.ATTACH and isinstance(message, BaseResponse):
             self._token = message.result[0]["token"]
 
-    def _get_supporting_config(self, *args) -> MessageSupportingValues:
+    def _get_supporting_config(
+        self, phase: IntegrationPhase, *args
+    ) -> MessageSupportingValues:
         return MessageSupportingValues(
             ip_address=self._gateway_info.address,
             target=self._gateway_info.deviceuid,
@@ -119,7 +135,7 @@ class MessageHandler:
             protocol_version=self._gateway_info.protocolversion,
             actions=args[0] if args else [],
             idsf=args[0] if args else [],
-            sfcategory=self._next_sf_category(),
+            sfcategory=self._take_sf_category(phase),
         )
 
     def _get_handler(self, phase: IntegrationPhase) -> HandlerInterface:
