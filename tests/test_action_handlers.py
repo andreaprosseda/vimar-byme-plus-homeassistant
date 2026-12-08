@@ -137,7 +137,7 @@ def test_frangisole_set_position_non_tocca_le_lamelle():
     assert _coppie(azioni) == [(SfeType.CMD_SHUTTER.value, "30")]
 
 
-# ── I valori numerici scrivibili: #95 e #101 ─────────────────────────────────
+# ── I valori numerici scrivibili: #95 ─────────────────────────────────────
 #
 # `_action` applica `str(value)` sul risultato, quindi il formato lo decide
 # l'action handler. E' lo stesso punto in cui la #87 si era rotta: Home
@@ -174,38 +174,6 @@ def test_il_setpoint_umidita_al_massimo_resta_nel_range():
     componente = _Componente(id="1042_humidity_setpoint", main_id="1042")
     azioni = handler.get_actions(componente, ActionType.SET_NUMBER_VALUE, 100)
     assert _coppie(azioni) == [(SfeType.CMD_HUMIDITY_SETPOINT.value, "100.0")]
-
-
-def test_il_livello_analogico_viene_inviato_intero():
-    """Review Focus 2 — `SFE_Cmd_Value` e' integer step 1.
-
-    Mandare "50.5" su un elemento dichiarato intero fa rispondere il gateway
-    IP_CONNECTOR_ERR_ELEMENT_VALUE.
-    """
-    from vimar.service.handler.action_handler.automation.ss_automation_output_control_action_handler import (
-        SsAutomationOutputControlActionHandler,
-    )
-
-    handler = _handler(SsAutomationOutputControlActionHandler)
-    componente = _Componente(id="1042_value", main_id="1042")
-    azioni = handler.get_actions(componente, ActionType.SET_NUMBER_VALUE, 50.5)
-    assert _coppie(azioni) == [(SfeType.CMD_VALUE.value, "51")]
-
-
-def test_il_livello_analogico_non_scende_sotto_il_minimo_dichiarato():
-    """Review Focus 5 — `SFE_State_MinimumDimmingValue` alza il pavimento.
-
-    Il minimo viaggia sul componente, non si rilegge dal database: l'handler
-    costruisce il messaggio, non interroga il gateway.
-    """
-    from vimar.service.handler.action_handler.automation.ss_automation_output_control_action_handler import (
-        SsAutomationOutputControlActionHandler,
-    )
-
-    handler = _handler(SsAutomationOutputControlActionHandler)
-    componente = _Componente(id="1042_value", main_id="1042", native_min_value=20)
-    azioni = handler.get_actions(componente, ActionType.SET_NUMBER_VALUE, 5)
-    assert _coppie(azioni) == [(SfeType.CMD_VALUE.value, "20")]
 
 
 # ── Il dispatch vero, non l'handler scelto a mano ────────────────────────────

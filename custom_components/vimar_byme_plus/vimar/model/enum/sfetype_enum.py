@@ -84,9 +84,7 @@ class SfeType(Enum):
     STATE_BRIGHTNESS = "SFE_State_Brightness"
     STATE_HSV = "SFE_State_HSV"
     STATE_RGB = "SFE_State_RGB"
-    CMD_VALUE = "SFE_Cmd_Value"
     STATE_MINIMUM_DIMMING_VALUE = "SFE_State_MinimumDimmingValue"
-    STATE_VALUE = "SFE_State_Value"
     STATE_MIXING_WHITE_VALUE = "SFE_State_MixingWhiteValue"
 
     STATE_EXTERNAL_TEMPERATURE = "SFE_State_ExternalTemperature"
