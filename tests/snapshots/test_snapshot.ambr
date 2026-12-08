@@ -185,7 +185,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1090',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1087',
     'unit_of_measurement': None,
   })
 # ---
@@ -789,7 +789,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1095_start_stop',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1092_start_stop',
     'unit_of_measurement': None,
   })
 # ---
@@ -839,7 +839,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1095_skip',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1092_skip',
     'unit_of_measurement': None,
   })
 # ---
@@ -5444,242 +5444,6 @@
     'state': 'off',
   })
 # ---
-# name: test_ogni_entita_del_master_db[number.automazioni_uscita_a_meta_level-registry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': dict({
-      <NumberEntityCapabilityAttribute.MAX: 'max'>: 100,
-      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0,
-      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
-      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
-    }),
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ANY>,
-    'device_class': None,
-    'device_id': <ANY>,
-    'disabled_by': None,
-    'domain': 'number',
-    'entity_category': None,
-    'entity_id': 'number.automazioni_uscita_a_meta_level',
-    'has_entity_name': False,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'uscita_a_meta - Level',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'uscita_a_meta - Level',
-    'platform': 'vimar_byme_plus',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1087_value',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_ogni_entita_del_master_db[number.automazioni_uscita_a_meta_level-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'uscita_a_meta - Level',
-      <NumberEntityCapabilityAttribute.MAX: 'max'>: 100,
-      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0,
-      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
-      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
-    }),
-    'context': <ANY>,
-    'entity_id': 'number.automazioni_uscita_a_meta_level',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': '50.0',
-  })
-# ---
-# name: test_ogni_entita_del_master_db[number.automazioni_uscita_al_minimo_level-registry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': dict({
-      <NumberEntityCapabilityAttribute.MAX: 'max'>: 100,
-      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0,
-      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
-      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
-    }),
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ANY>,
-    'device_class': None,
-    'device_id': <ANY>,
-    'disabled_by': None,
-    'domain': 'number',
-    'entity_category': None,
-    'entity_id': 'number.automazioni_uscita_al_minimo_level',
-    'has_entity_name': False,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'uscita_al_minimo - Level',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'uscita_al_minimo - Level',
-    'platform': 'vimar_byme_plus',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1086_value',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_ogni_entita_del_master_db[number.automazioni_uscita_al_minimo_level-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'uscita_al_minimo - Level',
-      <NumberEntityCapabilityAttribute.MAX: 'max'>: 100,
-      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0,
-      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
-      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
-    }),
-    'context': <ANY>,
-    'entity_id': 'number.automazioni_uscita_al_minimo_level',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': '0.0',
-  })
-# ---
-# name: test_ogni_entita_del_master_db[number.automazioni_uscita_con_minimo_dichiarato_level-registry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': dict({
-      <NumberEntityCapabilityAttribute.MAX: 'max'>: 100,
-      <NumberEntityCapabilityAttribute.MIN: 'min'>: 20.0,
-      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
-      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
-    }),
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ANY>,
-    'device_class': None,
-    'device_id': <ANY>,
-    'disabled_by': None,
-    'domain': 'number',
-    'entity_category': None,
-    'entity_id': 'number.automazioni_uscita_con_minimo_dichiarato_level',
-    'has_entity_name': False,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'uscita_con_minimo_dichiarato - Level',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'uscita_con_minimo_dichiarato - Level',
-    'platform': 'vimar_byme_plus',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1088_value',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_ogni_entita_del_master_db[number.automazioni_uscita_con_minimo_dichiarato_level-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'uscita_con_minimo_dichiarato - Level',
-      <NumberEntityCapabilityAttribute.MAX: 'max'>: 100,
-      <NumberEntityCapabilityAttribute.MIN: 'min'>: 20.0,
-      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
-      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
-    }),
-    'context': <ANY>,
-    'entity_id': 'number.automazioni_uscita_con_minimo_dichiarato_level',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': '30.0',
-  })
-# ---
-# name: test_ogni_entita_del_master_db[number.automazioni_uscita_in_rampa_level-registry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': dict({
-      <NumberEntityCapabilityAttribute.MAX: 'max'>: 100,
-      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0,
-      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
-      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
-    }),
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ANY>,
-    'device_class': None,
-    'device_id': <ANY>,
-    'disabled_by': None,
-    'domain': 'number',
-    'entity_category': None,
-    'entity_id': 'number.automazioni_uscita_in_rampa_level',
-    'has_entity_name': False,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'uscita_in_rampa - Level',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'uscita_in_rampa - Level',
-    'platform': 'vimar_byme_plus',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1089_value',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_ogni_entita_del_master_db[number.automazioni_uscita_in_rampa_level-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'uscita_in_rampa - Level',
-      <NumberEntityCapabilityAttribute.MAX: 'max'>: 100,
-      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0,
-      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
-      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
-    }),
-    'context': <ANY>,
-    'entity_id': 'number.automazioni_uscita_in_rampa_level',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'unknown',
-  })
-# ---
 # name: test_ogni_entita_del_master_db[number.clima_clima_umidita_con_soglia_scrivibile_humidity_setpoint-registry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -8138,7 +7902,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1095_sensor',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1092_sensor',
     'unit_of_measurement': None,
   })
 # ---
@@ -9702,7 +9466,7 @@
     'state': 'off',
   })
 # ---
-# name: test_ogni_entita_del_master_db[switch.automazioni_uscita_a_meta-registry]
+# name: test_ogni_entita_del_master_db[switch.automazioni_controllo_uscita-registry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -9716,7 +9480,7 @@
     'disabled_by': None,
     'domain': 'switch',
     'entity_category': None,
-    'entity_id': 'switch.automazioni_uscita_a_meta',
+    'entity_id': 'switch.automazioni_controllo_uscita',
     'has_entity_name': False,
     'hidden_by': None,
     'icon': None,
@@ -9724,63 +9488,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'uscita_a_meta',
+    'object_id_base': 'controllo_uscita',
     'options': dict({
     }),
     'original_device_class': 'switch',
     'original_icon': None,
-    'original_name': 'uscita_a_meta',
-    'platform': 'vimar_byme_plus',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1087',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_ogni_entita_del_master_db[switch.automazioni_uscita_a_meta-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'switch',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'uscita_a_meta',
-    }),
-    'context': <ANY>,
-    'entity_id': 'switch.automazioni_uscita_a_meta',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'on',
-  })
-# ---
-# name: test_ogni_entita_del_master_db[switch.automazioni_uscita_al_minimo-registry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ANY>,
-    'device_class': None,
-    'device_id': <ANY>,
-    'disabled_by': None,
-    'domain': 'switch',
-    'entity_category': None,
-    'entity_id': 'switch.automazioni_uscita_al_minimo',
-    'has_entity_name': False,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'uscita_al_minimo',
-    'options': dict({
-    }),
-    'original_device_class': 'switch',
-    'original_icon': None,
-    'original_name': 'uscita_al_minimo',
+    'original_name': 'controllo_uscita',
     'platform': 'vimar_byme_plus',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -9790,116 +9503,14 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_ogni_entita_del_master_db[switch.automazioni_uscita_al_minimo-state]
+# name: test_ogni_entita_del_master_db[switch.automazioni_controllo_uscita-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'switch',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'uscita_al_minimo',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'controllo_uscita',
     }),
     'context': <ANY>,
-    'entity_id': 'switch.automazioni_uscita_al_minimo',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'off',
-  })
-# ---
-# name: test_ogni_entita_del_master_db[switch.automazioni_uscita_con_minimo_dichiarato-registry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ANY>,
-    'device_class': None,
-    'device_id': <ANY>,
-    'disabled_by': None,
-    'domain': 'switch',
-    'entity_category': None,
-    'entity_id': 'switch.automazioni_uscita_con_minimo_dichiarato',
-    'has_entity_name': False,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'uscita_con_minimo_dichiarato',
-    'options': dict({
-    }),
-    'original_device_class': 'switch',
-    'original_icon': None,
-    'original_name': 'uscita_con_minimo_dichiarato',
-    'platform': 'vimar_byme_plus',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1088',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_ogni_entita_del_master_db[switch.automazioni_uscita_con_minimo_dichiarato-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'switch',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'uscita_con_minimo_dichiarato',
-    }),
-    'context': <ANY>,
-    'entity_id': 'switch.automazioni_uscita_con_minimo_dichiarato',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'on',
-  })
-# ---
-# name: test_ogni_entita_del_master_db[switch.automazioni_uscita_in_rampa-registry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ANY>,
-    'device_class': None,
-    'device_id': <ANY>,
-    'disabled_by': None,
-    'domain': 'switch',
-    'entity_category': None,
-    'entity_id': 'switch.automazioni_uscita_in_rampa',
-    'has_entity_name': False,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'uscita_in_rampa',
-    'options': dict({
-    }),
-    'original_device_class': 'switch',
-    'original_icon': None,
-    'original_name': 'uscita_in_rampa',
-    'platform': 'vimar_byme_plus',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1089',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_ogni_entita_del_master_db[switch.automazioni_uscita_in_rampa-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'switch',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'uscita_in_rampa',
-    }),
-    'context': <ANY>,
-    'entity_id': 'switch.automazioni_uscita_in_rampa',
+    'entity_id': 'switch.automazioni_controllo_uscita',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
@@ -9939,7 +9550,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1095_auto',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1092_auto',
     'unit_of_measurement': None,
   })
 # ---

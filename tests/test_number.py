@@ -1,9 +1,8 @@
 """La piattaforma `number`: i valori del gateway che si leggono E si scrivono.
 
-Due segnalazioni diverse, la stessa forma. Dalle specifiche Vimar:
+Issue #95. Dalle specifiche Vimar:
 
-    SFE_Cmd_HumiditySetpoint   floating  0 … 100.0  step 0.1  (%)   issue #95
-    SFE_Cmd_Value              integer   0 … 100    step 1    (%)   issue #101
+    SFE_Cmd_HumiditySetpoint   floating  0 … 100.0  step 0.1  (%)
 
 `SFE_State_HumiditySetpoint` esisteva gia' come sensore in sola lettura: la
 soglia impostata dall'app Vimar si vedeva, ma non si poteva cambiare. Dove il
@@ -11,10 +10,8 @@ gateway espone anche il COMANDO, l'entita' giusta e' un `number`, e il sensore
 in sola lettura non serve piu' — due entita' per lo stesso valore sono una
 copia che si disallinea.
 
-Per l'uscita analogica vale il contrario sull'acceso/spento: per specifica
-`SFE_Cmd_Value` "does not allow load on/off, performs only a load control
-function", quindi lo `switch` resta un'entita' a se' e il `number` porta solo
-il livello.
+Il livello dell'uscita analogica (`SFE_Cmd_Value`, #101) qui non c'e': arriva
+con la PR di Mauxx91, provata su hardware vero, che lo espone come `fan`.
 """
 
 from __future__ import annotations
@@ -102,61 +99,11 @@ async def test_anche_ss_clima_humidity_produce_il_number(
     assert stato.attributes["step"] == 0.1
 
 
-# ── #101: il livello dell'uscita analogica ───────────────────────────────────
-
-
-async def test_il_livello_dell_uscita_analogica_diventa_un_number(
-    hass: HomeAssistant, eid
-) -> None:
-    """Intero, passo 1, come dicono le specifiche per `SFE_Cmd_Value`."""
-    entity_id = eid("uscita_a_meta", "number", "value")
-    stato = _stato(hass, entity_id)
-
-    assert _valore(hass, entity_id) == 50
-    assert stato.attributes["min"] == 0
-    assert stato.attributes["max"] == 100
-    assert stato.attributes["step"] == 1
-
-
-async def test_lo_switch_dell_uscita_analogica_resta(hass: HomeAssistant, eid) -> None:
-    """Per specifica `SFE_Cmd_Value` non comanda l'acceso/spento: il livello
-    si aggiunge allo switch, non lo sostituisce."""
-    assert _stato(hass, eid("uscita_a_meta", "switch")).state == "on"
-    assert _stato(hass, eid("uscita_al_minimo", "switch")).state == "off"
-
-
-async def test_il_minimo_dichiarato_alza_il_pavimento(hass: HomeAssistant, eid) -> None:
-    """`SFE_State_MinimumDimmingValue` e' opzionale (integer 1..100): quando
-    il gateway lo dichiara, e' quello il minimo che accetta."""
-    con_minimo = _stato(hass, eid("uscita_con_minimo_dichiarato", "number", "value"))
-    assert con_minimo.attributes["min"] == 20
-
-    senza = _stato(hass, eid("uscita_a_meta", "number", "value"))
-    assert senza.attributes["min"] == 0
-
-
-async def test_una_rampa_in_corso_non_fa_sparire_il_number(
-    hass: HomeAssistant, eid
-) -> None:
-    """`SFE_State_Value` non e' solo un numero.
-
-    Le specifiche ammettono anche `Change up` e `Change down`, che il gateway
-    manda mentre la rampa e' in corso ("show value modification in progress").
-    Un `Decimal("Change up")` solleverebbe `InvalidOperation` durante il
-    mapping e porterebbe via l'entita' intera, non solo il valore: il number
-    deve restare, con valore sconosciuto finche' la rampa non finisce.
-    """
-    stato = _stato(hass, eid("uscita_in_rampa", "number", "value"))
-    assert stato.state == "unknown"
-    assert stato.attributes["max"] == 100
-
-
 # ── La canary: chi produce un `number` ───────────────────────────────────────
 
 PRODUCONO_NUMBER = {
     "SS_Sensor_Humidity",
     "SS_Clima_Humidity",
-    "SS_Automation_OutputControl",
 }
 
 
@@ -216,8 +163,8 @@ def test_un_setpoint_umidita_non_numerico_non_ferma_tutto(componenti) -> None:
     `InvalidOperation` risale fino a `coordinator._update_data`, che e' un
     callback senza try/except. `async_set_updated_data` non viene chiamato e
     NESSUNA entita' del gateway si aggiorna piu', finche' quel valore resta
-    nel database. Lo stesso difetto e' gia' evitato in `level_value` del
-    mapper dell'uscita analogica e in `_numero` del regolatore.
+    nel database. Lo stesso difetto e' gia' evitato in `_numero` del
+    regolatore.
     """
     import copy
 

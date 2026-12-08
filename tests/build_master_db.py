@@ -528,29 +528,7 @@ CASI: list[tuple[str, str, list[tuple[str, dict]]]] = [
         "SS_Automation_OutputControl",
         "Automazioni",
         [
-            # Il livello dell'uscita analogica (issue #101). Per specifica
-            # SFE_Cmd_Value e' integer 0..100 step 1 e "does not allow load
-            # on/off, performs only a load control function": lo switch
-            # dell'acceso/spento resta una entita' a se'.
-            ("uscita_al_minimo", {"SFE_State_OnOff": "Off", "SFE_State_Value": "0"}),
-            ("uscita_a_meta", {"SFE_State_OnOff": "On", "SFE_State_Value": "50"}),
-            # SFE_State_MinimumDimmingValue e' opzionale (integer 1..100):
-            # quando c'e', alza il pavimento del comando.
-            (
-                "uscita_con_minimo_dichiarato",
-                {
-                    "SFE_State_OnOff": "On",
-                    "SFE_State_Value": "30",
-                    "SFE_State_MinimumDimmingValue": "20",
-                },
-            ),
-            # SFE_State_Value non e' solo un numero: le specifiche ammettono
-            # anche "Change up" e "Change down", che il gateway manda mentre
-            # la rampa e' in corso. Un Decimal() ingenuo solleverebbe qui.
-            (
-                "uscita_in_rampa",
-                {"SFE_State_OnOff": "On", "SFE_State_Value": "Change up"},
-            ),
+            ("controllo_uscita", {"SFE_State_OnOff": "On"}),
         ],
     ),
     ("SS_Automation_TechnicalAlarm", "Automazioni", [("allarme_tecnico", {})]),
