@@ -11,6 +11,7 @@ from .....model.enum.action_type import ActionType
 from .....model.enum.sfetype_enum import SfeType
 from ..base_action_handler import BaseActionHandler
 from .ss_clima_control_action_handler import SsClimaControlActionHandler
+from .ss_clima_humidity_action_handler import SsClimaHumidityActionHandler
 
 HVAC_MODE = SfeType.CMD_HVAC_MODE
 CHANGE_OVER_MODE = SfeType.CMD_CHANGE_OVER_MODE
@@ -30,6 +31,12 @@ class ClimaActionHandler(BaseActionHandler):
         # con quelli di PresetMode): ha un handler suo.
         if component.device_name == SsClimaControlActionHandler.SSTYPE:
             handler = SsClimaControlActionHandler(self._gateway_id)
+            return handler.get_actions(component, action_type, *args)
+        # L'umidita' sotto SF_Clima ha gli stessi elementi e lo stesso
+        # comando di quella sotto SF_Sensor: SET_NUMBER_VALUE non lo conosce
+        # questo handler, lo conosce quello dei sensori.
+        if component.device_name == SsClimaHumidityActionHandler.SSTYPE:
+            handler = SsClimaHumidityActionHandler(self._gateway_id)
             return handler.get_actions(component, action_type, *args)
         if action_type == ActionType.SET_HVAC_MODE:
             return self.set_hvac_mode(component, args[0])

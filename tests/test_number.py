@@ -203,3 +203,62 @@ def test_i_firmware_senza_comando_non_guadagnano_un_number(
         if isinstance(e, VimarNumber) and str(e.id).split("_")[0] == str(idsf)
     ]
     assert numeri == [], f"{slug} non espone il comando, non deve avere un number"
+
+
+# ── Correzioni dopo la review ────────────────────────────────────────────────
+
+
+def test_un_setpoint_umidita_non_numerico_non_ferma_tutto(componenti) -> None:
+    """Un valore non convertibile deve restare None, non sollevare.
+
+    Il raggio d'azione non e' l'entita' ma l'integrazione intera:
+    `SensorMapper.from_obj` cattura solo `NotImplementedError`, quindi un
+    `InvalidOperation` risale fino a `coordinator._update_data`, che e' un
+    callback senza try/except. `async_set_updated_data` non viene chiamato e
+    NESSUNA entita' del gateway si aggiorna piu', finche' quel valore resta
+    nel database. Lo stesso difetto e' gia' evitato in `level_value` del
+    mapper dell'uscita analogica e in `_numero` del regolatore.
+    """
+    import copy
+
+    from vimar.mapper.sensor.ss_sensor_humidity_mapper import SsSensorHumidityMapper
+
+    # `componenti` e' una fixture di sessione: si lavora su una copia, o i
+    # test successivi vedono i valori guasti.
+    componente = copy.deepcopy(
+        next(c for c in componenti if c.name == "umidita_con_soglia_scrivibile")
+    )
+    for elemento in componente.elements:
+        if elemento.sfetype in (
+            "SFE_State_HumiditySetpoint",
+            "SFE_State_Humidity",
+        ):
+            elemento.value = "Change up"
+
+    mapper = SsSensorHumidityMapper()
+    assert mapper.setpoint_value(componente) is None
+    assert mapper.native_value(componente) is None
+    assert mapper.from_obj(componente), "il componente non deve sparire"
+
+
+def test_dove_nasce_il_number_il_sensore_del_setpoint_non_c_e(componenti) -> None:
+    """La versione forte di quello che il test sui domini non provava.
+
+    Confrontare un insieme di domini non basta: il sensore della LETTURA c'e'
+    comunque, quindi `{"number", "sensor"}` resterebbe vero anche se il
+    mapper producesse ANCHE il sensore del setpoint. Qui si contano le entita'
+    che portano quel suffisso.
+    """
+    from vimar.mapper.sensor.ss_sensor_humidity_mapper import SsSensorHumidityMapper
+    from vimar.model.component.vimar_number import VimarNumber
+
+    componente = next(
+        c for c in componenti if c.name == "umidita_con_soglia_scrivibile"
+    )
+    setpoint = [
+        e
+        for e in SsSensorHumidityMapper().from_obj(componente)
+        if str(e.id).endswith("_humidity_setpoint")
+    ]
+    assert len(setpoint) == 1, f"attesa una sola entita' per il setpoint: {setpoint}"
+    assert isinstance(setpoint[0], VimarNumber)

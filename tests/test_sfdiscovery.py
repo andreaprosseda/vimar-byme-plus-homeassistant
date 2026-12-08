@@ -69,8 +69,10 @@ def test_ogni_categoria_viene_chiesta_una_volta_sola():
     Se la coda avanzasse contando le risposte, una risposta in piu'
     consumerebbe una categoria mai chiesta: le sue funzioni non arriverebbero
     mai, e senza nessun errore visibile. La categoria si consuma quando viene
-    CHIESTA, non quando viene risposta, e il conto delle risposte non entra
-    nella decisione.
+    CHIESTA, non quando viene risposta.
+
+    Quello che questo NON garantisce sta nel test sulla register anticipata,
+    piu' sotto: la coda vuota vuol dire "tutte chieste", non "tutte risposte".
     """
     handler = _message_handler()
 
@@ -141,3 +143,43 @@ def test_i_componenti_delle_due_categorie_si_sommano():
         fase.handle_message(f"componenti-{categoria}", config)
 
     assert raccolti == [f"componenti-{c}" for c in SF_CATEGORIES]
+
+
+def test_una_risposta_in_piu_fa_partire_una_register_anticipata():
+    """Il limite di questo meccanismo, scritto perche' si veda nel diff.
+
+    La categoria si consuma quando viene chiesta, quindi nessuna categoria
+    viene saltata. Ma il passaggio a `register` si decide sulla coda VUOTA,
+    che vuol dire "tutte chieste" e non "tutte risposte": una risposta
+    `sfdiscovery` in piu' del dovuto fa partire la register prima che le
+    funzioni dell'ultima categoria siano arrivate.
+
+    Non e' una perdita silenziosa come quella che la 3.3.1 aveva - la
+    risposta vera arriva subito dopo, i suoi componenti si aggiungono e
+    parte una SECONDA register con l'insieme completo, che vince. Il costo
+    e' una register di troppo, non dei programmi logici mancanti. Questo
+    test fissa quel comportamento: se un giorno la seconda register
+    sparisse, il difetto tornerebbe a essere grave.
+    """
+    handler = _message_handler()
+    fase = _fase_sfdiscovery()
+    raccolti: list[str] = []
+    fase.add_components = raccolti.append
+
+    richieste = []
+    # ambientdiscovery chiede la prima
+    config = handler._get_supporting_config(IntegrationPhase.AMBIENT_DISCOVERY)
+    assert config.sfcategory == SF_CATEGORIES[0]
+
+    # risposta della prima, poi un duplicato, poi la risposta della seconda
+    for messaggio in ("plant", "duplicato", "logicprogram"):
+        config = handler._get_supporting_config(IntegrationPhase.SF_DISCOVERY)
+        richieste.append(fase.handle_message(messaggio, config))
+
+    tipi = [type(r).__name__ for r in richieste]
+    assert tipi == ["SfDiscoveryRequest", "RegisterRequest", "RegisterRequest"], tipi
+    # nessuna categoria persa: entrambe sono state chieste
+    assert raccolti == ["plant", "duplicato", "logicprogram"]
+    # e l'ultima register vede tutti i componenti, perche' add_components li
+    # ha accumulati prima che partisse
+    assert isinstance(richieste[-1], RegisterRequest)

@@ -206,3 +206,129 @@ def test_il_livello_analogico_non_scende_sotto_il_minimo_dichiarato():
     componente = _Componente(id="1042_value", main_id="1042", native_min_value=20)
     azioni = handler.get_actions(componente, ActionType.SET_NUMBER_VALUE, 5)
     assert _coppie(azioni) == [(SfeType.CMD_VALUE.value, "20")]
+
+
+# ── Il dispatch vero, non l'handler scelto a mano ────────────────────────────
+#
+# I test sopra istanziano l'handler giusto da se'. Il dispatch reale sceglie
+# per `device_group` (l'sftype), non per sstype: un comando puo' arrivare a un
+# handler che non lo conosce, e l'errore si vede solo passando da qui.
+
+
+def _dispatch(component, action_type, *args):
+    """Lo stesso percorso che segue un comando dal coordinator."""
+    from vimar.service.handler.action_handler.action_handler import ActionHandler
+
+    handler = object.__new__(ActionHandler)
+    handler._gateway_id = "TESTBENCH0000"
+    return handler.get_actions(component, action_type, *args)
+
+
+@dataclass
+class _ComponenteClima:
+    """Un componente clima come lo vede un action handler."""
+
+    id: str = "1042_humidity_setpoint"
+    device_group: str = "SF_Clima"
+    device_name: str = "SS_Clima_Humidity"
+    main_id: str = "1042"
+    native_min_value: float = 0
+
+
+def test_il_setpoint_umidita_sotto_clima_arriva_al_gateway():
+    """La #95 per gli impianti con l'umidita' filata sotto SF_Clima.
+
+    `SS_Clima_Humidity` e `SS_Sensor_Humidity` hanno gli stessi elementi, ma
+    gruppi diversi: il dispatch manda il primo a ClimaActionHandler, che di
+    SET_NUMBER_VALUE non sapeva niente. L'entita' nasceva e lo slider non
+    comandava nulla.
+    """
+    azioni = _dispatch(_ComponenteClima(), ActionType.SET_NUMBER_VALUE, 55.0)
+    assert _coppie(azioni) == [(SfeType.CMD_HUMIDITY_SETPOINT.value, "55.0")]
+
+
+def test_il_setpoint_umidita_sotto_sensori_passa_dallo_stesso_dispatch():
+    """Il verso opposto, per non rompere il caso che funzionava."""
+    azioni = _dispatch(
+        _ComponenteClima(device_group="SF_Sensor", device_name="SS_Sensor_Humidity"),
+        ActionType.SET_NUMBER_VALUE,
+        55.0,
+    )
+    assert _coppie(azioni) == [(SfeType.CMD_HUMIDITY_SETPOINT.value, "55.0")]
+
+
+# ── I comandi del regolatore climatico ───────────────────────────────────────
+
+
+@dataclass
+class _Regolatore:
+    """Il regolatore come lo vede il suo action handler."""
+
+    id: str = "1078"
+    device_group: str = "SF_Clima"
+    device_name: str = "SS_Clima_Control"
+    can_change_mode: bool = True
+
+
+def _handler_regolatore():
+    from vimar.service.handler.action_handler.clima.ss_clima_control_action_handler import (
+        SsClimaControlActionHandler,
+    )
+
+    return _handler(SsClimaControlActionHandler)
+
+
+def test_accendere_il_regolatore_manda_anche_il_comando_del_modo():
+    """Punto 1 della #97, nel caso con i permessi pieni.
+
+    Lo spento si legge da `SFE_State_HVACMode`, non dallo stato delle uscite:
+    mandare il solo cambio stagione non accende niente e l'entita' rimbalza su
+    `off` al refresh. Serve anche il comando del modo, come fa la zona.
+    """
+    azioni = _handler_regolatore().get_actions(
+        _Regolatore(), ActionType.SET_HVAC_MODE, "heat"
+    )
+    coppie = _coppie(azioni)
+    assert (SfeType.CMD_HVAC_MODE_CONTROL.value, "Auto") in coppie, (
+        f"nessun comando di accensione: {coppie}"
+    )
+    assert (SfeType.CMD_CHANGE_OVER_MODE.value, "Heating") in coppie
+
+
+def test_accendere_in_freddo_manda_la_stagione_giusta():
+    azioni = _handler_regolatore().get_actions(
+        _Regolatore(), ActionType.SET_HVAC_MODE, "cool"
+    )
+    assert (SfeType.CMD_CHANGE_OVER_MODE.value, "Cooling") in _coppie(azioni)
+
+
+def test_spegnere_il_regolatore_manda_solo_off():
+    """Spegnere non deve toccare la stagione."""
+    azioni = _handler_regolatore().get_actions(
+        _Regolatore(), ActionType.SET_HVAC_MODE, "off"
+    )
+    assert _coppie(azioni) == [(SfeType.CMD_HVAC_MODE_CONTROL.value, "Off")]
+
+
+def test_senza_cambio_stagione_il_regolatore_si_accende_comunque():
+    """Il difetto della #85: il gate non deve bloccare l'accensione."""
+    azioni = _handler_regolatore().get_actions(
+        _Regolatore(can_change_mode=False), ActionType.SET_HVAC_MODE, "heat"
+    )
+    assert _coppie(azioni) == [(SfeType.CMD_HVAC_MODE_CONTROL.value, "Auto")]
+
+
+def test_il_preset_del_regolatore_usa_il_comando_del_modo():
+    azioni = _handler_regolatore().get_actions(
+        _Regolatore(), ActionType.SET_PRESET_MODE, "Economy"
+    )
+    assert _coppie(azioni) == [(SfeType.CMD_HVAC_MODE_CONTROL.value, "Economy")]
+
+
+def test_un_preset_fuori_specifica_non_parte():
+    """`Manual` vale per SS_Clima_Zone, non per il regolatore: mandarlo fa
+    rispondere il gateway IP_CONNECTOR_ERR_ELEMENT_VALUE."""
+    azioni = _handler_regolatore().get_actions(
+        _Regolatore(), ActionType.SET_PRESET_MODE, "Manual"
+    )
+    assert azioni == []

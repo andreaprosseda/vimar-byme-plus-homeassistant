@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from ...model.component.vimar_component import VimarComponent
 from ...model.component.vimar_number import VimarNumber
@@ -95,11 +95,8 @@ class SsSensorHumidityMapper(SsSensorGenericMapper):
             options=None,
         )
 
-    def setpoint_value(self, component: UserComponent) -> str | Decimal | None:
-        value = component.get_value(SfeType.STATE_HUMIDITY_SETPOINT)
-        if value:
-            return Decimal(value)
-        return None
+    def setpoint_value(self, component: UserComponent) -> Decimal | None:
+        return self._decimale(component, SfeType.STATE_HUMIDITY_SETPOINT)
 
     def _from_obj(self, component: UserComponent, *args) -> VimarSensor:
         return VimarSensor(
@@ -121,11 +118,27 @@ class SsSensorHumidityMapper(SsSensorGenericMapper):
     def _button_real_time(self, component: UserComponent, *args):
         return None  # Optional by Vimar
 
-    def native_value(self, component: UserComponent) -> str | Decimal | None:
-        value = component.get_value(SfeType.STATE_HUMIDITY)
-        if value:
+    def native_value(self, component: UserComponent) -> Decimal | None:
+        return self._decimale(component, SfeType.STATE_HUMIDITY)
+
+    @staticmethod
+    def _decimale(component: UserComponent, sfetype: SfeType) -> Decimal | None:
+        """Un valore non convertibile diventa None, non un'eccezione.
+
+        Il raggio d'azione non e' l'entita' ma l'integrazione intera:
+        `SensorMapper.from_obj` cattura solo `NotImplementedError`, quindi un
+        `InvalidOperation` risale per `VimarDataMapper.from_list` fino a
+        `coordinator._update_data`, che e' un callback senza try/except.
+        `async_set_updated_data` non viene mai chiamato e nessuna entita' del
+        gateway si aggiorna piu', finche' quel valore resta nel database.
+        """
+        value = component.get_value(sfetype)
+        if not value:
+            return None
+        try:
             return Decimal(value)
-        return None
+        except InvalidOperation:
+            return None
 
     def decimal_precision(self, component: UserComponent) -> int:
         return 0

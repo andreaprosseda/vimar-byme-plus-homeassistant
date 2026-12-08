@@ -196,3 +196,57 @@ def test_non_si_espongono_i_setpoint_fissi_e_modulanti(entita, componenti) -> No
     ]
     vietati = [n for n in nomi if "fixed" in n.lower() or "program" in n.lower()]
     assert not vietati, f"entita' fuori dalle sei chieste: {vietati}"
+
+
+# ── Correzioni dopo la review ────────────────────────────────────────────────
+
+
+async def test_il_regolatore_si_accende_e_si_spegne_dal_tasto(
+    hass: HomeAssistant, eid
+) -> None:
+    """`climate.turn_on`/`turn_off` devono funzionare.
+
+    Senza TURN_ON/TURN_OFF fra le `supported_features`, il tasto power della
+    card e qualunque automazione che chiami `climate.turn_off` falliscono con
+    ServiceNotSupported, e resta solo `set_hvac_mode: off`. E' il punto 1
+    della #97, cioe' la funzione principale del dispositivo.
+    """
+    entity_id = eid("clima_control_auto", "climate")
+
+    await _comanda(hass, "climate", "turn_off", entity_id)
+    await _comanda(hass, "climate", "turn_on", entity_id)
+
+
+def test_il_permesso_guarda_il_cambio_stagione_non_il_modo(componenti) -> None:
+    """Il gate di `climate.set_hvac_mode` usa `permission_granted` SOLO per il
+    passaggio caldo/freddo, cioe' per `SFE_Cmd_ChangeOverMode`.
+
+    Agganciarlo a `SFE_Cmd_HVACModeControl` e' la #85 rifatta: su un impianto
+    che concede il cambio stagione ma non il comando del modo, Home Assistant
+    offrirebbe "Raffrescamento" e poi lo rifiuterebbe con un messaggio sui
+    permessi che non c'entra.
+    """
+    from vimar.mapper.clima.ss_clima_control_mapper import SsClimaControlMapper
+
+    mapper = SsClimaControlMapper()
+    componente = next(c for c in componenti if c.name == "clima_control_auto")
+    assert mapper.can_change_mode(componente) is True
+    climate = mapper.from_obj(componente)[0]
+    assert climate.permission_granted == mapper.can_change_mode(componente), (
+        "permission_granted e can_change_mode devono guardare lo stesso "
+        "elemento: SFE_Cmd_ChangeOverMode"
+    )
+
+
+def test_le_opzioni_dello_stato_uscita_sono_le_tre_delle_specifiche(
+    componenti,
+) -> None:
+    """Per `SS_Clima_Control` le specifiche ammettono Off / Cool / Heat.
+    `Heat + Boost` e `Cool + Boost` appartengono all'elemento generico di
+    SF_Clima, non a questo sottoinsieme."""
+    from vimar.mapper.clima.ss_clima_control_mapper import SsClimaControlMapper
+
+    componente = next(c for c in componenti if c.name == "clima_control_auto")
+    entita = SsClimaControlMapper().from_obj(componente)
+    out_status = next(e for e in entita if str(e.id).endswith("_out_status"))
+    assert set(out_status.options) == {"Off", "Cool", "Heat"}

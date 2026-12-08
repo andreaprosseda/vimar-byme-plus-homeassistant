@@ -54,9 +54,19 @@ class SsClimaControlActionHandler:
         """
         if mode == HVACMode.OFF.value:
             return [self._azione(component, HVAC_MODE_CONTROL, MODO_OFF)]
+        # L'accensione va mandata SEMPRE, anche quando si sta scegliendo la
+        # stagione: lo spento si legge da SFE_State_HVACMode, che il cambio
+        # stagione non tocca. Mandare il solo SFE_Cmd_ChangeOverMode lascia il
+        # regolatore spento e fa rimbalzare l'entita' su `off` al refresh
+        # successivo. E' lo stesso ordine che la zona usa in
+        # ClimaActionHandler._set_hvac_mode: prima si accende, poi si sceglie.
+        accensione = self._azione(component, HVAC_MODE_CONTROL, MODO_AUTO)
         if not component.can_change_mode:
-            return [self._azione(component, HVAC_MODE_CONTROL, MODO_AUTO)]
-        return [self._azione(component, CHANGE_OVER_MODE, self._stagione(mode))]
+            return [accensione]
+        return [
+            accensione,
+            self._azione(component, CHANGE_OVER_MODE, self._stagione(mode)),
+        ]
 
     def set_preset_mode(self, component: VimarClimate, mode: str) -> list[VimarAction]:
         """Solo i valori che le specifiche elencano.

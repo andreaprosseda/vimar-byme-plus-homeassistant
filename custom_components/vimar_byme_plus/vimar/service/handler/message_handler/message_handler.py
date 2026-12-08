@@ -101,14 +101,22 @@ class MessageHandler:
         """Take the category the sfdiscovery built for this phase will ask for.
 
         A category is consumed when it is ASKED, not when it is answered, so
-        the number of sfdiscovery messages that come back never enters the
-        decision: each category in SF_CATEGORIES is asked exactly once, and
-        None means the queue is empty and the handler moves on to register.
+        each category in SF_CATEGORIES is asked exactly once however many
+        sfdiscovery messages come back. None means the queue is empty, and
+        that is what makes the phase handler move on to register.
 
         Counting responses instead would skip a category whenever one arrived
         twice — the gateway repeating itself, or a message left over from the
         previous session landing after a reconnect. The skipped category is
         never asked for and its functions never arrive, with nothing logged.
+
+        What this does NOT guarantee: an empty queue means "all asked", not
+        "all answered", so a duplicate response still makes the handler leave
+        for register early, carrying only the components gathered so far. The
+        real response lands right after, adds its own, and a second register
+        goes out with the complete set — so the cost is one register too many
+        rather than functions that never arrive. Pinned by
+        test_una_risposta_in_piu_fa_partire_una_register_anticipata.
         """
         if phase not in SF_DISCOVERY_SENDERS or not self._pending_sf_categories:
             return None

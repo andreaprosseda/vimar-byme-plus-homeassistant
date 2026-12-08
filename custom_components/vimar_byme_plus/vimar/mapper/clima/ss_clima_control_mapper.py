@@ -27,8 +27,10 @@ MODO_AUTO = "Auto"
 MODO_COMFORT = "Comfort"
 MODO_ECONOMY = "Economy"
 MODO_OFF = "Off"
-MODI_COMANDABILI = (MODO_AUTO, MODO_COMFORT, MODO_ECONOMY, MODO_OFF)
 PRESET = (MODO_AUTO, MODO_COMFORT, MODO_ECONOMY)
+
+# I tre valori che SFE_State_OutStatus ammette su questo sottoinsieme.
+STATI_USCITA = (OutStatus.OFF.value, OutStatus.HEAT.value, OutStatus.COOL.value)
 
 
 class SsClimaControlMapper:
@@ -89,7 +91,15 @@ class SsClimaControlMapper:
             fan_modes=None,
             swing_mode=None,
             swing_modes=None,
-            supported_features=[ClimateEntityFeature.PRESET_MODE],
+            supported_features=[
+                # TURN_ON/TURN_OFF servono o il tasto power della card e
+                # `climate.turn_off` nelle automazioni rispondono
+                # ServiceNotSupported: e' il punto 1 della #97, la funzione
+                # principale del dispositivo.
+                ClimateEntityFeature.TURN_ON,
+                ClimateEntityFeature.TURN_OFF,
+                ClimateEntityFeature.PRESET_MODE,
+            ],
             current_humidity=None,
             target_humidity=None,
             min_humidity=0,
@@ -97,7 +107,13 @@ class SsClimaControlMapper:
             on_behaviour=PresetMode.AUTO,
             off_behaviour=PresetMode.OFF,
             can_change_mode=self.can_change_mode(component),
-            permission_granted=component.is_enabled(SfeType.CMD_HVAC_MODE_CONTROL),
+            # `climate.set_hvac_mode` usa `permission_granted` SOLO per il
+            # passaggio caldo/freddo, quindi deve guardare lo stesso elemento
+            # di `can_change_mode`. Agganciarlo a SFE_Cmd_HVACModeControl
+            # rifarebbe la #85: un impianto che concede il cambio stagione ma
+            # non il comando del modo si vedrebbe offrire il freddo e poi
+            # rifiutare con un messaggio sui permessi che non c'entra.
+            permission_granted=self.can_change_mode(component),
         )
 
     def current_temperature(self, component: UserComponent) -> float | None:
@@ -157,7 +173,9 @@ class SsClimaControlMapper:
         return ChangeOverMode.get_change_over_mode(value)
 
     def can_change_mode(self, component: UserComponent) -> bool:
-        return component.is_enabled(SfeType.CMD_CHANGE_OVER_MODE)
+        # bool() esplicito: `is_enabled` torna il valore grezzo della colonna
+        # `enable`, cioe' un int, e il dataclass dichiara un bool.
+        return bool(component.is_enabled(SfeType.CMD_CHANGE_OVER_MODE))
 
     def stato_modo(self, component: UserComponent) -> str | None:
         return component.get_value(SfeType.STATE_HVAC_MODE)
@@ -215,7 +233,10 @@ class SsClimaControlMapper:
                 # l'elenco dei valori possibili.
                 device_class=SensorDeviceClass.ENUM,
                 unita=None,
-                opzioni=[s.value for s in OutStatus],
+                # Le specifiche per QUESTO sottoinsieme ammettono tre
+                # valori: Heat + Boost e Cool + Boost appartengono
+                # all'elemento generico di SF_Clima, non a SS_Clima_Control.
+                opzioni=list(STATI_USCITA),
             ),
         ]
         return [s for s in sensori if s]
