@@ -23,6 +23,7 @@ class ActionType(Enum):
     NEXT = "NEXT"
 
     SET_LEVEL = "SET_LEVEL"
+    SET_NUMBER_VALUE = "SET_NUMBER_VALUE"
     SET_SOURCE = "SET_SOURCE"
 
     SET_TEMP = "SET_TEMP"

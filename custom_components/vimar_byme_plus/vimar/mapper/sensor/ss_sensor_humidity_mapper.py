@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from ...model.component.vimar_component import VimarComponent
+from ...model.component.vimar_number import VimarNumber
 from ...model.component.vimar_sensor import (
     SensorDeviceClass,
     SensorMeasurementUnit,
@@ -30,16 +31,54 @@ class SsSensorHumidityMapper(SsSensorGenericMapper):
             values.append(setpoint)
         return values
 
-    def _setpoint_from_obj(self, component: UserComponent) -> VimarSensor | None:
-        """Created only when the component actually exposes the element.
+    def _setpoint_from_obj(self, component: UserComponent) -> VimarComponent | None:
+        """The threshold: writable where the gateway takes the command.
 
-        Older firmwares publish the reading alone - in a sample of 20 real
-        installations none of them carried a setpoint. Guarding on is_enabled
-        means those keep exactly the entities they have today, instead of
-        gaining one that would sit at `unknown` forever.
+        Three firmwares, three outcomes. With SFE_Cmd_HumiditySetpoint the
+        threshold is a `number` and can be changed from Home Assistant; with
+        only SFE_State_HumiditySetpoint it stays the read-only sensor it has
+        always been; with neither, nothing is created at all.
+
+        That last case is the common one: in a sample of 20 real installations
+        none of the 13 humidity components carried a setpoint. Guarding on
+        is_enabled means those keep exactly the entities they have today,
+        instead of gaining one that would sit at `unknown` forever.
+
+        Writable and read-only are mutually exclusive on purpose. Emitting
+        both would put the same value on two entities, and only one of them
+        comes back from the gateway after a write.
         """
-        if not component.is_enabled(SfeType.STATE_HUMIDITY_SETPOINT):
-            return None
+        if component.is_enabled(SfeType.CMD_HUMIDITY_SETPOINT):
+            return self._setpoint_number(component)
+        if component.is_enabled(SfeType.STATE_HUMIDITY_SETPOINT):
+            return self._setpoint_sensor(component)
+        return None
+
+    def _setpoint_number(self, component: UserComponent) -> VimarNumber:
+        """Range and step come from the spec for SFE_Cmd_HumiditySetpoint:
+        floating, min 0, max 100.0, step 0.1, expressed in %.
+
+        The command reaches 100.0 while SFE_State_HumiditySetpoint stops at
+        99.9: the bound that matters here is the command's, because this is
+        the entity that writes.
+        """
+        return VimarNumber(
+            id=str(component.idsf) + "_humidity_setpoint",
+            name=component.name + " - " + "Humidity Setpoint",
+            device_group=component.sftype,
+            device_name=component.sstype,
+            device_class=SensorDeviceClass.HUMIDITY,
+            area=component.ambient.name,
+            main_id=component.idsf,
+            native_value=self.setpoint_value(component),
+            native_min_value=0,
+            native_max_value=100.0,
+            native_step=0.1,
+            unit_of_measurement=SensorMeasurementUnit.PERCENTAGE,
+            decimal_precision=1,
+        )
+
+    def _setpoint_sensor(self, component: UserComponent) -> VimarSensor:
         return VimarSensor(
             id=str(component.idsf) + "_humidity_setpoint",
             name=component.name + " - " + "Humidity Setpoint",

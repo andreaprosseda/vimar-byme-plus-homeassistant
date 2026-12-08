@@ -4,6 +4,7 @@ from ...model.repository.user_component import UserComponent
 from ...utils.filtering import flat
 from ...utils.logger import not_implemented
 from ..base_mapper import BaseMapper
+from .ss_clima_humidity_mapper import SsClimaHumidityMapper
 from .ss_clima_zone_mapper import SsClimaZoneMapper
 
 
@@ -29,4 +30,6 @@ class ClimaMapper:
         sstype = component.sstype
         if sstype == SsClimaZoneMapper.SSTYPE:
             return SsClimaZoneMapper()
+        if sstype == SsClimaHumidityMapper.SSTYPE:
+            return SsClimaHumidityMapper()
         raise NotImplementedError

@@ -26,7 +26,6 @@ NON_MAPPATI = {
     SsType.CLIMA_CONTROL.value,
     SsType.CLIMA_DAIKIN.value,
     SsType.CLIMA_DAIKIN_VRV.value,
-    SsType.CLIMA_HUMIDITY.value,
     SsType.CLIMA_INTERFACE_CONTACT.value,
     SsType.CLIMA_LG.value,
     SsType.CLIMA_MITSUBISHI.value,

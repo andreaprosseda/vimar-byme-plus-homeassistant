@@ -83,7 +83,9 @@ class SfeType(Enum):
     STATE_BRIGHTNESS = "SFE_State_Brightness"
     STATE_HSV = "SFE_State_HSV"
     STATE_RGB = "SFE_State_RGB"
+    CMD_VALUE = "SFE_Cmd_Value"
     STATE_MINIMUM_DIMMING_VALUE = "SFE_State_MinimumDimmingValue"
+    STATE_VALUE = "SFE_State_Value"
     STATE_MIXING_WHITE_VALUE = "SFE_State_MixingWhiteValue"
 
     STATE_OUT_STATUS = "SFE_State_OutStatus"
@@ -92,6 +94,7 @@ class SfeType(Enum):
     STATE_TIMED_MANUAL = "SFE_State_TimedManual"
     STATE_GENERIC = "SFE_State_Generic"
     STATE_CURRENT = "SFE_State_Current"
+    CMD_HUMIDITY_SETPOINT = "SFE_Cmd_HumiditySetpoint"
     STATE_HUMIDITY = "SFE_State_Humidity"
     STATE_HUMIDITY_SETPOINT = "SFE_State_HumiditySetpoint"
     STATE_SHUTTER_WITHOUT_POSITION = "SFE_State_ShutterWithoutPosition"

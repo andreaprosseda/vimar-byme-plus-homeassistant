@@ -7,6 +7,7 @@ from ..component.vimar_component import VimarComponent
 from ..component.vimar_cover import VimarCover
 from ..component.vimar_light import VimarLight
 from ..component.vimar_media_player import VimarMediaPlayer
+from ..component.vimar_number import VimarNumber
 from ..component.vimar_sensor import VimarSensor
 from ..component.vimar_switch import VimarSwitch
 
@@ -35,6 +36,9 @@ class VimarData:
 
     def get_media_players(self) -> list:
         return [ety for ety in self.get_all() if isinstance(ety, VimarMediaPlayer)]
+
+    def get_numbers(self) -> list:
+        return [ety for ety in self.get_all() if isinstance(ety, VimarNumber)]
 
     def get_sensors(self) -> list:
         return [ety for ety in self.get_all() if isinstance(ety, VimarSensor)]
