@@ -70,43 +70,43 @@ def test_tapparella_semplice_manda_un_solo_comando(azione, atteso):
     assert _coppie(handler.get_actions(_Componente(), azione)) == atteso
 
 
-# ── Frangisole (issue #90) ───────────────────────────────────────────────────
+# ── Frangisole: la corsa e le lamelle sono due gesti (issue #90, poi #98) ────
 #
-# Su una veneziana la corsa e l'inclinazione sono un gesto solo: Vimar apre le
-# lamelle mentre la tapparella sale e le chiude mentre scende. Mandando solo il
-# comando di corsa, una tapparella abbassata da Home Assistant restava chiusa
-# ma con le lamelle aperte — cosa che dall'app Vimar non succede.
+# La #90 partiva da un'osservazione giusta — dall'app Vimar una veneziana che
+# scende chiude anche le lamelle — e ne traeva la conclusione sbagliata: che
+# fosse l'integrazione a dover mandare i due comandi. Non e' cosi'. Il gateway
+# riceve due comandi per lo stesso attuatore nello stesso doaction, li tratta
+# come una richiesta contraddittoria e ferma il motore: la veneziana si bloccava
+# a meta' corsa (#98, 3.3.1). L'inclinazione in accompagnamento alla corsa la
+# decide la centrale Vimar, non noi.
+#
+# Il difetto stava in DUE handler con lo stesso codice, e nei database reali il
+# tipo con posizione e' il piu' diffuso: 33 componenti su 3 impianti contro 23
+# su 2. Questo test li copre entrambi, perche' una fix su uno solo ha gia'
+# lasciato passare il secondo.
 
 
-def test_frangisole_chiudendo_chiude_anche_le_lamelle():
-    handler = _handler(SsShutterSlatPositionActionHandler)
-    azioni = handler.get_actions(_Componente(), ActionType.CLOSE)
-    assert _coppie(azioni) == [
-        (SfeType.CMD_SHUTTER.value, "100"),
-        (SfeType.CMD_SLAT.value, "100"),
+@pytest.mark.parametrize(
+    ("classe", "sfe_corsa", "giu", "su"),
+    [
+        (SsShutterSlatPositionActionHandler, SfeType.CMD_SHUTTER, "100", "0"),
+        (
+            SsShutterSlatWithoutPositionActionHandler,
+            SfeType.CMD_SHUTTER_WITHOUT_POSITION,
+            "Down",
+            "Up",
+        ),
+    ],
+)
+def test_la_corsa_non_trascina_le_lamelle(classe, sfe_corsa, giu, su):
+    """Issue #98: accodare il comando lamelle a quello di corsa ferma la
+    veneziana a meta'. La corsa manda UNA sola azione."""
+    handler = _handler(classe)
+    assert _coppie(handler.get_actions(_Componente(), ActionType.CLOSE)) == [
+        (sfe_corsa.value, giu)
     ]
-
-
-def test_frangisole_aprendo_apre_anche_le_lamelle():
-    handler = _handler(SsShutterSlatPositionActionHandler)
-    azioni = handler.get_actions(_Componente(), ActionType.OPEN)
-    assert _coppie(azioni) == [
-        (SfeType.CMD_SHUTTER.value, "0"),
-        (SfeType.CMD_SLAT.value, "0"),
-    ]
-
-
-def test_frangisole_senza_posizione_accoppia_corsa_e_lamelle():
-    handler = _handler(SsShutterSlatWithoutPositionActionHandler)
-    giu = handler.get_actions(_Componente(), ActionType.CLOSE)
-    su = handler.get_actions(_Componente(), ActionType.OPEN)
-    assert _coppie(giu) == [
-        (SfeType.CMD_SHUTTER_WITHOUT_POSITION.value, "Down"),
-        (SfeType.CMD_SLAT_WITHOUT_POSITION.value, "Close"),
-    ]
-    assert _coppie(su) == [
-        (SfeType.CMD_SHUTTER_WITHOUT_POSITION.value, "Up"),
-        (SfeType.CMD_SLAT_WITHOUT_POSITION.value, "Open"),
+    assert _coppie(handler.get_actions(_Componente(), ActionType.OPEN)) == [
+        (sfe_corsa.value, su)
     ]
 
 
