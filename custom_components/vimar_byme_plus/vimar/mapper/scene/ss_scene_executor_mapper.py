@@ -40,7 +40,7 @@ class SsSceneExecutorMapper:
         if last_update is None:
             return False
 
-        age = datetime.now() - last_update  # noqa: DTZ005
+        age = datetime.now() - last_update
 
         return timedelta(0) <= age <= timedelta(seconds=2)
 

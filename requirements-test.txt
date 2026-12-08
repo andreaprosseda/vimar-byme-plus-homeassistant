@@ -1,0 +1,43 @@
+# Dipendenze per lanciare `pytest tests/` in locale o in CI. Serve Python 3.14.
+#
+# Tutto pinnato a una combinazione sola, e verificata:
+#
+#   Python 3.14.2 + pytest-homeassistant-custom-component 0.13.375
+#   + homeassistant 2026.10.4 + pytest 9.0.3 + syrupy 6.1.1
+#
+# Si pinna SOLO il plugin, perche' e' lui che decide tutto il resto: si tira
+# dietro homeassistant, pytest e syrupy nelle versioni con cui e' stato
+# costruito. Pinnare anche quelle a mano fa litigare il resolver di pip
+# (provato: `pytest==9.0.0` contro il 9.0.3 che il plugin vuole da'
+# ResolutionImpossible). Per gli altri due basta un pavimento.
+#
+# Il plugin era lasciato flottare, e non va bene: il commento diceva "verificata
+# su homeassistant 2026.9.1 + plugin 0.13.364" mentre un `pip install` fatto
+# oggi tirava 2026.10.4 + 0.13.375. Un ambiente che cambia sotto i piedi fa
+# fallire la suite per motivi che non c'entrano col codice: e' esattamente
+# quello che e' successo l'08/12/2026, con `test_snapshot.py` rosso e 292
+# snapshot inutilizzati per una venv rimasta a Python 3.13.
+#
+# La homeassistant NON si scrive qui: il plugin la hard-pinna
+# (`homeassistant==2026.10.4`), e forzarne un'altra non funziona. Provato:
+# con 2026.11.0 la suite non parte nemmeno, `httpx2.alias_httpx()` solleva
+# "httpx was already imported". Il plugin e' l'unico che decide quale
+# homeassistant si testa, e 0.13.375 e' l'ultima versione pubblicata.
+#
+# Di conseguenza anche `requirements.txt` pinna 2026.10.4, cosi' l'ambiente di
+# runtime coincide con quello che la suite verifica davvero. La produzione puo'
+# correre avanti (al momento e' a 2026.11.0): quando il plugin aggiorna, si
+# alzano insieme i due pin e si ri-verifica.
+#
+# Le tre dipendenze in coda NON arrivano dal plugin: sono quelle che l'AVVIO
+# vero di `custom_components/vimar_byme_plus/__init__.py` richiede a runtime
+# (test_setup.py lo importa per davvero).
+pytest>=8.0
+pytest-homeassistant-custom-component==0.13.375
+# syrupy arriva gia' transitivamente dal plugin (che lo usa per i propri test);
+# dichiarato lo stesso, perche' test_snapshot.py lo usa per nome e non deve
+# dipendere da un pin indiretto che potrebbe sparire in un aggiornamento.
+syrupy>=6.0
+websocket-client
+zeroconf
+prettytable
