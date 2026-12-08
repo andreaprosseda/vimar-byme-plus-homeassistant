@@ -269,6 +269,33 @@ CASI: list[tuple[str, str, list[tuple[str, dict]]]] = [
     # gate ha bloccato" (HomeAssistantError, il bug della issue) — due errori
     # diversi che si assomigliano solo nel far fallire la chiamata.
     (
+        # Il regolatore climatico generale (issue #97 e #100: sono lo stesso
+        # dispositivo, il Vimar 01465). Era fra i NON_MAPPATI.
+        "SS_Clima_Control",
+        "Clima",
+        [
+            ("clima_control_auto", {}),
+            (
+                "clima_control_spento",
+                {"SFE_State_HVACMode": "Off", "SFE_State_OutStatus": "Off"},
+            ),
+            # Il cambio stagione senza permesso: l'elemento non c'e' affatto,
+            # che e' il solo modo di ottenere enable=0 da questa fixture.
+            # E' il caso della #85: il gate non deve bloccare anche l'on/off.
+            (
+                "clima_control_senza_cambio_stagione",
+                {"SFE_Cmd_ChangeOverMode": None},
+            ),
+            # Uno stato che le specifiche NON elencano per questo SsType
+            # ("Manual" vale per SS_Clima_Zone). Un gateway che lo manda non
+            # deve far sollevare il mapping ne' far sparire l'entita'.
+            (
+                "clima_control_stato_fuori_elenco",
+                {"SFE_State_HVACMode": "Manual"},
+            ),
+        ],
+    ),
+    (
         # Le specifiche danno a SS_Clima_Humidity gli stessi 7 elementi di
         # SS_Sensor_Humidity: stessa lettura, stesso setpoint, stesso comando.
         # Era fra i NON_MAPPATI e produceva zero entita'.
@@ -541,7 +568,6 @@ CASI: list[tuple[str, str, list[tuple[str, dict]]]] = [
 # varianti clima di terze parti (split Daikin/LG/Mitsubishi, VRV) piu' i
 # sensori clima dedicati.
 NON_MAPPATI = [
-    ("SS_Clima_Control", "clima_control_non_mappato"),
     ("SS_Clima_Daikin", "clima_daikin_non_mappato"),
     ("SS_Clima_DaikinVRV", "clima_daikin_vrv_non_mappato"),
     ("SS_Clima_InterfaceContact", "clima_contatto_non_mappato"),

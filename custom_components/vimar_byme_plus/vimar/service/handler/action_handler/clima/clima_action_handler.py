@@ -10,6 +10,7 @@ from .....model.component.vimar_component import VimarComponent
 from .....model.enum.action_type import ActionType
 from .....model.enum.sfetype_enum import SfeType
 from ..base_action_handler import BaseActionHandler
+from .ss_clima_control_action_handler import SsClimaControlActionHandler
 
 HVAC_MODE = SfeType.CMD_HVAC_MODE
 CHANGE_OVER_MODE = SfeType.CMD_CHANGE_OVER_MODE
@@ -24,6 +25,12 @@ class ClimaActionHandler(BaseActionHandler):
     def get_actions(
         self, component: VimarComponent, action_type: ActionType, *args
     ) -> list[VimarAction]:
+        # Il regolatore generale parla un vocabolario diverso dalla zona
+        # (SFE_Cmd_HVACModeControl con quattro valori, non SFE_Cmd_HVACMode
+        # con quelli di PresetMode): ha un handler suo.
+        if component.device_name == SsClimaControlActionHandler.SSTYPE:
+            handler = SsClimaControlActionHandler(self._gateway_id)
+            return handler.get_actions(component, action_type, *args)
         if action_type == ActionType.SET_HVAC_MODE:
             return self.set_hvac_mode(component, args[0])
         if action_type == ActionType.SET_PRESET_MODE:

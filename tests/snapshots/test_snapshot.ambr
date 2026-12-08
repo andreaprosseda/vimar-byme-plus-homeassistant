@@ -32,7 +32,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1051',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1055',
     'unit_of_measurement': None,
   })
 # ---
@@ -83,7 +83,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1049',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1053',
     'unit_of_measurement': None,
   })
 # ---
@@ -134,7 +134,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1050',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1054',
     'unit_of_measurement': None,
   })
 # ---
@@ -185,7 +185,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1086',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1090',
     'unit_of_measurement': None,
   })
 # ---
@@ -235,7 +235,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1055',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1059',
     'unit_of_measurement': None,
   })
 # ---
@@ -286,7 +286,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1057_day_night',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1061_day_night',
     'unit_of_measurement': None,
   })
 # ---
@@ -337,7 +337,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1057_raining',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1061_raining',
     'unit_of_measurement': None,
   })
 # ---
@@ -388,7 +388,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1057_brightness_output_1',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1061_brightness_output_1',
     'unit_of_measurement': None,
   })
 # ---
@@ -439,7 +439,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1041_real_time_updates',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1045_real_time_updates',
     'unit_of_measurement': None,
   })
 # ---
@@ -489,7 +489,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1042_real_time_updates',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1046_real_time_updates',
     'unit_of_measurement': None,
   })
 # ---
@@ -539,7 +539,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1035_real_time_updates',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1039_real_time_updates',
     'unit_of_measurement': None,
   })
 # ---
@@ -589,7 +589,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1036_real_time_updates',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1040_real_time_updates',
     'unit_of_measurement': None,
   })
 # ---
@@ -639,7 +639,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1037_real_time_updates',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1041_real_time_updates',
     'unit_of_measurement': None,
   })
 # ---
@@ -689,7 +689,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1043_real_time_updates',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1047_real_time_updates',
     'unit_of_measurement': None,
   })
 # ---
@@ -739,7 +739,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1044_real_time_updates',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1048_real_time_updates',
     'unit_of_measurement': None,
   })
 # ---
@@ -789,7 +789,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1091_start_stop',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1095_start_stop',
     'unit_of_measurement': None,
   })
 # ---
@@ -839,7 +839,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1091_skip',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1095_skip',
     'unit_of_measurement': None,
   })
 # ---
@@ -889,7 +889,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1078_descending',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1082_descending',
     'unit_of_measurement': None,
   })
 # ---
@@ -939,7 +939,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1078_stabilization',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1082_stabilization',
     'unit_of_measurement': None,
   })
 # ---
@@ -989,7 +989,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1076_alarm',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1080_alarm',
     'unit_of_measurement': None,
   })
 # ---
@@ -1039,7 +1039,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1076_dis',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1080_dis',
     'unit_of_measurement': None,
   })
 # ---
@@ -1089,7 +1089,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1079_alarm',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1083_alarm',
     'unit_of_measurement': None,
   })
 # ---
@@ -1139,7 +1139,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1079_dis',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1083_dis',
     'unit_of_measurement': None,
   })
 # ---
@@ -1189,7 +1189,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1079_alarm_memory',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1083_alarm_memory',
     'unit_of_measurement': None,
   })
 # ---
@@ -1239,7 +1239,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1079_par_a',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1083_par_a',
     'unit_of_measurement': None,
   })
 # ---
@@ -1289,7 +1289,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1079_par_b',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1083_par_b',
     'unit_of_measurement': None,
   })
 # ---
@@ -1339,7 +1339,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1079_par_c',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1083_par_c',
     'unit_of_measurement': None,
   })
 # ---
@@ -1389,7 +1389,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1079_par_d',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1083_par_d',
     'unit_of_measurement': None,
   })
 # ---
@@ -1439,7 +1439,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1079_alarm_reset',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1083_alarm_reset',
     'unit_of_measurement': None,
   })
 # ---
@@ -1489,7 +1489,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1079_alarm_memory_reset',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1083_alarm_memory_reset',
     'unit_of_measurement': None,
   })
 # ---
@@ -1539,7 +1539,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1079_total',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1083_total',
     'unit_of_measurement': None,
   })
 # ---
@@ -1589,7 +1589,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1076_int',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1080_int',
     'unit_of_measurement': None,
   })
 # ---
@@ -1639,7 +1639,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1076_par',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1080_par',
     'unit_of_measurement': None,
   })
 # ---
@@ -1689,7 +1689,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1076_on',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1080_on',
     'unit_of_measurement': None,
   })
 # ---
@@ -1739,7 +1739,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1076_alarm_memory',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1080_alarm_memory',
     'unit_of_measurement': None,
   })
 # ---
@@ -1789,7 +1789,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1076_alarm_reset',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1080_alarm_reset',
     'unit_of_measurement': None,
   })
 # ---
@@ -1839,7 +1839,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1076_alarm_memory_reset',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1080_alarm_memory_reset',
     'unit_of_measurement': None,
   })
 # ---
@@ -1889,7 +1889,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1075',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1079',
     'unit_of_measurement': None,
   })
 # ---
@@ -1939,7 +1939,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1077_start_call',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1081_start_call',
     'unit_of_measurement': None,
   })
 # ---
@@ -1989,7 +1989,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1077_end_call',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1081_end_call',
     'unit_of_measurement': None,
   })
 # ---
@@ -2039,7 +2039,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1073',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1077',
     'unit_of_measurement': None,
   })
 # ---
@@ -2089,7 +2089,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1074',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1078',
     'unit_of_measurement': None,
   })
 # ---
@@ -2139,7 +2139,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1061_real_time_updates',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1065_real_time_updates',
     'unit_of_measurement': None,
   })
 # ---
@@ -2189,7 +2189,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1065_real_time_updates',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1069_real_time_updates',
     'unit_of_measurement': None,
   })
 # ---
@@ -2239,7 +2239,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1067_real_time_updates',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1071_real_time_updates',
     'unit_of_measurement': None,
   })
 # ---
@@ -2289,7 +2289,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1060_real_time_updates',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1064_real_time_updates',
     'unit_of_measurement': None,
   })
 # ---
@@ -2339,7 +2339,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1063_real_time_updates',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1067_real_time_updates',
     'unit_of_measurement': None,
   })
 # ---
@@ -2389,7 +2389,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1064_real_time_updates',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1068_real_time_updates',
     'unit_of_measurement': None,
   })
 # ---
@@ -2439,7 +2439,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1068_real_time_updates',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1072_real_time_updates',
     'unit_of_measurement': None,
   })
 # ---
@@ -2489,7 +2489,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1057_real_time_updates',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1061_real_time_updates',
     'unit_of_measurement': None,
   })
 # ---
@@ -2539,7 +2539,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1062_real_time_updates',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1066_real_time_updates',
     'unit_of_measurement': None,
   })
 # ---
@@ -2589,7 +2589,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1066_real_time_updates',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1070_real_time_updates',
     'unit_of_measurement': None,
   })
 # ---
@@ -2660,7 +2660,7 @@
     'suggested_object_id': None,
     'supported_features': <ClimateEntityFeature: 409>,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1032',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1036',
     'unit_of_measurement': None,
   })
 # ---
@@ -2698,6 +2698,324 @@
     }),
     'context': <ANY>,
     'entity_id': 'climate.clima_clima_caldo',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'heat',
+  })
+# ---
+# name: test_ogni_entita_del_master_db[climate.clima_clima_control_auto-registry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <ClimateEntityCapabilityAttribute.HVAC_MODES: 'hvac_modes'>: list([
+        <HVACMode.OFF: 'off'>,
+        <HVACMode.HEAT: 'heat'>,
+        <HVACMode.COOL: 'cool'>,
+      ]),
+      <ClimateEntityCapabilityAttribute.MAX_TEMP: 'max_temp'>: 40,
+      <ClimateEntityCapabilityAttribute.MIN_TEMP: 'min_temp'>: 4,
+      <ClimateEntityCapabilityAttribute.PRESET_MODES: 'preset_modes'>: list([
+        'Auto',
+        'Comfort',
+        'Economy',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'climate',
+    'entity_category': None,
+    'entity_id': 'climate.clima_clima_control_auto',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'clima_control_auto',
+    'options': dict({
+    }),
+    'original_device_class': 'climate',
+    'original_icon': None,
+    'original_name': 'clima_control_auto',
+    'platform': 'vimar_byme_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': <ClimateEntityFeature: 16>,
+    'translation_key': None,
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1030',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_ogni_entita_del_master_db[climate.clima_clima_control_auto-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <ClimateEntityStateAttribute.CURRENT_TEMPERATURE: 'current_temperature'>: 42.5,
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'climate',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'clima_control_auto',
+      <ClimateEntityStateAttribute.HVAC_ACTION: 'hvac_action'>: <HVACAction.HEATING: 'heating'>,
+      <ClimateEntityCapabilityAttribute.HVAC_MODES: 'hvac_modes'>: list([
+        <HVACMode.OFF: 'off'>,
+        <HVACMode.HEAT: 'heat'>,
+        <HVACMode.COOL: 'cool'>,
+      ]),
+      <ClimateEntityCapabilityAttribute.MAX_TEMP: 'max_temp'>: 40,
+      <ClimateEntityCapabilityAttribute.MIN_TEMP: 'min_temp'>: 4,
+      <ClimateEntityStateAttribute.PRESET_MODE: 'preset_mode'>: 'Auto',
+      <ClimateEntityCapabilityAttribute.PRESET_MODES: 'preset_modes'>: list([
+        'Auto',
+        'Comfort',
+        'Economy',
+      ]),
+      <EntityStateAttribute.SUPPORTED_FEATURES: 'supported_features'>: <ClimateEntityFeature: 16>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'climate.clima_clima_control_auto',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'heat',
+  })
+# ---
+# name: test_ogni_entita_del_master_db[climate.clima_clima_control_senza_cambio_stagione-registry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <ClimateEntityCapabilityAttribute.HVAC_MODES: 'hvac_modes'>: list([
+        <HVACMode.OFF: 'off'>,
+        <HVACMode.HEAT: 'heat'>,
+      ]),
+      <ClimateEntityCapabilityAttribute.MAX_TEMP: 'max_temp'>: 40,
+      <ClimateEntityCapabilityAttribute.MIN_TEMP: 'min_temp'>: 4,
+      <ClimateEntityCapabilityAttribute.PRESET_MODES: 'preset_modes'>: list([
+        'Auto',
+        'Comfort',
+        'Economy',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'climate',
+    'entity_category': None,
+    'entity_id': 'climate.clima_clima_control_senza_cambio_stagione',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'clima_control_senza_cambio_stagione',
+    'options': dict({
+    }),
+    'original_device_class': 'climate',
+    'original_icon': None,
+    'original_name': 'clima_control_senza_cambio_stagione',
+    'platform': 'vimar_byme_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': <ClimateEntityFeature: 16>,
+    'translation_key': None,
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1032',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_ogni_entita_del_master_db[climate.clima_clima_control_senza_cambio_stagione-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <ClimateEntityStateAttribute.CURRENT_TEMPERATURE: 'current_temperature'>: 42.5,
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'climate',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'clima_control_senza_cambio_stagione',
+      <ClimateEntityStateAttribute.HVAC_ACTION: 'hvac_action'>: <HVACAction.HEATING: 'heating'>,
+      <ClimateEntityCapabilityAttribute.HVAC_MODES: 'hvac_modes'>: list([
+        <HVACMode.OFF: 'off'>,
+        <HVACMode.HEAT: 'heat'>,
+      ]),
+      <ClimateEntityCapabilityAttribute.MAX_TEMP: 'max_temp'>: 40,
+      <ClimateEntityCapabilityAttribute.MIN_TEMP: 'min_temp'>: 4,
+      <ClimateEntityStateAttribute.PRESET_MODE: 'preset_mode'>: 'Auto',
+      <ClimateEntityCapabilityAttribute.PRESET_MODES: 'preset_modes'>: list([
+        'Auto',
+        'Comfort',
+        'Economy',
+      ]),
+      <EntityStateAttribute.SUPPORTED_FEATURES: 'supported_features'>: <ClimateEntityFeature: 16>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'climate.clima_clima_control_senza_cambio_stagione',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'heat',
+  })
+# ---
+# name: test_ogni_entita_del_master_db[climate.clima_clima_control_spento-registry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <ClimateEntityCapabilityAttribute.HVAC_MODES: 'hvac_modes'>: list([
+        <HVACMode.OFF: 'off'>,
+        <HVACMode.HEAT: 'heat'>,
+        <HVACMode.COOL: 'cool'>,
+      ]),
+      <ClimateEntityCapabilityAttribute.MAX_TEMP: 'max_temp'>: 40,
+      <ClimateEntityCapabilityAttribute.MIN_TEMP: 'min_temp'>: 4,
+      <ClimateEntityCapabilityAttribute.PRESET_MODES: 'preset_modes'>: list([
+        'Auto',
+        'Comfort',
+        'Economy',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'climate',
+    'entity_category': None,
+    'entity_id': 'climate.clima_clima_control_spento',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'clima_control_spento',
+    'options': dict({
+    }),
+    'original_device_class': 'climate',
+    'original_icon': None,
+    'original_name': 'clima_control_spento',
+    'platform': 'vimar_byme_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': <ClimateEntityFeature: 16>,
+    'translation_key': None,
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1031',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_ogni_entita_del_master_db[climate.clima_clima_control_spento-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <ClimateEntityStateAttribute.CURRENT_TEMPERATURE: 'current_temperature'>: 42.5,
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'climate',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'clima_control_spento',
+      <ClimateEntityStateAttribute.HVAC_ACTION: 'hvac_action'>: <HVACAction.IDLE: 'idle'>,
+      <ClimateEntityCapabilityAttribute.HVAC_MODES: 'hvac_modes'>: list([
+        <HVACMode.OFF: 'off'>,
+        <HVACMode.HEAT: 'heat'>,
+        <HVACMode.COOL: 'cool'>,
+      ]),
+      <ClimateEntityCapabilityAttribute.MAX_TEMP: 'max_temp'>: 40,
+      <ClimateEntityCapabilityAttribute.MIN_TEMP: 'min_temp'>: 4,
+      <ClimateEntityStateAttribute.PRESET_MODE: 'preset_mode'>: None,
+      <ClimateEntityCapabilityAttribute.PRESET_MODES: 'preset_modes'>: list([
+        'Auto',
+        'Comfort',
+        'Economy',
+      ]),
+      <EntityStateAttribute.SUPPORTED_FEATURES: 'supported_features'>: <ClimateEntityFeature: 16>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'climate.clima_clima_control_spento',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'off',
+  })
+# ---
+# name: test_ogni_entita_del_master_db[climate.clima_clima_control_stato_fuori_elenco-registry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <ClimateEntityCapabilityAttribute.HVAC_MODES: 'hvac_modes'>: list([
+        <HVACMode.OFF: 'off'>,
+        <HVACMode.HEAT: 'heat'>,
+        <HVACMode.COOL: 'cool'>,
+      ]),
+      <ClimateEntityCapabilityAttribute.MAX_TEMP: 'max_temp'>: 40,
+      <ClimateEntityCapabilityAttribute.MIN_TEMP: 'min_temp'>: 4,
+      <ClimateEntityCapabilityAttribute.PRESET_MODES: 'preset_modes'>: list([
+        'Auto',
+        'Comfort',
+        'Economy',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'climate',
+    'entity_category': None,
+    'entity_id': 'climate.clima_clima_control_stato_fuori_elenco',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'clima_control_stato_fuori_elenco',
+    'options': dict({
+    }),
+    'original_device_class': 'climate',
+    'original_icon': None,
+    'original_name': 'clima_control_stato_fuori_elenco',
+    'platform': 'vimar_byme_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': <ClimateEntityFeature: 16>,
+    'translation_key': None,
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1033',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_ogni_entita_del_master_db[climate.clima_clima_control_stato_fuori_elenco-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <ClimateEntityStateAttribute.CURRENT_TEMPERATURE: 'current_temperature'>: 42.5,
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'climate',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'clima_control_stato_fuori_elenco',
+      <ClimateEntityStateAttribute.HVAC_ACTION: 'hvac_action'>: <HVACAction.HEATING: 'heating'>,
+      <ClimateEntityCapabilityAttribute.HVAC_MODES: 'hvac_modes'>: list([
+        <HVACMode.OFF: 'off'>,
+        <HVACMode.HEAT: 'heat'>,
+        <HVACMode.COOL: 'cool'>,
+      ]),
+      <ClimateEntityCapabilityAttribute.MAX_TEMP: 'max_temp'>: 40,
+      <ClimateEntityCapabilityAttribute.MIN_TEMP: 'min_temp'>: 4,
+      <ClimateEntityStateAttribute.PRESET_MODE: 'preset_mode'>: None,
+      <ClimateEntityCapabilityAttribute.PRESET_MODES: 'preset_modes'>: list([
+        'Auto',
+        'Comfort',
+        'Economy',
+      ]),
+      <EntityStateAttribute.SUPPORTED_FEATURES: 'supported_features'>: <ClimateEntityFeature: 16>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'climate.clima_clima_control_stato_fuori_elenco',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
@@ -2752,7 +3070,7 @@
     'suggested_object_id': None,
     'supported_features': <ClimateEntityFeature: 401>,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1033',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1037',
     'unit_of_measurement': None,
   })
 # ---
@@ -2836,7 +3154,7 @@
     'suggested_object_id': None,
     'supported_features': <ClimateEntityFeature: 401>,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1034',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1038',
     'unit_of_measurement': None,
   })
 # ---
@@ -2919,7 +3237,7 @@
     'suggested_object_id': None,
     'supported_features': <ClimateEntityFeature: 401>,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1031',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1035',
     'unit_of_measurement': None,
   })
 # ---
@@ -2988,7 +3306,7 @@
     'suggested_object_id': None,
     'supported_features': <CoverEntityFeature: 7>,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1046',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1050',
     'unit_of_measurement': None,
   })
 # ---
@@ -3042,7 +3360,7 @@
     'suggested_object_id': None,
     'supported_features': <CoverEntityFeature: 7>,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1045',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1049',
     'unit_of_measurement': None,
   })
 # ---
@@ -3096,7 +3414,7 @@
     'suggested_object_id': None,
     'supported_features': <CoverEntityFeature: 7>,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1048',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1052',
     'unit_of_measurement': None,
   })
 # ---
@@ -3150,7 +3468,7 @@
     'suggested_object_id': None,
     'supported_features': <CoverEntityFeature: 7>,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1047',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1051',
     'unit_of_measurement': None,
   })
 # ---
@@ -4911,7 +5229,7 @@
     'suggested_object_id': None,
     'supported_features': <MediaPlayerEntityFeature: 16433>,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1071',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1075',
     'unit_of_measurement': None,
   })
 # ---
@@ -4965,7 +5283,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1072',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1076',
     'unit_of_measurement': None,
   })
 # ---
@@ -5030,7 +5348,7 @@
     'suggested_object_id': None,
     'supported_features': <MediaPlayerEntityFeature: 2096>,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1070',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1074',
     'unit_of_measurement': None,
   })
 # ---
@@ -5102,7 +5420,7 @@
     'suggested_object_id': None,
     'supported_features': <MediaPlayerEntityFeature: 135052>,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1069',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1073',
     'unit_of_measurement': None,
   })
 # ---
@@ -5164,7 +5482,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1083_value',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1087_value',
     'unit_of_measurement': None,
   })
 # ---
@@ -5223,7 +5541,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1082_value',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1086_value',
     'unit_of_measurement': None,
   })
 # ---
@@ -5282,7 +5600,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1084_value',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1088_value',
     'unit_of_measurement': None,
   })
 # ---
@@ -5341,7 +5659,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1085_value',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1089_value',
     'unit_of_measurement': None,
   })
 # ---
@@ -5400,7 +5718,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1030_humidity_setpoint',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1034_humidity_setpoint',
     'unit_of_measurement': <SensorMeasurementUnit.PERCENTAGE: '%'>,
   })
 # ---
@@ -5461,7 +5779,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1054_humidity_setpoint',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1058_humidity_setpoint',
     'unit_of_measurement': <SensorMeasurementUnit.PERCENTAGE: '%'>,
   })
 # ---
@@ -5482,6 +5800,734 @@
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': '50.0',
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_auto_external_temperature-registry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.clima_clima_control_auto_external_temperature',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'clima_control_auto - External Temperature',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 1,
+      }),
+      'sensor.private': dict({
+        'suggested_unit_of_measurement': <SensorMeasurementUnit.CELSIUS: '°C'>,
+      }),
+    }),
+    'original_device_class': <SensorDeviceClass.TEMPERATURE: 'temperature'>,
+    'original_icon': None,
+    'original_name': 'clima_control_auto - External Temperature',
+    'platform': 'vimar_byme_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1030_external_temperature',
+    'unit_of_measurement': <SensorMeasurementUnit.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_auto_external_temperature-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'clima_control_auto - External Temperature',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <SensorMeasurementUnit.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.clima_clima_control_auto_external_temperature',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '6.3',
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_auto_out_status-registry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'Off',
+        'Heat',
+        'Heat + Boost',
+        'Cool',
+        'Cool + Boost',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.clima_clima_control_auto_out_status',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'clima_control_auto - Out Status',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.ENUM: 'enum'>,
+    'original_icon': None,
+    'original_name': 'clima_control_auto - Out Status',
+    'platform': 'vimar_byme_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1030_out_status',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_auto_out_status-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'enum',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'clima_control_auto - Out Status',
+      <SensorEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'Off',
+        'Heat',
+        'Heat + Boost',
+        'Cool',
+        'Cool + Boost',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.clima_clima_control_auto_out_status',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'Heat',
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_auto_water_setpoint-registry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.clima_clima_control_auto_water_setpoint',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'clima_control_auto - Water Setpoint',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 1,
+      }),
+      'sensor.private': dict({
+        'suggested_unit_of_measurement': <SensorMeasurementUnit.CELSIUS: '°C'>,
+      }),
+    }),
+    'original_device_class': <SensorDeviceClass.TEMPERATURE: 'temperature'>,
+    'original_icon': None,
+    'original_name': 'clima_control_auto - Water Setpoint',
+    'platform': 'vimar_byme_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1030_water_setpoint',
+    'unit_of_measurement': <SensorMeasurementUnit.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_auto_water_setpoint-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'clima_control_auto - Water Setpoint',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <SensorMeasurementUnit.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.clima_clima_control_auto_water_setpoint',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '45.0',
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_senza_cambio_stagione_external_temperature-registry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.clima_clima_control_senza_cambio_stagione_external_temperature',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'clima_control_senza_cambio_stagione - External Temperature',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 1,
+      }),
+      'sensor.private': dict({
+        'suggested_unit_of_measurement': <SensorMeasurementUnit.CELSIUS: '°C'>,
+      }),
+    }),
+    'original_device_class': <SensorDeviceClass.TEMPERATURE: 'temperature'>,
+    'original_icon': None,
+    'original_name': 'clima_control_senza_cambio_stagione - External Temperature',
+    'platform': 'vimar_byme_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1032_external_temperature',
+    'unit_of_measurement': <SensorMeasurementUnit.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_senza_cambio_stagione_external_temperature-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'clima_control_senza_cambio_stagione - External Temperature',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <SensorMeasurementUnit.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.clima_clima_control_senza_cambio_stagione_external_temperature',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '6.3',
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_senza_cambio_stagione_out_status-registry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'Off',
+        'Heat',
+        'Heat + Boost',
+        'Cool',
+        'Cool + Boost',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.clima_clima_control_senza_cambio_stagione_out_status',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'clima_control_senza_cambio_stagione - Out Status',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.ENUM: 'enum'>,
+    'original_icon': None,
+    'original_name': 'clima_control_senza_cambio_stagione - Out Status',
+    'platform': 'vimar_byme_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1032_out_status',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_senza_cambio_stagione_out_status-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'enum',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'clima_control_senza_cambio_stagione - Out Status',
+      <SensorEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'Off',
+        'Heat',
+        'Heat + Boost',
+        'Cool',
+        'Cool + Boost',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.clima_clima_control_senza_cambio_stagione_out_status',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'Heat',
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_senza_cambio_stagione_water_setpoint-registry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.clima_clima_control_senza_cambio_stagione_water_setpoint',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'clima_control_senza_cambio_stagione - Water Setpoint',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 1,
+      }),
+      'sensor.private': dict({
+        'suggested_unit_of_measurement': <SensorMeasurementUnit.CELSIUS: '°C'>,
+      }),
+    }),
+    'original_device_class': <SensorDeviceClass.TEMPERATURE: 'temperature'>,
+    'original_icon': None,
+    'original_name': 'clima_control_senza_cambio_stagione - Water Setpoint',
+    'platform': 'vimar_byme_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1032_water_setpoint',
+    'unit_of_measurement': <SensorMeasurementUnit.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_senza_cambio_stagione_water_setpoint-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'clima_control_senza_cambio_stagione - Water Setpoint',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <SensorMeasurementUnit.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.clima_clima_control_senza_cambio_stagione_water_setpoint',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '45.0',
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_spento_external_temperature-registry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.clima_clima_control_spento_external_temperature',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'clima_control_spento - External Temperature',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 1,
+      }),
+      'sensor.private': dict({
+        'suggested_unit_of_measurement': <SensorMeasurementUnit.CELSIUS: '°C'>,
+      }),
+    }),
+    'original_device_class': <SensorDeviceClass.TEMPERATURE: 'temperature'>,
+    'original_icon': None,
+    'original_name': 'clima_control_spento - External Temperature',
+    'platform': 'vimar_byme_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1031_external_temperature',
+    'unit_of_measurement': <SensorMeasurementUnit.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_spento_external_temperature-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'clima_control_spento - External Temperature',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <SensorMeasurementUnit.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.clima_clima_control_spento_external_temperature',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '6.3',
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_spento_out_status-registry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'Off',
+        'Heat',
+        'Heat + Boost',
+        'Cool',
+        'Cool + Boost',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.clima_clima_control_spento_out_status',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'clima_control_spento - Out Status',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.ENUM: 'enum'>,
+    'original_icon': None,
+    'original_name': 'clima_control_spento - Out Status',
+    'platform': 'vimar_byme_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1031_out_status',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_spento_out_status-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'enum',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'clima_control_spento - Out Status',
+      <SensorEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'Off',
+        'Heat',
+        'Heat + Boost',
+        'Cool',
+        'Cool + Boost',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.clima_clima_control_spento_out_status',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'Off',
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_spento_water_setpoint-registry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.clima_clima_control_spento_water_setpoint',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'clima_control_spento - Water Setpoint',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 1,
+      }),
+      'sensor.private': dict({
+        'suggested_unit_of_measurement': <SensorMeasurementUnit.CELSIUS: '°C'>,
+      }),
+    }),
+    'original_device_class': <SensorDeviceClass.TEMPERATURE: 'temperature'>,
+    'original_icon': None,
+    'original_name': 'clima_control_spento - Water Setpoint',
+    'platform': 'vimar_byme_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1031_water_setpoint',
+    'unit_of_measurement': <SensorMeasurementUnit.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_spento_water_setpoint-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'clima_control_spento - Water Setpoint',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <SensorMeasurementUnit.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.clima_clima_control_spento_water_setpoint',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '45.0',
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_stato_fuori_elenco_external_temperature-registry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.clima_clima_control_stato_fuori_elenco_external_temperature',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'clima_control_stato_fuori_elenco - External Temperature',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 1,
+      }),
+      'sensor.private': dict({
+        'suggested_unit_of_measurement': <SensorMeasurementUnit.CELSIUS: '°C'>,
+      }),
+    }),
+    'original_device_class': <SensorDeviceClass.TEMPERATURE: 'temperature'>,
+    'original_icon': None,
+    'original_name': 'clima_control_stato_fuori_elenco - External Temperature',
+    'platform': 'vimar_byme_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1033_external_temperature',
+    'unit_of_measurement': <SensorMeasurementUnit.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_stato_fuori_elenco_external_temperature-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'clima_control_stato_fuori_elenco - External Temperature',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <SensorMeasurementUnit.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.clima_clima_control_stato_fuori_elenco_external_temperature',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '6.3',
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_stato_fuori_elenco_out_status-registry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'Off',
+        'Heat',
+        'Heat + Boost',
+        'Cool',
+        'Cool + Boost',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.clima_clima_control_stato_fuori_elenco_out_status',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'clima_control_stato_fuori_elenco - Out Status',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.ENUM: 'enum'>,
+    'original_icon': None,
+    'original_name': 'clima_control_stato_fuori_elenco - Out Status',
+    'platform': 'vimar_byme_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1033_out_status',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_stato_fuori_elenco_out_status-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'enum',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'clima_control_stato_fuori_elenco - Out Status',
+      <SensorEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'Off',
+        'Heat',
+        'Heat + Boost',
+        'Cool',
+        'Cool + Boost',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.clima_clima_control_stato_fuori_elenco_out_status',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'Heat',
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_stato_fuori_elenco_water_setpoint-registry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.clima_clima_control_stato_fuori_elenco_water_setpoint',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'clima_control_stato_fuori_elenco - Water Setpoint',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 1,
+      }),
+      'sensor.private': dict({
+        'suggested_unit_of_measurement': <SensorMeasurementUnit.CELSIUS: '°C'>,
+      }),
+    }),
+    'original_device_class': <SensorDeviceClass.TEMPERATURE: 'temperature'>,
+    'original_icon': None,
+    'original_name': 'clima_control_stato_fuori_elenco - Water Setpoint',
+    'platform': 'vimar_byme_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1033_water_setpoint',
+    'unit_of_measurement': <SensorMeasurementUnit.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_ogni_entita_del_master_db[sensor.clima_clima_control_stato_fuori_elenco_water_setpoint-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'clima_control_stato_fuori_elenco - Water Setpoint',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <SensorMeasurementUnit.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.clima_clima_control_stato_fuori_elenco_water_setpoint',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '45.0',
   })
 # ---
 # name: test_ogni_entita_del_master_db[sensor.clima_clima_umidita_con_soglia_scrivibile-registry]
@@ -5520,7 +6566,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1030',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1034',
     'unit_of_measurement': <SensorMeasurementUnit.PERCENTAGE: '%'>,
   })
 # ---
@@ -5580,7 +6626,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1040',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1044',
     'unit_of_measurement': None,
   })
 # ---
@@ -5646,7 +6692,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1039',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1043',
     'unit_of_measurement': <SensorMeasurementUnit.LITRE: 'L'>,
   })
 # ---
@@ -5705,7 +6751,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1038',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1042',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT_HOUR: 'kWh'>,
   })
 # ---
@@ -5765,7 +6811,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1041_power',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1045_power',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT: 'kW'>,
   })
 # ---
@@ -5826,7 +6872,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1041_energy',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1045_energy',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT_HOUR: 'kWh'>,
   })
 # ---
@@ -5887,7 +6933,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1042_power',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1046_power',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT: 'kW'>,
   })
 # ---
@@ -5948,7 +6994,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1042_energy',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1046_energy',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT_HOUR: 'kWh'>,
   })
 # ---
@@ -6009,7 +7055,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1035_power',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1039_power',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT: 'kW'>,
   })
 # ---
@@ -6070,7 +7116,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1035_energy',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1039_energy',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT_HOUR: 'kWh'>,
   })
 # ---
@@ -6131,7 +7177,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1036_power',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1040_power',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT: 'kW'>,
   })
 # ---
@@ -6192,7 +7238,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1036_energy',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1040_energy',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT_HOUR: 'kWh'>,
   })
 # ---
@@ -6253,7 +7299,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1037_power',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1041_power',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT: 'kW'>,
   })
 # ---
@@ -6314,7 +7360,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1037_energy',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1041_energy',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT_HOUR: 'kWh'>,
   })
 # ---
@@ -6375,7 +7421,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1043_power_consumption',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1047_power_consumption',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT: 'kW'>,
   })
 # ---
@@ -6436,7 +7482,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1043_energy_consumption',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1047_energy_consumption',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT_HOUR: 'kWh'>,
   })
 # ---
@@ -6497,7 +7543,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1043_power_exchange',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1047_power_exchange',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT: 'kW'>,
   })
 # ---
@@ -6558,7 +7604,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1043_energy_exchange',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1047_energy_exchange',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT_HOUR: 'kWh'>,
   })
 # ---
@@ -6619,7 +7665,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1043_power_production',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1047_power_production',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT: 'kW'>,
   })
 # ---
@@ -6680,7 +7726,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1043_energy_production',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1047_energy_production',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT_HOUR: 'kWh'>,
   })
 # ---
@@ -6741,7 +7787,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1044_power_consumption',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1048_power_consumption',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT: 'kW'>,
   })
 # ---
@@ -6802,7 +7848,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1044_energy_consumption',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1048_energy_consumption',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT_HOUR: 'kWh'>,
   })
 # ---
@@ -6863,7 +7909,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1044_power_exchange',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1048_power_exchange',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT: 'kW'>,
   })
 # ---
@@ -6924,7 +7970,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1044_energy_exchange',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1048_energy_exchange',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT_HOUR: 'kWh'>,
   })
 # ---
@@ -6985,7 +8031,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1044_power_production',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1048_power_production',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT: 'kW'>,
   })
 # ---
@@ -7046,7 +8092,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1044_energy_production',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1048_energy_production',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT_HOUR: 'kWh'>,
   })
 # ---
@@ -7108,7 +8154,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1091_sensor',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1095_sensor',
     'unit_of_measurement': None,
   })
 # ---
@@ -7173,7 +8219,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1061',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1065',
     'unit_of_measurement': <SensorMeasurementUnit.MILLIAMPERE: 'mA'>,
   })
 # ---
@@ -7233,7 +8279,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1056',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1060',
     'unit_of_measurement': None,
   })
 # ---
@@ -7294,7 +8340,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1059',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1063',
     'unit_of_measurement': <SensorMeasurementUnit.LUX: 'lx'>,
   })
 # ---
@@ -7349,7 +8395,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1065',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1069',
     'unit_of_measurement': <SensorMeasurementUnit.LITRE_PER_SQUARE_METER: 'l/m²'>,
   })
 # ---
@@ -7406,7 +8452,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1067',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1071',
     'unit_of_measurement': <SensorMeasurementUnit.CUBIC_METERS_PER_HOUR: 'm³/h'>,
   })
 # ---
@@ -7464,7 +8510,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1060',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1064',
     'unit_of_measurement': <SensorMeasurementUnit.KILO_WATT: 'kW'>,
   })
 # ---
@@ -7522,7 +8568,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1063',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1067',
     'unit_of_measurement': <SensorMeasurementUnit.PASCAL: 'Pa'>,
   })
 # ---
@@ -7577,7 +8623,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1064',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1068',
     'unit_of_measurement': None,
   })
 # ---
@@ -7631,7 +8677,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1068',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1072',
     'unit_of_measurement': None,
   })
 # ---
@@ -7684,7 +8730,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1057_luminosity',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1061_luminosity',
     'unit_of_measurement': <SensorMeasurementUnit.LUX: 'lx'>,
   })
 # ---
@@ -7742,7 +8788,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1057_temperature',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1061_temperature',
     'unit_of_measurement': <SensorMeasurementUnit.CELSIUS: '°C'>,
   })
 # ---
@@ -7800,7 +8846,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1057_wind_speed',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1061_wind_speed',
     'unit_of_measurement': <SensorMeasurementUnit.KILOMETERS_PER_HOUR: 'km/h'>,
   })
 # ---
@@ -7860,7 +8906,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1057_temperature_max',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1061_temperature_max',
     'unit_of_measurement': <SensorMeasurementUnit.CELSIUS: '°C'>,
   })
 # ---
@@ -7919,7 +8965,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1057_absolute_temperature_max',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1061_absolute_temperature_max',
     'unit_of_measurement': <SensorMeasurementUnit.CELSIUS: '°C'>,
   })
 # ---
@@ -7979,7 +9025,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1057_temperature_min',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1061_temperature_min',
     'unit_of_measurement': <SensorMeasurementUnit.CELSIUS: '°C'>,
   })
 # ---
@@ -8038,7 +9084,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1057_absolute_temperature_min',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1061_absolute_temperature_min',
     'unit_of_measurement': <SensorMeasurementUnit.CELSIUS: '°C'>,
   })
 # ---
@@ -8098,7 +9144,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1057_wind_speed_max',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1061_wind_speed_max',
     'unit_of_measurement': <SensorMeasurementUnit.KILOMETERS_PER_HOUR: 'km/h'>,
   })
 # ---
@@ -8157,7 +9203,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1057_absolute_wind_speed_max',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1061_absolute_wind_speed_max',
     'unit_of_measurement': <SensorMeasurementUnit.KILOMETERS_PER_HOUR: 'km/h'>,
   })
 # ---
@@ -8215,7 +9261,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1058',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1062',
     'unit_of_measurement': <SensorMeasurementUnit.CELSIUS: '°C'>,
   })
 # ---
@@ -8273,7 +9319,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1062',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1066',
     'unit_of_measurement': <SensorMeasurementUnit.MILLIVOLTS: 'mV'>,
   })
 # ---
@@ -8328,7 +9374,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1052',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1056',
     'unit_of_measurement': <SensorMeasurementUnit.PERCENTAGE: '%'>,
   })
 # ---
@@ -8383,7 +9429,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1053',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1057',
     'unit_of_measurement': <SensorMeasurementUnit.PERCENTAGE: '%'>,
   })
 # ---
@@ -8438,7 +9484,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1053_humidity_setpoint',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1057_humidity_setpoint',
     'unit_of_measurement': <SensorMeasurementUnit.PERCENTAGE: '%'>,
   })
 # ---
@@ -8493,7 +9539,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1054',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1058',
     'unit_of_measurement': <SensorMeasurementUnit.PERCENTAGE: '%'>,
   })
 # ---
@@ -8551,7 +9597,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1066',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1070',
     'unit_of_measurement': <SensorMeasurementUnit.KILOMETERS_PER_HOUR: 'km/h'>,
   })
 # ---
@@ -8603,7 +9649,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1081',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1085',
     'unit_of_measurement': None,
   })
 # ---
@@ -8654,7 +9700,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1080',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1084',
     'unit_of_measurement': None,
   })
 # ---
@@ -8705,7 +9751,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1083',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1087',
     'unit_of_measurement': None,
   })
 # ---
@@ -8756,7 +9802,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1082',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1086',
     'unit_of_measurement': None,
   })
 # ---
@@ -8807,7 +9853,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1084',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1088',
     'unit_of_measurement': None,
   })
 # ---
@@ -8858,7 +9904,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1085',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1089',
     'unit_of_measurement': None,
   })
 # ---
@@ -8909,7 +9955,7 @@
     'suggested_object_id': None,
     'supported_features': 0,
     'translation_key': None,
-    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1091_auto',
+    'unique_id': 'vimar_byme_plus_TESTBENCH0000_app_1095_auto',
     'unit_of_measurement': None,
   })
 # ---

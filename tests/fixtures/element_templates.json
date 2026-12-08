@@ -221,6 +221,52 @@
       "e": 1
     }
   },
+  "SS_Clima_Control": {
+    "SFE_Cmd_HVACModeControl": {
+      "v": "Auto",
+      "e": 1
+    },
+    "SFE_State_HVACMode": {
+      "v": "Auto",
+      "e": 1
+    },
+    "SFE_Cmd_ChangeOverMode": {
+      "v": "Heating",
+      "e": 1
+    },
+    "SFE_State_ChangeOverMode": {
+      "v": "Heating",
+      "e": 1
+    },
+    "SFE_State_OutStatus": {
+      "v": "Heat",
+      "e": 1
+    },
+    "SFE_State_WaterTemperature": {
+      "v": "42.5",
+      "e": 1
+    },
+    "SFE_State_WaterTemperatureCalculated": {
+      "v": "43.0",
+      "e": 1
+    },
+    "SFE_State_WaterSetpoint": {
+      "v": "45.0",
+      "e": 1
+    },
+    "SFE_State_ExternalTemperature": {
+      "v": "6.3",
+      "e": 1
+    },
+    "SFE_State_WorkingModeHeat": {
+      "v": "Modulating",
+      "e": 1
+    },
+    "SFE_State_WorkingModeCool": {
+      "v": "Off",
+      "e": 1
+    }
+  },
   "SS_Clima_Humidity": {
     "SFE_State_Humidity": {
       "v": "58.4",

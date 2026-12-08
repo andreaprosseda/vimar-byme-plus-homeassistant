@@ -23,7 +23,6 @@ from vimar.model.enum.sstype_enum import SsType
 # giorno che uno di questi riceve un mapper, va tolto da qui e il test
 # `test_i_non_mappati_non_producono_entita` fallisce ricordandolo.
 NON_MAPPATI = {
-    SsType.CLIMA_CONTROL.value,
     SsType.CLIMA_DAIKIN.value,
     SsType.CLIMA_DAIKIN_VRV.value,
     SsType.CLIMA_INTERFACE_CONTACT.value,

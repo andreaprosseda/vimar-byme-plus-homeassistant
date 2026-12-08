@@ -8,6 +8,7 @@ class SfeType(Enum):
     CMD_FAN_SPEED_3V = "SFE_Cmd_FanSpeed3V"
     CMD_FORCED_ONTIME = "SFE_Cmd_ForcedOnTime"
     CMD_HVAC_MODE = "SFE_Cmd_HVACMode"
+    CMD_HVAC_MODE_CONTROL = "SFE_Cmd_HVACModeControl"
     CMD_LOAD_TIMED = "SFE_Cmd_LoadTimed"
     CMD_ON_OFF = "SFE_Cmd_OnOff"
     CMD_VOLUME = "SFE_Cmd_Volume"
@@ -88,7 +89,10 @@ class SfeType(Enum):
     STATE_VALUE = "SFE_State_Value"
     STATE_MIXING_WHITE_VALUE = "SFE_State_MixingWhiteValue"
 
+    STATE_EXTERNAL_TEMPERATURE = "SFE_State_ExternalTemperature"
     STATE_OUT_STATUS = "SFE_State_OutStatus"
+    STATE_WATER_SETPOINT = "SFE_State_WaterSetpoint"
+    STATE_WATER_TEMPERATURE = "SFE_State_WaterTemperature"
     STATE_SHUTTER = "SFE_State_Shutter"
     STATE_SLAT = "SFE_State_Slat"
     STATE_TIMED_MANUAL = "SFE_State_TimedManual"
