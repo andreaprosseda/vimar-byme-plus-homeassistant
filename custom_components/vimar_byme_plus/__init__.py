@@ -23,6 +23,7 @@ PLATFORMS = [
     Platform.BUTTON,
     Platform.CLIMATE,
     Platform.COVER,
+    Platform.FAN,
     Platform.LIGHT,
     Platform.MEDIA_PLAYER,
     Platform.NUMBER,
