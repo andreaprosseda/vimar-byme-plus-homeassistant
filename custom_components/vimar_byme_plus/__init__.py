@@ -214,8 +214,6 @@ def _async_register_restart_service(hass: HomeAssistant) -> None:
     )
 
 
-async def async_remove_config_entry_device(
-    hass, entry, device_entry
-) -> bool:
+async def async_remove_config_entry_device(hass, entry, device_entry) -> bool:
     """Allow manual device removal from Home Assistant."""
     return True

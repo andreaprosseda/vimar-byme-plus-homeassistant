@@ -73,27 +73,33 @@ def test_tapparella_semplice_manda_un_solo_comando(azione, atteso):
     handler = _handler(SsShutterPositionActionHandler)
     assert _coppie(handler.get_actions(_Componente(), azione)) == atteso
 
-@pytest.mark.parametrize(
-    ("classe", "sfe_corsa", "giu", "su"),
-    [
-        (SsShutterSlatPositionActionHandler, SfeType.CMD_SHUTTER, "100", "0"),
-        (
-            SsShutterSlatWithoutPositionActionHandler,
-            SfeType.CMD_SHUTTER_WITHOUT_POSITION,
-            "Down",
-            "Up",
-        ),
-    ],
-)
-def test_la_corsa_non_trascina_le_lamelle(classe, sfe_corsa, giu, su):
-    """Issue #98: accodare il comando lamelle a quello di corsa ferma la
-    veneziana a meta'. La corsa manda UNA sola azione."""
-    handler = _handler(classe)
+
+def test_frangisole_con_posizione_la_corsa_porta_con_se_le_lamelle():
+    """Issue #90: dall'app Vimar una veneziana che scende chiude anche le
+    lamelle, e che sale le apre. La corsa manda corsa + lamelle."""
+    handler = _handler(SsShutterSlatPositionActionHandler)
     assert _coppie(handler.get_actions(_Componente(), ActionType.CLOSE)) == [
-        (sfe_corsa.value, giu)
+        (SfeType.CMD_SHUTTER.value, "100"),
+        (SfeType.CMD_SLAT.value, "100"),
     ]
     assert _coppie(handler.get_actions(_Componente(), ActionType.OPEN)) == [
-        (sfe_corsa.value, su)
+        (SfeType.CMD_SHUTTER.value, "0"),
+        (SfeType.CMD_SLAT.value, "0"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("azione", "atteso"),
+    [
+        (ActionType.CLOSE, "Down"),
+        (ActionType.OPEN, "Up"),
+    ],
+)
+def test_frangisole_senza_posizione_la_corsa_manda_una_sola_azione(azione, atteso):
+    """Senza posizione la corsa resta un solo comando."""
+    handler = _handler(SsShutterSlatWithoutPositionActionHandler)
+    assert _coppie(handler.get_actions(_Componente(), azione)) == [
+        (SfeType.CMD_SHUTTER_WITHOUT_POSITION.value, atteso)
     ]
 
 
