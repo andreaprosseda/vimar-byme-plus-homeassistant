@@ -211,6 +211,7 @@ class VimarClimate(VimarComponent):
     target_temperature_low: float | None
     preset_mode: str | None
     preset_modes: list[str] | None
+    output_status: OutStatus | None = field(default=None, kw_only=True)
     timed_manual_duration: int | None = field(default=None, kw_only=True)
     timed_manual_writable: bool = field(default=False, kw_only=True)
     fan_mode: FanMode | None

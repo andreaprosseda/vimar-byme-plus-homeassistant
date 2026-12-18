@@ -3,7 +3,7 @@ const TAG = "vimar-climate-card";
 const fields = {
   entity: ["climate", "Thermostat"],
   fan: ["fan", "Fan"],
-  duration: ["number", "Duration"],
+  duration: ["number", "Timed Manual Duration"],
   remaining: ["sensor", "Remaining time"],
   humidity: ["sensor", "Humidity"],
 };
@@ -113,6 +113,15 @@ ha-card{gap:12px}
 #power{width:48px;height:46px;border-radius:16px}
 #power ha-icon{--mdc-icon-size:24px}
 #power[aria-pressed=true]{color:var(--accent)}
+#durationRow>.group:first-child{flex:1;min-width:105px;line-height:1.35}
+#durationRow>.stepper{flex-shrink:0}
+#heat[aria-pressed=true]{background:#d85e1d}
+#cool[aria-pressed=true]{background:#2975ce}
+:host([standby]) #fill,:host([standby]) #knob{opacity:.42}
+:host([standby]) #target,:host([standby]) #output{opacity:.72}
+:host([standby]) #mode::before{opacity:.45}
+:host([standby]) #mode{cursor:default}
+:host([standby]) #hero{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 #duration{min-width:78px;font-size:15px}
 @container(max-width:325px){
  #hero{padding:10px;gap:6px}
@@ -163,7 +172,7 @@ ha-card{gap:12px}
  <button class="pill" id="power" aria-label="Power"><ha-icon icon="mdi:power"></ha-icon></button>
  </div>
  <section id="timer">
-  <div id="durationRow" class="row wrap"><span class="group"><ha-icon icon="mdi:timer-outline"></ha-icon>Duration</span>
+  <div id="durationRow" class="row wrap"><span class="group"><ha-icon icon="mdi:timer-outline"></ha-icon>Timed Manual Duration</span>
   <div class="group stepper"><button id="less" aria-label="Shorter duration">−</button><b id="duration"></b><button id="more" aria-label="Longer duration">+</button></div></div>
   <div class="row" id="remainingRow"><div>Estimated remaining<small id="end"></small></div><b id="remaining"></b></div>
  </section>
@@ -214,7 +223,7 @@ class VimarClimateCard extends HTMLElement {
     };
     ui.power.onclick = () => this.send(this.zone, this.zone.state === "off" ? "turn_on" : "turn_off");
     for (const mode of ["heat", "cool"]) {
-      ui[mode].onclick = () => this.send(this.zone, "set_hvac_mode", {hvac_mode:mode});
+      ui[mode].onclick = () => this.send(this.zone, "set_season", {season:mode}, "vimar_byme_plus");
     }
     ui.preset.onchange = () => this.send(this.zone, "set_preset_mode", {preset_mode:ui.preset.value});
     ui.down.onclick = () => this.setTarget(this.target - this.step);
@@ -301,7 +310,7 @@ class VimarClimateCard extends HTMLElement {
       circle.setAttribute("cx", x);
       circle.setAttribute("cy", y);
     };
-    const cool = this.zone?.state === "cool";
+    const cool = this.season === "cool";
     const start = cool ? 132 : -132;
     const end = valid ? angle(value) : start;
     u.fill.setAttribute("d", valid && end !== start ?
@@ -347,13 +356,13 @@ class VimarClimateCard extends HTMLElement {
 
   set hass(value) { this._hass = value; this.render(); }
 
-  async send(entity, service, data = {}) {
+  async send(entity, service, data = {}, domain = entity?.entity_id.split(".")[0]) {
     if (this.busy || !live(entity)) return;
     this.busy = true;
     this.ui.message.hidden = true;
     this.render();
     try {
-      await this._hass.callService(entity.entity_id.split(".")[0],service,{entity_id:entity.entity_id,...data});
+      await this._hass.callService(domain,service,{entity_id:entity.entity_id,...data});
     } catch (error) {
       this.ui.message.textContent = error.message || String(error);
       this.ui.message.hidden = false;
@@ -373,9 +382,11 @@ class VimarClimateCard extends HTMLElement {
     const locked = !online || this.busy === true;
     const unit = hass.config.unit_system.temperature;
     const temp = n => numeric(n) ? Number(n).toFixed(1) + unit : "—";
-    const action = a.hvac_action || zone?.state;
-    const active = online && !off && ["heating","cooling"].includes(action);
-    const season = online ? zone.state : "off";
+    const action = off ? a.vimar_output || "off" : a.hvac_action || zone?.state;
+    this.toggleAttribute("standby", off);
+    const protectedZone = off && ["Protection", "Absence"].includes(a.preset_mode);
+    const active = online && ["heating","cooling"].includes(action);
+    const season = this.season = off ? a.vimar_season : online ? zone.state : null;
     this.style.setProperty("--accent", season === "heat" ? "#e66922" : season === "cool" ? "#327dda" : "#6c7279");
     u.name.textContent = config.name || a.friendly_name || config.entity;
     const registry = hass.entities?.[config.entity];
@@ -389,14 +400,15 @@ class VimarClimateCard extends HTMLElement {
     u.power.title = off ? "Turn on" : "Turn off";
     u.status.hidden = online;
     u.status.textContent = "Unavailable";
-    u.activity.textContent = online && !off ? action.charAt(0).toUpperCase()+action.slice(1) : "";
+    const label = action ? action.charAt(0).toUpperCase() + action.slice(1) : "";
+    u.activity.textContent = !online ? "" : off ? (active ? "Off · " + label : protectedZone && numeric(a.temperature) ? "Off" : "") : label;
     u.output.hidden = !active;
     u.output.style.color = action === "heating" ? "#ff792e" : "#409cff";
     u.output.setAttribute("icon", action === "heating" ? "mdi:fire" : "mdi:snowflake");
     u.fill.classList.toggle("active", active);
     for (const mode of ["heat", "cool"]) {
       u[mode].hidden = online && !a.hvac_modes?.includes(mode);
-      u[mode].disabled = locked || off || mode === season;
+      u[mode].disabled = locked || mode === season || a.hvac_modes?.length < 3;
       u[mode].setAttribute("aria-pressed", String(online && mode === season));
     }
     u.reading.textContent = online ? temp(a.current_temperature) : "—";
@@ -404,14 +416,14 @@ class VimarClimateCard extends HTMLElement {
     u.humidity.hidden = !numeric(rh) || (!online && !live(humidity));
     u.rh.textContent = rh + "%";
     const modes = a.preset_modes || [];
-    u.mode.hidden = !online || off || !modes.length;
+    u.mode.hidden = !online || (off ? !protectedZone : !modes.length);
     if (u.preset.dataset.modes !== JSON.stringify(modes)) {
       u.preset.replaceChildren(...modes.map(m => new Option(m,m)));
       u.preset.dataset.modes = JSON.stringify(modes);
     }
     u.preset.value = a.preset_mode || "";
     u.presetLabel.textContent = a.preset_mode || "—";
-    u.preset.disabled = locked;
+    u.preset.disabled = locked || off;
     this.target = Number(a.temperature);
     this.step = Number(a.target_temp_step) || 0.5;
 
@@ -428,7 +440,8 @@ class VimarClimateCard extends HTMLElement {
     u.buttons.hidden = !online || off;
     u.down.disabled = !this.adjustable || this.target - this.step < this.min - 1e-6;
     u.up.disabled = !this.adjustable || this.target + this.step > this.max + 1e-6;
-    this.drawDial(!online || off ? null : this.setting ? this.pendingTarget : a.temperature);
+    const showTarget = online && (!off || (protectedZone && numeric(a.temperature)));
+    this.drawDial(!showTarget ? null : this.setting ? this.pendingTarget : a.temperature);
 
     const timed = online && !off && a.preset_mode === "Timed manual";
     u.durationRow.hidden = !duration;

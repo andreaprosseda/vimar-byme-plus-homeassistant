@@ -46,6 +46,16 @@ class ClimaActionHandler(BaseActionHandler):
             if not component.timed_manual_writable or minutes is None:
                 raise ValueError("Invalid or unavailable timed manual duration")
             return [self._action(component.id, SfeType.CMD_TIMED_MANUAL, minutes)]
+        if action_type == ActionType.SET_SEASON:
+            # Changing the season must never send the zone's power-on preset.
+            change = self._get_change_over_mode(component, args[0])
+            if (
+                not component.can_change_mode
+                or not component.permission_granted
+                or not change
+            ):
+                raise ValueError("Invalid or unavailable season")
+            return [change]
         if action_type == ActionType.SET_HVAC_MODE:
             return self.set_hvac_mode(component, args[0])
         if action_type == ActionType.SET_PRESET_MODE:

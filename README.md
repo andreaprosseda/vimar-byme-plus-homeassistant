@@ -349,6 +349,15 @@ when selecting a thermostat** to use the card as the dialog for this gateway.
 Select the thermostat name in the card to open the standard dialog. Disabling
 the option leaves dashboard cards in place.
 
+The Heat and Cool buttons use `vimar_byme_plus.set_season` with `season: heat`
+or `season: cool`. This sends only the changeover command, even when the zone
+is off. The power button uses the standard climate on/off services.
+
+When Home Assistant reports Off, a Vimar zone can still be in Protection or
+Absence. The card displays its reported setpoint as read-only, with subdued
+colors. The flame or snowflake reflects the reported output, independently
+of the selected season.
+
 ## Proportional climate fans
 
 A climate zone that reports an enabled continuous fan speed gets a separate

@@ -75,6 +75,16 @@
         }
     },
     "services": {
+        "set_season": {
+            "name": "Set season",
+            "description": "Switch between heating and cooling without changing the preset or turning the zone on.",
+            "fields": {
+                "season": {
+                    "name": "Season",
+                    "description": "Heating or cooling."
+                }
+            }
+        },
         "restart": {
             "name": "Restart integration",
             "description": "Reload the VIMAR By-me Plus HUB integration. Useful from automations to recover from a stuck connection.",

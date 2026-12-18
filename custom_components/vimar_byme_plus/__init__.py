@@ -11,6 +11,7 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.service import async_register_platform_entity_service
 
 from .const import DOMAIN, GATEWAY_ID
 from .coordinator import Coordinator
@@ -52,6 +53,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: CoordinatorConfigEntry) 
     from .climate_card import enable_card
 
     enable_card(hass, entry)
+    if not hass.services.has_service(DOMAIN, "set_season"):
+        async_register_platform_entity_service(
+            hass,
+            DOMAIN,
+            "set_season",
+            entity_domain=Platform.CLIMATE,
+            schema={vol.Required("season"): vol.In(["heat", "cool"])},
+            func="set_season",
+        )
     _async_register_restart_service(hass)
     return True
 

@@ -171,6 +171,34 @@ class Climate(BaseEntity, ClimateEntity):
         """Return the maximum humidity."""
         return self._component.max_humidity
 
+    @property
+    def extra_state_attributes(self):
+        """Keep HA off semantics while reporting the actual Vimar zone state."""
+        attrs = dict(super().extra_state_attributes or {})
+        zone = self._component
+        if self.hvac_mode == HVACMode.OFF:
+            attrs["vimar_season"] = {
+                ChangeOverMode.HEAT: "heat",
+                ChangeOverMode.COOL: "cool",
+            }.get(zone.change_over_mode)
+            status = zone.output_status
+            if status is not None:
+                attrs["vimar_output"] = (
+                    "heating"
+                    if status.is_heat()
+                    else "cooling"
+                    if status.is_cool()
+                    else "idle"
+                )
+        return attrs or None
+
+    def set_season(self, season: str) -> None:
+        """Switch heating/cooling without changing power or preset."""
+        zone = self._component
+        if not zone.can_change_mode or not zone.permission_granted:
+            raise HomeAssistantError("Season control is not available for this zone")
+        self.send(ActionType.SET_SEASON, season)
+
     def set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         """Set new target hvac mode."""
         if self._is_change_over(hvac_mode) and not self._component.permission_granted:
