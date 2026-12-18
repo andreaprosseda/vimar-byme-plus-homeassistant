@@ -19,6 +19,7 @@ const italian = new Map(Object.entries({
   "More options": "Altre opzioni",
   "Related": "Elementi correlati",
   "Current temperature": "Temperatura attuale",
+  "Target minus current temperature": "Temperatura impostata meno temperatura attuale",
   "Target temperature": "Temperatura impostata",
   "Lower temperature": "Abbassa la temperatura",
   "Raise temperature": "Alza la temperatura",
@@ -168,6 +169,9 @@ ha-card{gap:12px}
 #season button[aria-pressed=true]{background:var(--accent);color:#fff}
 #output{--mdc-icon-size:44px;color:var(--accent)}
 #reading{font-size:36px}
+#delta{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--sub)}
+#delta[data-sign="1"]{color:color-mix(in srgb,#ff792e 75%,var(--ink))}
+#delta[data-sign="-1"]{color:color-mix(in srgb,#409cff 75%,var(--ink))}
 #dial{position:relative;width:min(100%,264px);margin:auto;aspect-ratio:260/208}
 #face{width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
 #face[aria-disabled=true]{cursor:default;touch-action:auto}
@@ -247,6 +251,7 @@ ha-card{gap:12px}
  <div id="hero" class="row">
   <div class="group"><ha-icon id="output" hidden></ha-icon><div>
    <small>Current temperature</small><div id="reading"></div>
+   <div id="delta" hidden></div>
    <div class="group" id="humidity"><ha-icon icon="mdi:water-percent"></ha-icon><span id="rh"></span></div>
   </div></div>
  <button class="pill" id="power" aria-label="Power"><ha-icon icon="mdi:power"></ha-icon><span id="powerState"></span></button>
@@ -400,6 +405,13 @@ class VimarClimateCard extends HTMLElement {
     const u = this.ui;
     const current = this.zone?.attributes.current_temperature;
     const valid = this.max > this.min && numeric(value);
+    u.delta.hidden = !valid || !numeric(current);
+    if (!u.delta.hidden) {
+      // Subtract in tenths to match the displayed temperatures.
+      const delta = (Math.round(value * 10) - Math.round(current * 10)) / 10;
+      u.delta.dataset.sign = Math.sign(delta);
+      u.delta.textContent = "ΔT " + this.signedDegrees.format(delta) + this._hass.config.unit_system.temperature;
+    }
     const angle = n => Math.max(-132, Math.min(132, 264 * (n - this.min) / (this.max - this.min) - 132));
     const point = deg => {
       const rad = deg * Math.PI / 180;
@@ -480,6 +492,7 @@ class VimarClimateCard extends HTMLElement {
       this.translateLabel = t;
       this.shadowRoot.querySelector("ha-card").lang = t === translateItalian ? "it" : "en";
       this.applyLabels(t);
+      u.delta.title = t("Target minus current temperature");
       u.presetLabel.parentElement.dataset.longest = t("Timed manual");
       delete u.preset.dataset.modes;
     }
@@ -487,6 +500,7 @@ class VimarClimateCard extends HTMLElement {
     if (this.numberLocale !== locale) {
       this.numberLocale = locale;
       this.degrees = new Intl.NumberFormat(locale, {minimumFractionDigits:1, maximumFractionDigits:1});
+      this.signedDegrees = new Intl.NumberFormat(locale, {minimumFractionDigits:1, maximumFractionDigits:1, signDisplay:"exceptZero"});
     }
     const zone = this.zone = hass.states[config.entity];
     const a = zone?.attributes || {};
