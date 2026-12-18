@@ -1,5 +1,6 @@
 """Config entry diagnostics. Never serialize entry data, device names or raw payloads."""
 
+import re
 from collections import Counter, defaultdict
 from math import isfinite
 from sqlite3 import Error as SQLiteError
@@ -16,6 +17,25 @@ from .vimar.model.component.vimar_media_player import VimarMediaPlayer
 from .vimar.model.enum.sfetype_enum import SfeType
 from .vimar.model.enum.sstype_enum import SsType
 from .vimar.model.repository.user_component import UserComponent
+
+_TECHNICAL_NAME = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*")
+_SENSITIVE_NAME = re.compile(
+    r"password|passwd|passcode|secret|token|credential|apikey|privatekey|username|"
+    r"serialnumber|deviceuid|macaddress|email|pin|duid|uuid|bearer",
+    re.IGNORECASE,
+)
+
+
+def _technical_name(value: str | None, prefix: str) -> bool:
+    """Only allow short protocol identifiers, never labels or payloads."""
+    return (
+        isinstance(value, str)
+        and len(value) <= 96
+        and value.startswith(prefix)
+        and _TECHNICAL_NAME.fullmatch(value[len(prefix) :]) is not None
+        and not _SENSITIVE_NAME.search(value.replace("_", ""))
+    )
+
 
 _KNOWN_TYPES = {item.value for item in SsType}
 _KNOWN_ELEMENTS = {item.value for item in SfeType} | {
@@ -129,7 +149,7 @@ _LABELS = {
     "FanMode": {"Automatic", "Manual"},
     "FanSpeed3V": {"Off", "V1", "V2", "V3"},
     "OnOff": {"On", "Off"},
-    "ShutterWithoutPosition": {"Moving", "Stopped", "Stop", "Up", "Down"},
+    "ShutterWithoutPosition": {"Idle", "Moving", "Stopped", "Stop", "Up", "Down"},
 }
 
 
@@ -152,6 +172,8 @@ def _safe_value(field: str, raw: str | None) -> str | float | int | list[int] | 
         value = float(raw)
     except (TypeError, ValueError, OverflowError):
         return None
+    if field == "AirQualityGradient":
+        return int(value) if value.is_integer() and -2 <= value <= 2 else None
     minimum, maximum = 0, 100
     if "Temperature" in field or field in {"AmbientSetpoint", "WaterSetpoint"}:
         minimum, maximum = -100, 200
@@ -183,10 +205,13 @@ def _inventory(components: list[UserComponent], mapped: list | None) -> dict[str
         fields = _FIELDS.get(kind, _FAMILIES.get(family, set()))
         elements = {}
         unknown = 0
+        unknown_names = set()
         for element in component.elements:
             key = element.sfetype or ""
             if key not in _KNOWN_ELEMENTS:
                 unknown += 1
+                if _technical_name(key, "SFE_"):
+                    unknown_names.add(key)
                 continue
             field = key.removeprefix("SFE_State_")
             # Command values are not reliable state and can contain user input.
@@ -200,6 +225,13 @@ def _inventory(components: list[UserComponent], mapped: list | None) -> dict[str
             "elements": elements,
             "unknown_element_count": unknown,
         }
+        if unknown_names:
+            detail["unknown_element_names"] = sorted(unknown_names)
+        if kind == "other":
+            if _technical_name(component.sstype, "SS_"):
+                detail["sstype"] = component.sstype
+            if _technical_name(component.sftype, "SF_"):
+                detail["sftype"] = component.sftype
         objects = by_id[str(component.idsf)]
         if mapped is not None:
             detail["mapped_models"] = dict(

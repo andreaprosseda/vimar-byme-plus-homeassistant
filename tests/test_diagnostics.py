@@ -104,6 +104,51 @@ async def test_cache_inventory():
     }
 
 
+async def test_unknown_protocol_names_without_payloads():
+    component = UserComponent(None, 1, 30000, "SECRET", "SF_Test", "SS_Test_Module")
+    component.elements = [
+        UserElement(True, 30000, key, "SECRET", "SECRET")
+        for key in ("SFE_State_MidSeason", "SFE_Cmd_MidSeason", "SFE_State_MidSeason")
+    ]
+    result = await download([component])
+    detail = result["inventory"]["details"][0]
+    assert detail["type"] == "other"
+    assert detail["sstype"] == "SS_Test_Module"
+    assert detail["sftype"] == "SF_Test"
+    assert detail["unknown_element_count"] == 3
+    assert detail["unknown_element_names"] == [
+        "SFE_Cmd_MidSeason",
+        "SFE_State_MidSeason",
+    ]
+    assert detail["elements"] == {}
+
+
+@pytest.mark.parametrize(
+    "suffix",
+    [
+        "State_Password",
+        "Cmd_Api_Key",
+        "State_PIN",
+        "State_Token",
+        "User Name",
+        "State_192.168.1.1",
+        "State_Test\n",
+        "A" * 100,
+        "",
+    ],
+)
+async def test_unsafe_protocol_names_are_counted_only(suffix):
+    component = UserComponent(None, 1, 42, "SECRET", "SF_" + suffix, "SS_" + suffix)
+    component.elements = [UserElement(True, 42, "SFE_" + suffix, "SECRET", None)]
+    result = await download([component])
+    assert result["inventory"]["details"][0] == {
+        "type": "other",
+        "idsf": 42,
+        "unknown_element_count": 1,
+        "elements": {},
+    }
+
+
 async def test_untrusted_fields_and_command_values_are_excluded():
     zone = UserComponent(None, 1, 42, "SECRET", "SECRET", "SS_Clima_Zone")
     zone.elements = [
@@ -136,6 +181,13 @@ async def test_untrusted_fields_and_command_values_are_excluded():
     ("field", "raw", "expected"),
     [
         ("HSV", "46,56,100", [46, 56, 100]),
+        ("ShutterWithoutPosition", "Idle", "Idle"),
+        ("AirQualityGradient", "-2", -2),
+        ("AirQualityGradient", "-1", -1),
+        ("AirQualityGradient", "0", 0),
+        ("AirQualityGradient", "2", 2),
+        ("AirQualityGradient", "3", None),
+        ("AirQualityGradient", "0.5", None),
         ("RGB", "255,222,112", [255, 222, 112]),
         ("RGB", "256,0,0", None),
         ("HSV", "0,0,SECRET", None),
