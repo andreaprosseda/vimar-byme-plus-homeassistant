@@ -73,6 +73,8 @@ input[type=range]{width:100%;margin:0;height:30px;accent-color:var(--accent)}
 #message{font-size:13px;color:var(--error-color,#c43b40);overflow-wrap:anywhere}
 .wrap{flex-wrap:wrap}
 ha-card{gap:12px}
+:host([popup]) ha-card{--ha-card-border-width:0;--ha-card-border-radius:0;border:0;box-shadow:none;border-radius:0}
+#activity{font-size:16px;font-weight:600;line-height:1.35;color:var(--ink)}
 #season{display:flex;gap:3px;padding:3px;border-radius:26px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
 #season button{flex:1;gap:5px;font-size:13px;padding:0 6px}
 #season button[aria-pressed=true]{background:var(--accent);color:#fff}
@@ -95,7 +97,7 @@ ha-card{gap:12px}
 #percent{font-size:20px}
 #heading{gap:2px;position:relative}
 #heading button{padding:0 7px;min-width:36px}
-#heading #title{min-width:0;flex:1;padding:0 4px;display:grid;gap:0;line-height:1.2}
+#heading #title{min-width:0;flex:1;padding:6px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:1px;line-height:1.2;border-radius:16px}
 #area{font-size:11px;text-transform:uppercase;color:var(--sub);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #menu{position:absolute;top:100%;right:0;z-index:5;background:var(--card-background-color,#fff);padding:6px;border-radius:12px;box-shadow:0 4px 18px #0004}
 #menu button{width:100%;justify-content:flex-start;font-size:14px}
@@ -106,11 +108,13 @@ ha-card{gap:12px}
 #mode::before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}
 #mode:focus-within{outline:2px solid var(--accent)}
 #preset{position:absolute;inset:0;width:100%;height:100%;opacity:0}
-#presetLabel{font-weight:550;white-space:nowrap}
 #humidity{font-size:13px}
 #humidity ha-icon{--mdc-icon-size:16px}
 #season{flex:1}
-#power{width:48px;height:46px;border-radius:16px}
+#power{flex:0 0 84px;height:46px;border-radius:16px;gap:6px;font-size:15px}
+#mode>span{display:grid}
+#presetLabel,#mode>span::after{grid-area:2/1;font-weight:550;white-space:nowrap}
+#mode>span::after{content:"Timed manual";visibility:hidden}
 #power ha-icon{--mdc-icon-size:24px}
 #power[aria-pressed=true]{color:var(--accent)}
 #durationRow>.group:first-child{flex:1;min-width:105px;line-height:1.35}
@@ -119,6 +123,9 @@ ha-card{gap:12px}
 #cool[aria-pressed=true]{background:#2975ce}
 :host([standby]) #fill,:host([standby]) #knob{opacity:.42}
 :host([standby]) #target,:host([standby]) #output{opacity:.72}
+:host([standby]) #season button[aria-pressed=true]{opacity:.56}
+#fan[aria-disabled=true]>.row{opacity:.48}
+#fan[aria-disabled=true] button:disabled{opacity:1;cursor:default}
 :host([standby]) #mode::before{opacity:.45}
 :host([standby]) #mode{cursor:default}
 :host([standby]) #hero{background:color-mix(in srgb,var(--accent) 6%,transparent)}
@@ -128,10 +135,12 @@ ha-card{gap:12px}
  #output{--mdc-icon-size:28px}
  #reading{font-size:28px}
  #mode{gap:5px;padding:8px;font-size:13px}
+ #power{flex-basis:72px;padding:0 6px}
+ #heading #title{padding:6px 10px}
  #season button{font-size:12px;padding:0 3px}
  #heading button{min-width:32px;padding:0 4px}
 }
-@container(max-width:255px){#durationRow{flex-direction:column;align-items:stretch}#hero{flex-wrap:wrap}#mode{margin-left:auto}}
+@container(max-width:255px){#durationRow{flex-direction:column;align-items:stretch}#hero{flex-wrap:wrap}#seasonRow{flex-wrap:wrap}#season{min-width:135px}#mode{margin-left:auto}}
 </style>
 <ha-card>
  <div id="heading" class="row">
@@ -151,7 +160,7 @@ ha-card{gap:12px}
    <small>Current temperature</small><div id="reading"></div>
    <div class="group" id="humidity"><ha-icon icon="mdi:water-percent"></ha-icon><span id="rh"></span></div>
   </div></div>
-  <label id="mode"><span><small>Preset</small><span id="presetLabel"></span></span><select id="preset" aria-label="Preset"></select></label>
+ <button class="pill" id="power" aria-label="Power"><ha-icon icon="mdi:power"></ha-icon><span id="powerState"></span></button>
  </div>
  <div id="dial">
   <svg id="face" viewBox="0 0 260 208" role="slider" aria-label="Target temperature" tabindex="0">
@@ -164,12 +173,12 @@ ha-card{gap:12px}
   <div id="center"><small id="activity"></small><b id="target"></b></div>
   <div id="buttons" class="group"><button id="down" aria-label="Lower temperature">&minus;</button><button id="up" aria-label="Raise temperature">+</button></div>
  </div>
- <div class="row">
+ <div class="row" id="seasonRow">
  <div id="season" role="group" aria-label="Season">
   <button id="heat"><ha-icon icon="mdi:fire"></ha-icon>Heat</button>
   <button id="cool"><ha-icon icon="mdi:snowflake"></ha-icon>Cool</button>
  </div>
- <button class="pill" id="power" aria-label="Power"><ha-icon icon="mdi:power"></ha-icon></button>
+  <label id="mode"><span><small>Preset</small><span id="presetLabel"></span></span><select id="preset" aria-label="Preset"></select></label>
  </div>
  <section id="timer">
   <div id="durationRow" class="row wrap"><span class="group"><ha-icon icon="mdi:timer-outline"></ha-icon>Timed Manual Duration</span>
@@ -397,6 +406,7 @@ class VimarClimateCard extends HTMLElement {
     u.settings.hidden = !registry || !hass.user?.is_admin;
     u.power.disabled = locked || !(a.supported_features & (off ? 256 : 128));
     u.power.setAttribute("aria-pressed", String(online && !off));
+    u.powerState.textContent = online ? (off ? "Off" : "On") : "—";
     u.power.title = off ? "Turn on" : "Turn off";
     u.status.hidden = online;
     u.status.textContent = "Unavailable";
@@ -463,7 +473,8 @@ class VimarClimateCard extends HTMLElement {
     u.fan.hidden = !fan;
     if (!fan) { this.dragging = false; return; }
     const f = fan.attributes;
-    const inactive = locked || off || !live(fan) || f.speed_control_available !== true;
+    const inactive = locked || off || !active || !live(fan) || f.speed_control_available !== true;
+    u.fan.setAttribute("aria-disabled", String(inactive));
     if (inactive) this.dragging = false;
     for (const mode of ["auto","manual"]) {
       u[mode].disabled = inactive || f.preset_mode === mode;
@@ -485,7 +496,7 @@ class VimarClimateCard extends HTMLElement {
       last = Number(localStorage.getItem(key));
     } catch { /* Storage may be disabled in an embedded browser. */ }
     const hint = !online || !live(fan) ? "Fan unavailable" :
-      off || !f.speed_control_available ? "Fan control inactive until the output is active" : f.preset_mode === "manual" ? "Manual speed" : "Adjusting speed selects Manual";
+      off || !active || !f.speed_control_available ? "Fan control inactive until the output is active" : f.preset_mode === "manual" ? "Manual speed" : "Adjusting speed selects Manual";
     u.fanHint.textContent = hint + (last > 0 && last <= 100 && (inactive || f.preset_mode !== "manual") ? " · Last manual: " + last + "%" : "");
   }
 }
@@ -536,6 +547,7 @@ function openClimateDialog(root, entityId) {
   dialog.style.cssText = "width:min(420px,94vw);max-height:90dvh;overflow:auto;padding:0;border:0;border-radius:20px;background:var(--card-background-color,#fff);color:var(--primary-text-color);box-shadow:0 12px 70px #0005";
   const card = document.createElement(TAG);
   card.setConfig({entity: entityId});
+  card.setAttribute("popup", "");
   card.ui.close.hidden = false;
   let last = root.hass;
   card.hass = last;
