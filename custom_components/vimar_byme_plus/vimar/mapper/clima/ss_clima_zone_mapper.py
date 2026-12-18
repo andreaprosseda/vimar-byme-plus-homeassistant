@@ -52,7 +52,29 @@ class SsClimaZoneMapper:
             off_behaviour=self.off_behaviour(component),
             can_change_mode=self.can_change_mode(component),
             permission_granted=self.permission_granted(component),
+            fan_percentage=self.fan_percentage(component),
+            fan_automatic={"Automatic": True, "Manual": False}.get(
+                component.get_value(SfeType.STATE_FAN_MODE)
+            ),
+            fan_percentage_enabled=self.percentage_enabled(component),
+            fan_writable=component.is_enabled(SfeType.CMD_FAN_MODE)
+            and component.is_enabled(SfeType.CMD_FAN_SPEED),
         )
+
+    @staticmethod
+    def fan_percentage(component: UserComponent) -> int | None:
+        raw = component.get_value(SfeType.STATE_FAN_SPEED)
+        if raw is None or not str(raw).isdecimal() or len(str(raw)) > 3:
+            return None
+        value = int(raw)
+        return value if value <= 100 else None
+
+    @staticmethod
+    def percentage_enabled(component: UserComponent) -> bool:
+        # A proportional zone also reports a disabled, derived V1/V2/V3 value.
+        return component.is_enabled(
+            SfeType.STATE_FAN_SPEED
+        ) and not component.is_enabled(SfeType.STATE_FAN_SPEED_3V)
 
     def current_temperature(self, component: UserComponent) -> float | None:
         value = component.get_value(SfeType.STATE_AMBIENT_TEMPERATURE)

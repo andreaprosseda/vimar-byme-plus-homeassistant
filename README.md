@@ -299,6 +299,19 @@ logger:
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- ROADMAP -->
+## Proportional climate fans
+
+A climate zone that reports an enabled continuous fan speed gets a separate
+`fan` entity on the thermostat device. On first installation, let the output
+run once so the integration can distinguish it from a three-speed fan.
+After discovery the entity remains present across restarts even when idle.
+
+Use `fan.set_percentage` (1–100) for manual control and `fan.set_preset_mode`
+with `preset_mode: auto` to return control to the thermostat. The percentage
+is the reported output level, not measured RPM. The thermostat controls
+start and stop. Check `speed_control_available` before sending commands and
+the climate entity's `hvac_action` for heating, cooling or idle.
+
 ## Roadmap
 
 - [x] Add direct integration with Vimar Gateway 01410/01411

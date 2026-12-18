@@ -207,6 +207,10 @@ class VimarClimate(VimarComponent):
     off_behaviour: PresetMode | None
     can_change_mode: bool
     permission_granted: bool
+    fan_percentage: int | None = None
+    fan_automatic: bool | None = None
+    fan_percentage_enabled: bool = False
+    fan_writable: bool = False
 
     @staticmethod
     def get_table_header() -> list:
