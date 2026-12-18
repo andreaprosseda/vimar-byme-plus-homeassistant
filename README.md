@@ -345,7 +345,15 @@ entity: climate.studio
 The card looks for one matching fan, duration, remaining time and humidity
 entity on the thermostat device. For separate devices or ambiguous matches,
 set the optional `fan`, `duration`, `remaining` or `humidity` entity IDs in the
-editor or YAML. The card uses the thermostat's humidity reading when available.
+editor or YAML. An explicit `humidity` entity takes priority. Otherwise the
+card uses a humidity sensor on the same device, then the thermostat's own
+reading. If neither is present, it looks for a single Vimar humidity sensor
+in the same Home Assistant area.
+
+Select the current temperature to open Home Assistant's native thermostat
+history. Select humidity to open the corresponding sensor's history.
+Humidity reported only as a thermostat attribute is displayed as read-only.
+
 The last observed manual fan speed is stored in this browser only. Inactive
 outputs cannot be adjusted. The card never sends commands on its own.
 

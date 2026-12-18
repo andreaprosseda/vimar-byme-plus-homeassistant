@@ -15,6 +15,8 @@ const italian = new Map(Object.entries({
   "Close": "Chiudi",
   "Open native panel": "Apri pannello nativo",
   "History": "Cronologia",
+  "Temperature history": "Storico temperatura",
+  "Humidity history": "Storico umidità",
   "Settings": "Impostazioni",
   "More options": "Altre opzioni",
   "Related": "Elementi correlati",
@@ -113,11 +115,23 @@ function related(hass, config) {
     const choices = siblings.filter(id => id.startsWith(fields[key][0] + ".") && matches(states[id].attributes));
     return choices.length === 1 ? states[choices[0]] : undefined;
   }
+  function humiditySensor() {
+    const sensor = find("humidity", a => a.device_class === "humidity");
+    if (config.humidity || sensor || numeric(states[config.entity]?.attributes.current_humidity)) return sensor;
+    // Some zones use a separate Vimar probe in the same room.
+    const areaOf = entry => entry?.area_id || hass.devices?.[entry?.device_id]?.area_id;
+    const area = areaOf(registry[config.entity]);
+    if (!area) return;
+    const candidates = Object.keys(registry).filter(id => id.startsWith("sensor.") &&
+      registry[id].platform === "vimar_byme_plus" && areaOf(registry[id]) === area &&
+      states[id]?.attributes.device_class === "humidity");
+    return candidates.length === 1 ? states[candidates[0]] : undefined;
+  }
   return {
     fan: find("fan", a => "speed_control_available" in a),
     duration: find("duration", a => a.unit_of_measurement === "min" && a.step === 30),
     remaining: find("remaining", a => "estimated_end" in a),
-    humidity: find("humidity", a => a.device_class === "humidity"),
+    humidity: humiditySensor(),
   };
 }
 
@@ -148,6 +162,8 @@ button[aria-pressed=true]{color:var(--ink);background:color-mix(in srgb,var(--ac
 small{display:block;color:var(--sub);font-size:12px;line-height:1.55}
 b,output,#reading{font-variant-numeric:tabular-nums}
 b{font-size:16px;font-weight:550}
+#reading,#humidity{padding:0 4px;margin-left:-4px;min-height:28px;border-radius:8px;max-width:100%}
+#humidity:disabled{opacity:1}
 #humidity{font-size:14px;color:var(--sub);gap:3px}
 ha-icon{--mdc-icon-size:20px}
 .stepper{gap:0;justify-content:space-between}
@@ -253,9 +269,9 @@ ha-card{gap:12px}
  <div id="status" hidden></div>
  <div id="hero" class="row">
   <div class="group"><ha-icon id="output" hidden></ha-icon><div>
-   <small>Current temperature</small><div id="reading"></div>
+   <small>Current temperature</small><button id="reading" title="Temperature history"></button>
    <div id="delta" hidden></div>
-   <div class="group" id="humidity"><ha-icon icon="mdi:water-percent"></ha-icon><span id="rh"></span></div>
+   <button class="group" id="humidity" title="Humidity history"><ha-icon icon="mdi:water-percent"></ha-icon><span id="rh"></span></button>
   </div></div>
  <button class="pill" id="power" aria-label="Power"><ha-icon icon="mdi:power"></ha-icon><span id="powerState"></span></button>
  </div>
@@ -305,6 +321,10 @@ class VimarClimateCard extends HTMLElement {
     this.attachShadow({mode:"open"}).append(template.content.cloneNode(true));
     this.applyLabels = staticLabels(this.shadowRoot);
     const ui = this.ui = Object.fromEntries([...this.shadowRoot.querySelectorAll("[id]")].map(el => [el.id, el]));
+    ui.reading.onclick = () => this.openNative("history");
+    ui.humidity.onclick = () => {
+      if (!ui.humidity.disabled) this.openNative("history", this.links.humidity.entity_id);
+    };
     ui.close.onclick = () => this.closest("dialog[data-vimar-climate]")?.close();
     ui.title.onclick = ui.native.onclick = () => this.openNative();
     for (const view of ["history", "settings", "related"]) {
@@ -446,7 +466,7 @@ class VimarClimateCard extends HTMLElement {
     u.face.setAttribute("aria-valuetext", u.target.textContent);
   }
 
-  openNative(view = "info") {
+  openNative(view = "info", entityId = this.config.entity) {
     this.ui.menu.hidden = true;
     this.ui.more.setAttribute("aria-expanded", "false");
     const root = document.querySelector("home-assistant") || this;
@@ -454,7 +474,7 @@ class VimarClimateCard extends HTMLElement {
     openingNative = true;
     try {
       root.dispatchEvent(new CustomEvent("hass-more-info", {
-        bubbles:true, composed:true, detail:{entityId:this.config.entity, view, vimarNative:true}
+        bubbles:true, composed:true, detail:{entityId, view, vimarNative:true}
       }));
     } finally {
       openingNative = false;
@@ -546,9 +566,13 @@ class VimarClimateCard extends HTMLElement {
       u[mode].setAttribute("aria-pressed", String(online && mode === season));
     }
     u.reading.textContent = online ? temp(a.current_temperature) : "—";
-    const rh = config.humidity ? humidity?.state : a.current_humidity ?? humidity?.state;
-    u.humidity.hidden = !numeric(rh) || (!online && !live(humidity));
-    u.rh.textContent = rh + "%";
+    u.reading.disabled = !online || !numeric(a.current_temperature);
+    const hasSensor = numeric(humidity?.state);
+    const rh = hasSensor ? humidity.state : !config.humidity && online ? a.current_humidity : null;
+    u.humidity.hidden = !numeric(rh);
+    u.humidity.disabled = !hasSensor;
+    u.humidity.title = t(hasSensor ? "Humidity history" : "Humidity");
+    u.rh.textContent = u.humidity.hidden ? "" : Number(rh).toLocaleString(locale) + "%";
     const modes = a.preset_modes || [];
     u.mode.hidden = !online || (off ? !protectedZone : !modes.length);
     if (u.preset.dataset.modes !== JSON.stringify(modes)) {
