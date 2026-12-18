@@ -75,8 +75,9 @@ input[type=range]{width:100%;margin:0;height:30px;accent-color:var(--accent)}
 ha-card{gap:12px}
 :host([popup]) ha-card{--ha-card-border-width:0;--ha-card-border-radius:0;border:0;box-shadow:none;border-radius:0}
 #activity{font-size:16px;font-weight:600;line-height:1.35;color:var(--ink)}
-#season{display:flex;gap:3px;padding:3px;border-radius:26px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
-#season button{flex:1;gap:5px;font-size:13px;padding:0 6px}
+#seasonRow{align-items:stretch}
+#season{display:flex;gap:3px;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+#season button{flex:1;border-radius:9px;gap:5px;font-size:13px;padding:0 6px}
 #season button[aria-pressed=true]{background:var(--accent);color:#fff}
 #output{--mdc-icon-size:44px;color:var(--accent)}
 #reading{font-size:36px}
@@ -411,7 +412,7 @@ class VimarClimateCard extends HTMLElement {
     u.status.hidden = online;
     u.status.textContent = "Unavailable";
     const label = action ? action.charAt(0).toUpperCase() + action.slice(1) : "";
-    u.activity.textContent = !online ? "" : off ? (active ? "Off · " + label : protectedZone && numeric(a.temperature) ? "Off" : "") : label;
+    u.activity.textContent = online && action !== "off" ? label : "";
     u.output.hidden = !active;
     u.output.style.color = action === "heating" ? "#ff792e" : "#409cff";
     u.output.setAttribute("icon", action === "heating" ? "mdi:fire" : "mdi:snowflake");
