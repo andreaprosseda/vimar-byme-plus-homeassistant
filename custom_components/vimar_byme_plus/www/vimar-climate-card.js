@@ -497,6 +497,7 @@ class VimarClimateCard extends HTMLElement {
       last = Number(localStorage.getItem(key));
     } catch { /* Storage may be disabled in an embedded browser. */ }
     const hint = !online || !live(fan) ? "Fan unavailable" :
+      protectedZone ? "Fan control unavailable in " + a.preset_mode + " mode" :
       off || !active || !f.speed_control_available ? "Fan control inactive until the output is active" : f.preset_mode === "manual" ? "Manual speed" : "Adjusting speed selects Manual";
     u.fanHint.textContent = hint + (last > 0 && last <= 100 && (inactive || f.preset_mode !== "manual") ? " · Last manual: " + last + "%" : "");
   }
