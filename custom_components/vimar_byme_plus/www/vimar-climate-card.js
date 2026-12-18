@@ -1,5 +1,88 @@
 // Standalone dashboard card. All commands go through Home Assistant services.
 const TAG = "vimar-climate-card";
+
+// Keep protocol values in English. Only the displayed labels are translated.
+const italian = new Map(Object.entries({
+  "Thermostat": "Termostato",
+  "Fan": "Ventola",
+  "Timed Manual Duration": "Durata manuale a tempo",
+  "Remaining time": "Tempo residuo",
+  "Humidity": "Umidità",
+  "optional": "facoltativo",
+  "Thermostat, timed override and fan controls": "Termostato, manuale a tempo e ventola",
+  "Select a climate entity": "Seleziona un termostato",
+  "Invalid field": "Campo non valido",
+  "Close": "Chiudi",
+  "Open native panel": "Apri pannello nativo",
+  "History": "Cronologia",
+  "Settings": "Impostazioni",
+  "More options": "Altre opzioni",
+  "Related": "Elementi correlati",
+  "Current temperature": "Temperatura attuale",
+  "Target temperature": "Temperatura impostata",
+  "Lower temperature": "Abbassa la temperatura",
+  "Raise temperature": "Alza la temperatura",
+  "Power": "Accensione",
+  "Turn on": "Accendi",
+  "Turn off": "Spegni",
+  "Season": "Stagione",
+  "Heat": "Inverno",
+  "Cool": "Estate",
+  "Heating": "Riscaldamento",
+  "Cooling": "Raffrescamento",
+  "Idle": "In attesa",
+  "Preheating": "Preriscaldamento",
+  "Defrosting": "Sbrinamento",
+  "Drying": "Deumidificazione",
+  "Preset": "Modalità",
+  "Auto": "Automatico",
+  "Manual": "Manuale",
+  "Timed manual": "Manuale a tempo",
+  "Absence": "Assenza",
+  "Protection": "Protezione",
+  "Reduction": "Riduzione",
+  "Shorter duration": "Riduci durata",
+  "Longer duration": "Aumenta durata",
+  "Estimated remaining": "Tempo residuo stimato",
+  "Inactive": "Inattivo",
+  "Until": "Fino alle",
+  "No estimate available": "Stima non disponibile",
+  "Unavailable": "Non disponibile",
+  "Fan speed": "Velocità ventola",
+  "Fan unavailable": "Ventola non disponibile",
+  "Manual speed": "Velocità manuale",
+  "Last manual": "Ultima velocità manuale",
+  "Adjusting speed selects Manual": "Regolando la velocità si passa a Manuale",
+  "Fan control unavailable in Protection mode": "Controllo ventola non disponibile in modalità Protezione",
+  "Fan control unavailable in Absence mode": "Controllo ventola non disponibile in modalità Assenza",
+  "Fan control inactive until the output is active": "Controllo ventola disponibile quando l’uscita è attiva",
+}));
+
+function translator(hass) {
+  const language = hass?.language || hass?.locale?.language ||
+    document.querySelector("home-assistant")?.hass?.language || "en";
+  return language.toLowerCase().startsWith("it") ? translateItalian : translateEnglish;
+}
+const translateItalian = text => italian.get(text) ?? text;
+const translateEnglish = text => text;
+
+// Capture the original template strings once, before any live data is rendered.
+function staticLabels(root) {
+  const labels = [];
+  for (const element of root.querySelectorAll("ha-card *")) {
+    for (const attr of ["aria-label", "title"]) {
+      const key = element.getAttribute(attr);
+      if (key) labels.push(t => element.setAttribute(attr, t(key)));
+    }
+    for (const node of element.childNodes) {
+      if (node.nodeType !== Node.TEXT_NODE) continue;
+      const key = node.textContent.trim();
+      if (italian.has(key)) labels.push(t => { node.textContent = t(key); });
+    }
+  }
+  return t => labels.forEach(apply => apply(t));
+}
+
 const fields = {
   entity: ["climate", "Thermostat"],
   fan: ["fan", "Fan"],
@@ -70,6 +153,10 @@ section{border-top:1px solid var(--divider-color,#8883);padding-top:14px;display
 input[type=range]{width:100%;margin:0;height:30px;accent-color:var(--accent)}
 #fanMode{gap:0}
 #fanMode button{font-size:13px}
+@container(max-width:345px){
+ ha-card[lang=it] #seasonRow #season button{flex-direction:column;gap:1px}
+ ha-card[lang=it] #fanMode button{padding:0 6px}
+}
 #message{font-size:13px;color:var(--error-color,#c43b40);overflow-wrap:anywhere}
 .wrap{flex-wrap:wrap}
 ha-card{gap:12px}
@@ -115,7 +202,7 @@ ha-card{gap:12px}
 #power{flex:0 0 84px;height:46px;border-radius:16px;gap:6px;font-size:15px}
 #mode>span{display:grid}
 #presetLabel,#mode>span::after{grid-area:2/1;font-weight:550;white-space:nowrap}
-#mode>span::after{content:"Timed manual";visibility:hidden}
+#mode>span::after{content:attr(data-longest);visibility:hidden}
 #power ha-icon{--mdc-icon-size:24px}
 #power[aria-pressed=true]{color:var(--accent)}
 #durationRow>.group:first-child{flex:1;min-width:105px;line-height:1.35}
@@ -207,6 +294,7 @@ class VimarClimateCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({mode:"open"}).append(template.content.cloneNode(true));
+    this.applyLabels = staticLabels(this.shadowRoot);
     const ui = this.ui = Object.fromEntries([...this.shadowRoot.querySelectorAll("[id]")].map(el => [el.id, el]));
     ui.close.onclick = () => this.closest("dialog[data-vimar-climate]")?.close();
     ui.title.onclick = ui.native.onclick = () => this.openNative();
@@ -333,7 +421,7 @@ class VimarClimateCard extends HTMLElement {
       if (numeric(current)) position(u.ambient, angle(current));
       u.face.setAttribute("aria-valuenow", Number(value).toFixed(1));
     } else u.face.removeAttribute("aria-valuenow");
-    u.target.textContent = valid ? Number(value).toFixed(1) + this._hass.config.unit_system.temperature :
+    u.target.textContent = valid ? this.degrees.format(value) + this._hass.config.unit_system.temperature :
       this.zone?.state === "off" ? "Off" : "—";
     u.face.setAttribute("aria-valuetext", u.target.textContent);
   }
@@ -354,9 +442,9 @@ class VimarClimateCard extends HTMLElement {
   }
 
   setConfig(config) {
-    if (!config.entity?.startsWith("climate.")) throw Error("Select a climate entity");
+    if (!config.entity?.startsWith("climate.")) throw Error(translator(this._hass)("Select a climate entity"));
     for (const [key,[domain]] of Object.entries(fields)) {
-      if (config[key] && !config[key].startsWith(domain + ".")) throw Error("Invalid " + key);
+      if (config[key] && !config[key].startsWith(domain + ".")) throw Error(translator(this._hass)("Invalid field") + ": " + translator(this._hass)(fields[key][1]));
     }
     this.config = {...config};
     this.setting = false;
@@ -385,13 +473,26 @@ class VimarClimateCard extends HTMLElement {
   render() {
     const hass = this._hass, config = this.config, u = this.ui;
     if (!hass || !config) return;
+    const t = translator(hass);
+    if (this.translateLabel !== t) {
+      this.translateLabel = t;
+      this.shadowRoot.querySelector("ha-card").lang = t === translateItalian ? "it" : "en";
+      this.applyLabels(t);
+      u.presetLabel.parentElement.dataset.longest = t("Timed manual");
+      delete u.preset.dataset.modes;
+    }
+    const locale = hass.language || hass.locale?.language || "en";
+    if (this.numberLocale !== locale) {
+      this.numberLocale = locale;
+      this.degrees = new Intl.NumberFormat(locale, {minimumFractionDigits:1, maximumFractionDigits:1});
+    }
     const zone = this.zone = hass.states[config.entity];
     const a = zone?.attributes || {};
     const {fan, duration, remaining, humidity} = this.links = related(hass, config);
     const online = !!live(zone), off = zone?.state === "off";
     const locked = !online || this.busy === true;
     const unit = hass.config.unit_system.temperature;
-    const temp = n => numeric(n) ? Number(n).toFixed(1) + unit : "—";
+    const temp = n => numeric(n) ? this.degrees.format(n) + unit : "—";
     const action = off ? a.vimar_output || "off" : a.hvac_action || zone?.state;
     this.toggleAttribute("standby", off);
     const protectedZone = off && ["Protection", "Absence"].includes(a.preset_mode);
@@ -408,11 +509,11 @@ class VimarClimateCard extends HTMLElement {
     u.power.disabled = locked || !(a.supported_features & (off ? 256 : 128));
     u.power.setAttribute("aria-pressed", String(online && !off));
     u.powerState.textContent = online ? (off ? "Off" : "On") : "—";
-    u.power.title = off ? "Turn on" : "Turn off";
+    u.power.title = t(off ? "Turn on" : "Turn off");
     u.status.hidden = online;
-    u.status.textContent = "Unavailable";
+    u.status.textContent = t("Unavailable");
     const label = action ? action.charAt(0).toUpperCase() + action.slice(1) : "";
-    u.activity.textContent = online && action !== "off" ? label : "";
+    u.activity.textContent = online && action !== "off" ? t(label) : "";
     u.output.hidden = !active;
     u.output.style.color = action === "heating" ? "#ff792e" : "#409cff";
     u.output.setAttribute("icon", action === "heating" ? "mdi:fire" : "mdi:snowflake");
@@ -429,11 +530,11 @@ class VimarClimateCard extends HTMLElement {
     const modes = a.preset_modes || [];
     u.mode.hidden = !online || (off ? !protectedZone : !modes.length);
     if (u.preset.dataset.modes !== JSON.stringify(modes)) {
-      u.preset.replaceChildren(...modes.map(m => new Option(m,m)));
+      u.preset.replaceChildren(...modes.map(m => new Option(t(m),m)));
       u.preset.dataset.modes = JSON.stringify(modes);
     }
     u.preset.value = a.preset_mode || "";
-    u.presetLabel.textContent = a.preset_mode || "—";
+    u.presetLabel.textContent = t(a.preset_mode) || "—";
     u.preset.disabled = locked || off;
     this.target = Number(a.temperature);
     this.step = Number(a.target_temp_step) || 0.5;
@@ -467,9 +568,9 @@ class VimarClimateCard extends HTMLElement {
     u.remaining.textContent = timed ? time(remaining?.state) : "—";
     const deadline = remaining?.attributes.estimated_end;
     const end = deadline ? new Date(deadline) : null;
-    u.end.textContent = !timed ? "Inactive" : end && !isNaN(end) ? "Until " + end.toLocaleTimeString(hass.language, {
+    u.end.textContent = !timed ? t("Inactive") : end && !isNaN(end) ? t("Until") + " " + end.toLocaleTimeString(locale, {
       hour:"2-digit", minute:"2-digit", timeZone:hass.config.time_zone
-    }) : "No estimate available";
+    }) : t("No estimate available");
 
     u.fan.hidden = !fan;
     if (!fan) { this.dragging = false; return; }
@@ -483,7 +584,7 @@ class VimarClimateCard extends HTMLElement {
     }
     u.speed.disabled = inactive;
     if (!this.dragging) {
-      u.percent.textContent = !live(fan) ? "Unavailable" : fan.state === "off" ? "0% · Off" :
+      u.percent.textContent = !live(fan) ? t("Unavailable") : fan.state === "off" ? "0% · Off" :
         numeric(f.percentage) ? f.percentage + "%" : "—";
       u.speed.value = fan.state === "off" ? 1 : f.percentage || 1;
     }
@@ -499,7 +600,8 @@ class VimarClimateCard extends HTMLElement {
     const hint = !online || !live(fan) ? "Fan unavailable" :
       protectedZone ? "Fan control unavailable in " + a.preset_mode + " mode" :
       off || !active || !f.speed_control_available ? "Fan control inactive until the output is active" : f.preset_mode === "manual" ? "Manual speed" : "Adjusting speed selects Manual";
-    u.fanHint.textContent = hint + (last > 0 && last <= 100 && (inactive || f.preset_mode !== "manual") ? " · Last manual: " + last + "%" : "");
+    u.fanHint.textContent = t(hint) + (last > 0 && last <= 100 && (inactive || f.preset_mode !== "manual")
+      ? " · " + t("Last manual") + ": " + last + "%" : "");
   }
 }
 
@@ -513,7 +615,6 @@ class VimarClimateEditor extends HTMLElement {
       this.form.schema = Object.entries(fields).map(([name,[domain]]) => ({
         name, required:name === "entity", selector:{entity:{domain}}
       }));
-      this.form.computeLabel = field => fields[field.name][1] + (field.name === "entity" ? "" : " (optional)");
       this.form.addEventListener("value-changed", event => {
         event.stopPropagation();
         const config = {...this.config};
@@ -525,6 +626,12 @@ class VimarClimateEditor extends HTMLElement {
       });
       this.append(this.form);
     }
+    const t = translator(this._hass);
+    if (this.translateLabel !== t) {
+      this.translateLabel = t;
+      this.form.computeLabel = field => t(fields[field.name][1]) +
+        (field.name === "entity" ? "" : " (" + t("optional") + ")");
+    }
     this.form.hass = this._hass;
     this.form.data = this.config;
   }
@@ -534,7 +641,8 @@ if (!customElements.get(TAG)) {
   customElements.define(TAG + "-editor", VimarClimateEditor);
   customElements.define(TAG, VimarClimateCard);
   (window.customCards ||= []).push({
-    type:TAG, name:"Vimar Climate", description:"Thermostat, timed override and fan controls", preview:true
+    type:TAG, name:"Vimar Climate", preview:true,
+    get description() { return translator()("Thermostat, timed override and fan controls"); }
   });
 }
 
