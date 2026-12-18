@@ -233,6 +233,9 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
 
     # ------------------------------------------------------------------
 
+    async def async_step_output_control_domains(self, user_input=None):
+        return await self._render_section("output_control_domains", user_input)
+
     async def _render_section(
         self,
         section_id: str,

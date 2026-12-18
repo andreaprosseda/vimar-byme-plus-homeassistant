@@ -7,6 +7,8 @@ from .vimar_component import VimarComponent
 class VimarSwitch(VimarComponent):
     main_id: str | None
     is_on: bool
+    percentage: int | None = None
+    minimum_percentage: int | None = None
 
     @staticmethod
     def get_table_header() -> list:

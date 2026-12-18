@@ -1,81 +1,86 @@
 {
-    "config": {
-        "abort": {
-            "already_configured": "[%key:common::config_flow::abort::already_configured_device%]",
-            "no_devices_found": "[%key:common::config_flow::abort::no_devices_found%]",
-            "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]"
-        },
-        "error": {
-            "cannot_connect": "[%key:common::config_flow::error::cannot_connect%]",
-            "invalid_auth": "[%key:common::config_flow::error::invalid_auth%]",
-            "unknown": "[%key:common::config_flow::error::unknown%]",
-            "invalid_code": "Setup Code not valid. Code is 4-digit!"
-        },
-        "step": {
-            "user": {
-                "data": {
-                    "gtw_name": "Gateway Name",
-                    "gtw_address": "Indirizzo IP [192.168.1.XX]",
-                    "gtw_port": "Porta [20615]",
-                    "gtw_model": "Modello [AG+]",
-                    "gtw_id": "ID Gateway [3A26XXXXXXXXXX]",
-                    "host": "Hostname [AG-3A26XXXXXXXXXX]",
-                    "protocol": "Versione del protocollo di comunicazione [2.7]",
-                    "code": "Setup Code [1234]"
-                },
-                "description": "Usa la Discovery Automatica per una configurazione più semplice o compila i valori sottostanti.\nPer ulteriori info, leggi la documentazione ufficiale [qui]({url_documentation})"
-            },
-            "discovery_confirm": {
-                "title": "VIMAR By-me Plus HUB",
-                "description": "Inserisci il Setup Code ottenuto dall'app Vimar Pro.\nPer ulteriori info, leggi la documentazione ufficiale [qui]({url_documentation})"
-            },
-            "confirm": {
-                "description": "[%key:common::config_flow::description::confirm_setup%]"
-            }
-        }
+  "config": {
+    "abort": {
+      "already_configured": "[%key:common::config_flow::abort::already_configured_device%]",
+      "no_devices_found": "[%key:common::config_flow::abort::no_devices_found%]",
+      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]"
     },
-    "options": {
-        "abort": {
-            "nothing_to_configure": "Al momento non c'è nulla da configurare per questa integrazione."
+    "error": {
+      "cannot_connect": "[%key:common::config_flow::error::cannot_connect%]",
+      "invalid_auth": "[%key:common::config_flow::error::invalid_auth%]",
+      "unknown": "[%key:common::config_flow::error::unknown%]",
+      "invalid_code": "Setup Code not valid. Code is 4-digit!"
+    },
+    "step": {
+      "user": {
+        "data": {
+          "gtw_name": "Gateway Name",
+          "gtw_address": "Indirizzo IP [192.168.1.XX]",
+          "gtw_port": "Porta [20615]",
+          "gtw_model": "Modello [AG+]",
+          "gtw_id": "ID Gateway [3A26XXXXXXXXXX]",
+          "host": "Hostname [AG-3A26XXXXXXXXXX]",
+          "protocol": "Versione del protocollo di comunicazione [2.7]",
+          "code": "Setup Code [1234]"
         },
-        "step": {
-            "init": {
-                "title": "Configura VIMAR By-me Plus HUB",
-                "description": "Scegli la sezione da configurare.",
-                "menu_options": {
-                    "counters": "Tipologia di sensori",
-                    "realtime": "Intervallo aggiornamenti realtime"
-                }
-            },
-            "counters": {
-                "title": "Tipologia di sensori",
-                "description": "Per ogni pulse counter Vimar, seleziona il tipo di contatore a cui è cablato (elettricità / acqua / gas). Counter rilevati: {count}"
-            },
-            "realtime": {
-                "title": "Intervallo aggiornamenti realtime",
-                "description": "Per ogni dispositivo con pulsante \"Aggiornamenti RealTime\", imposta l'intervallo (in secondi) dopo il quale l'integrazione richiede automaticamente aggiornamenti rapidi al gateway. 0 disabilita la richiesta automatica per quel dispositivo. Range: 0–{max_seconds}s. Pulsanti rilevati: {count}."
-            }
-        }
-    },
-    "selector": {
-        "counter_type": {
-            "options": {
-                "electricity": "Elettricità",
-                "water": "Acqua",
-                "gas": "Gas"
-            }
-        }
-    },
-    "services": {
-        "restart": {
-            "name": "Riavvia integrazione",
-            "description": "Ricarica l'integrazione VIMAR By-me Plus HUB. Utile da automation per recuperare da una connessione bloccata.",
-            "fields": {
-                "entry_id": {
-                    "name": "Gateway",
-                    "description": "Config entry da ricaricare (opzionale). Lasciare vuoto per ricaricare tutti i gateway Vimar configurati."
-                }
-            }
-        }
+        "description": "Usa la Discovery Automatica per una configurazione più semplice o compila i valori sottostanti.\nPer ulteriori info, leggi la documentazione ufficiale [qui]({url_documentation})"
+      },
+      "discovery_confirm": {
+        "title": "VIMAR By-me Plus HUB",
+        "description": "Inserisci il Setup Code ottenuto dall'app Vimar Pro.\nPer ulteriori info, leggi la documentazione ufficiale [qui]({url_documentation})"
+      },
+      "confirm": {
+        "description": "[%key:common::config_flow::description::confirm_setup%]"
+      }
     }
+  },
+  "options": {
+    "abort": {
+      "nothing_to_configure": "Al momento non c'è nulla da configurare per questa integrazione."
+    },
+    "step": {
+      "init": {
+        "title": "Configura VIMAR By-me Plus HUB",
+        "description": "Scegli la sezione da configurare.",
+        "menu_options": {
+          "counters": "Tipologia di sensori",
+          "realtime": "Intervallo aggiornamenti realtime",
+          "output_control_domains": "Controlli uscite analogiche"
+        }
+      },
+      "counters": {
+        "title": "Tipologia di sensori",
+        "description": "Per ogni pulse counter Vimar, seleziona il tipo di contatore a cui è cablato (elettricità / acqua / gas). Counter rilevati: {count}"
+      },
+      "realtime": {
+        "title": "Intervallo aggiornamenti realtime",
+        "description": "Per ogni dispositivo con pulsante \"Aggiornamenti RealTime\", imposta l'intervallo (in secondi) dopo il quale l'integrazione richiede automaticamente aggiornamenti rapidi al gateway. 0 disabilita la richiesta automatica per quel dispositivo. Range: 0–{max_seconds}s. Pulsanti rilevati: {count}."
+      },
+      "output_control_domains": {
+        "title": "Controlli uscite analogiche",
+        "description": "Scegli il tipo di entità per ogni uscita analogica. Cambiare dominio può modificare gli ID delle entità."
+      }
+    }
+  },
+  "selector": {
+    "counter_type": {
+      "options": {
+        "electricity": "Elettricità",
+        "water": "Acqua",
+        "gas": "Gas"
+      }
+    }
+  },
+  "services": {
+    "restart": {
+      "name": "Riavvia integrazione",
+      "description": "Ricarica l'integrazione VIMAR By-me Plus HUB. Utile da automation per recuperare da una connessione bloccata.",
+      "fields": {
+        "entry_id": {
+          "name": "Gateway",
+          "description": "Config entry da ricaricare (opzionale). Lasciare vuoto per ricaricare tutti i gateway Vimar configurati."
+        }
+      }
+    }
+  }
 }

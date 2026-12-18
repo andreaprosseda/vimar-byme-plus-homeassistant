@@ -1,81 +1,86 @@
 {
-    "config": {
-        "abort": {
-            "already_configured": "Device is already configured",
-            "no_devices_found": "No devices found on the network",
-            "single_instance_allowed": "Already configured. Only a single configuration possible."
-        },
-        "error": {
-            "cannot_connect": "Failed to connect",
-            "invalid_auth": "Invalid authentication",
-            "invalid_code": "Setup Code not valid. Code is 4-digit!",
-            "unknown": "Unexpected error"
-        },
-        "step": {
-            "confirm": {
-                "description": "Do you want to start setup?"
-            },
-            "discovery_confirm": {
-                "description": "Please enter your Setup Code obtained from Vimar Pro app.\nRefer to the official documentation for additional info [here]({url_documentation})",
-                "title": "VIMAR By-me Plus HUB"
-            },
-            "user": {
-                "data": {
-                    "code": "Setup Code [1234]",
-                    "gtw_address": "Gateway IP Address [192.168.1.XX]",
-                    "gtw_id": "Gateway Device ID [3A26XXXXXXXXXX]",
-                    "gtw_model": "Gateway Model [AG+]",
-                    "gtw_name": "Gateway Name",
-                    "gtw_port": "Gateway Port [20615]",
-                    "host": "Hostname [AG-3A26XXXXXXXXXX]",
-                    "protocol": "Protocol Version [2.7]"
-                },
-                "description": "Use the Discovery for a easier setup or fill the following values.\nRefer to the official documentation for additional info [here]({url_documentation})"
-            }
-        }
+  "config": {
+    "abort": {
+      "already_configured": "Device is already configured",
+      "no_devices_found": "No devices found on the network",
+      "single_instance_allowed": "Already configured. Only a single configuration possible."
     },
-    "options": {
-        "abort": {
-            "nothing_to_configure": "There is currently nothing to configure for this integration."
+    "error": {
+      "cannot_connect": "Failed to connect",
+      "invalid_auth": "Invalid authentication",
+      "invalid_code": "Setup Code not valid. Code is 4-digit!",
+      "unknown": "Unexpected error"
+    },
+    "step": {
+      "confirm": {
+        "description": "Do you want to start setup?"
+      },
+      "discovery_confirm": {
+        "description": "Please enter your Setup Code obtained from Vimar Pro app.\nRefer to the official documentation for additional info [here]({url_documentation})",
+        "title": "VIMAR By-me Plus HUB"
+      },
+      "user": {
+        "data": {
+          "code": "Setup Code [1234]",
+          "gtw_address": "Gateway IP Address [192.168.1.XX]",
+          "gtw_id": "Gateway Device ID [3A26XXXXXXXXXX]",
+          "gtw_model": "Gateway Model [AG+]",
+          "gtw_name": "Gateway Name",
+          "gtw_port": "Gateway Port [20615]",
+          "host": "Hostname [AG-3A26XXXXXXXXXX]",
+          "protocol": "Protocol Version [2.7]"
         },
-        "step": {
-            "init": {
-                "title": "Configure VIMAR By-me Plus HUB",
-                "description": "Pick the section to configure.",
-                "menu_options": {
-                    "counters": "Pulse counter type",
-                    "realtime": "Real-time auto-refresh interval"
-                }
-            },
-            "counters": {
-                "title": "Pulse counter type",
-                "description": "For every Vimar pulse counter, pick the meter it is wired to (electricity / water / gas). Detected counters: {count}"
-            },
-            "realtime": {
-                "title": "Real-time auto-refresh interval",
-                "description": "For each device with a real-time update button, set the interval (in seconds) at which the integration should automatically request fast updates from the gateway. 0 disables the auto-refresh for that device. Range: 0–{max_seconds}s. Detected buttons: {count}."
-            }
-        }
-    },
-    "selector": {
-        "counter_type": {
-            "options": {
-                "electricity": "Electricity",
-                "water": "Water",
-                "gas": "Gas"
-            }
-        }
-    },
-    "services": {
-        "restart": {
-            "name": "Restart integration",
-            "description": "Reload the VIMAR By-me Plus HUB integration. Useful from automations to recover from a stuck connection.",
-            "fields": {
-                "entry_id": {
-                    "name": "Gateway",
-                    "description": "Optional config entry to reload. Leave empty to reload every configured Vimar gateway."
-                }
-            }
-        }
+        "description": "Use the Discovery for a easier setup or fill the following values.\nRefer to the official documentation for additional info [here]({url_documentation})"
+      }
     }
+  },
+  "options": {
+    "abort": {
+      "nothing_to_configure": "There is currently nothing to configure for this integration."
+    },
+    "step": {
+      "init": {
+        "title": "Configure VIMAR By-me Plus HUB",
+        "description": "Pick the section to configure.",
+        "menu_options": {
+          "counters": "Pulse counter type",
+          "realtime": "Real-time auto-refresh interval",
+          "output_control_domains": "Analog output controls"
+        }
+      },
+      "counters": {
+        "title": "Pulse counter type",
+        "description": "For every Vimar pulse counter, pick the meter it is wired to (electricity / water / gas). Detected counters: {count}"
+      },
+      "realtime": {
+        "title": "Real-time auto-refresh interval",
+        "description": "For each device with a real-time update button, set the interval (in seconds) at which the integration should automatically request fast updates from the gateway. 0 disables the auto-refresh for that device. Range: 0–{max_seconds}s. Detected buttons: {count}."
+      },
+      "output_control_domains": {
+        "title": "Analog output controls",
+        "description": "Choose the entity type for each analog output. Changing domain may change entity IDs."
+      }
+    }
+  },
+  "selector": {
+    "counter_type": {
+      "options": {
+        "electricity": "Electricity",
+        "water": "Water",
+        "gas": "Gas"
+      }
+    }
+  },
+  "services": {
+    "restart": {
+      "name": "Restart integration",
+      "description": "Reload the VIMAR By-me Plus HUB integration. Useful from automations to recover from a stuck connection.",
+      "fields": {
+        "entry_id": {
+          "name": "Gateway",
+          "description": "Optional config entry to reload. Leave empty to reload every configured Vimar gateway."
+        }
+      }
+    }
+  }
 }
