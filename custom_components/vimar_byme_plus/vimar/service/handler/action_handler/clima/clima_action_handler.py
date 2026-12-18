@@ -44,6 +44,19 @@ class ClimaActionHandler(BaseActionHandler):
             return self.set_preset_mode(component.id, args[0])
         if action_type == ActionType.SET_TEMP:
             return self.set_temperature(component, args[0])
+        if action_type == ActionType.SET_FAN_AUTOMATIC:
+            return [self._action(component.id, FAN_MODE, "Automatic")]
+        if action_type == ActionType.SET_FAN_PERCENTAGE:
+            percentage = args[0]
+            if type(percentage) is not int or not 1 <= percentage <= 100:
+                raise ValueError("Fan percentage must be an integer from 1 to 100")
+            actions = []
+            if component.fan_automatic is not False:
+                actions.append(self._action(component.id, FAN_MODE, "Manual"))
+            actions.append(
+                self._action(component.id, SfeType.CMD_FAN_SPEED, percentage)
+            )
+            return actions
         if action_type == ActionType.SET_LEVEL:
             return self.set_fan_level(component.id, args[0])
         raise NotImplementedError
