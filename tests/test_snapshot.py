@@ -34,6 +34,17 @@ from pytest_homeassistant_custom_component.syrupy import HomeAssistantSnapshotEx
 from syrupy.assertion import SnapshotAssertion
 
 
+@pytest.fixture(autouse=True)
+def _freeze_snapshot_time(freezer):
+    """Congela il tempo prima di entry_caricata.
+
+    Durante il setup, due letture di potenza separate da pochi millisecondi
+    bastano per accumulare kWh e cambiare lo stato iniziale da unknown a un
+    valore dipendente dalla durata del test. test_energy.py verifica invece
+    l'accumulo facendo avanzare esplicitamente il tempo.
+    """
+
+
 @pytest.fixture
 def snapshot(snapshot: SnapshotAssertion) -> SnapshotAssertion:
     """Lo snapshot con il serializer di Home Assistant.
