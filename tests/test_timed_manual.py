@@ -116,6 +116,10 @@ async def test_duration_service(hass, entry_caricata, client, eid, zone):
         ("Manual", "Timed manual", "Auto", ["Auto", "Timed manual"]),
         ("Manual", "Timed manual", "Off", ["Auto"]),
         ("Manual", "Timed manual", None, ["Auto"]),
+        ("Reduction", "Auto", None, ["Auto"]),
+        ("Reduction", "Timed manual", "Auto", ["Auto", "Timed manual"]),
+        ("Reduction", "Timed manual", "Manual", ["Auto"]),
+        ("Reduction", "Timed manual", None, ["Auto"]),
     ],
 )
 async def test_preset_transition(hass, zone, initial, requested, feedback, expected):
@@ -128,22 +132,27 @@ async def test_preset_transition(hass, zone, initial, requested, feedback, expec
     sent = []
 
     def notify():
+        # An unrelated coordinator update must not count as a preset change.
+        coordinator.async_add_listener.call_args.args[0]()
+        if not feedback:
+            return
         entity._component = replace(component, preset_mode=feedback)
         coordinator.async_add_listener.call_args.args[0]()
 
     def send(mode):
         sent.append(mode)
-        if mode == "Auto" and feedback:
+        if mode == "Auto" and requested == "Timed manual":
             hass.loop.call_soon_threadsafe(notify)
 
     entity.set_preset_mode = send
     if expected != [requested] and feedback != "Auto":
-        with pytest.raises(HomeAssistantError):
+        message = "Preset changed" if feedback else "Gateway did not confirm"
+        with pytest.raises(HomeAssistantError, match=message):
             await entity.async_set_preset_mode(requested)
     else:
         await entity.async_set_preset_mode(requested)
     assert sent == expected
-    if initial == "Manual" and requested == "Timed manual":
+    if initial in ("Manual", "Reduction") and requested == "Timed manual":
         coordinator.async_add_listener.return_value.assert_called_once_with()
     else:
         coordinator.async_add_listener.assert_not_called()

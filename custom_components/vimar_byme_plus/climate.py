@@ -214,7 +214,8 @@ class Climate(BaseEntity, ClimateEntity):
     async def async_set_preset_mode(self, preset_mode: str) -> None:
         """Some zones accept Timed manual only after returning to Auto."""
         if (
-            self.preset_mode == PresetMode.MANUAL.vimar_value
+            self.preset_mode
+            in (PresetMode.MANUAL.vimar_value, PresetMode.REDUCTION.vimar_value)
             and preset_mode == PresetMode.TIMED_MANUAL.vimar_value
             and self._component.timed_manual_writable
         ):
@@ -223,11 +224,12 @@ class Climate(BaseEntity, ClimateEntity):
 
     async def _async_return_to_auto(self) -> None:
         """Wait for gateway feedback before issuing a second HVAC mode command."""
+        initial = self.preset_mode
         auto = PresetMode.AUTO.vimar_value
         changed = asyncio.Event()
 
         def check_mode() -> None:
-            if self.preset_mode != PresetMode.MANUAL.vimar_value:
+            if self.preset_mode != initial:
                 changed.set()
 
         unsubscribe = self.coordinator.async_add_listener(check_mode)
