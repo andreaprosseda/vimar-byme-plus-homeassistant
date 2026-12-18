@@ -19,7 +19,10 @@ const italian = new Map(Object.entries({
   "More options": "Altre opzioni",
   "Related": "Elementi correlati",
   "Current temperature": "Temperatura attuale",
-  "Target minus current temperature": "Temperatura impostata meno temperatura attuale",
+  "Current temperature minus target": "Temperatura attuale meno temperatura impostata",
+  "above target": "sopra il target",
+  "below target": "sotto il target",
+  "At target": "Temperatura raggiunta",
   "Target temperature": "Temperatura impostata",
   "Lower temperature": "Abbassa la temperatura",
   "Raise temperature": "Alza la temperatura",
@@ -408,9 +411,12 @@ class VimarClimateCard extends HTMLElement {
     u.delta.hidden = !valid || !numeric(current);
     if (!u.delta.hidden) {
       // Subtract in tenths to match the displayed temperatures.
-      const delta = (Math.round(value * 10) - Math.round(current * 10)) / 10;
+      const delta = (Math.round(current * 10) - Math.round(value * 10)) / 10;
       u.delta.dataset.sign = Math.sign(delta);
-      u.delta.textContent = "ΔT " + this.signedDegrees.format(delta) + this._hass.config.unit_system.temperature;
+      const t = this.translateLabel;
+      u.delta.textContent = delta === 0 ? t("At target") :
+        this.signedDegrees.format(delta) + "\u00a0" + this._hass.config.unit_system.temperature +
+        " " + t(delta > 0 ? "above target" : "below target");
     }
     const angle = n => Math.max(-132, Math.min(132, 264 * (n - this.min) / (this.max - this.min) - 132));
     const point = deg => {
@@ -492,7 +498,7 @@ class VimarClimateCard extends HTMLElement {
       this.translateLabel = t;
       this.shadowRoot.querySelector("ha-card").lang = t === translateItalian ? "it" : "en";
       this.applyLabels(t);
-      u.delta.title = t("Target minus current temperature");
+      u.delta.title = t("Current temperature minus target");
       u.presetLabel.parentElement.dataset.longest = t("Timed manual");
       delete u.preset.dataset.modes;
     }
