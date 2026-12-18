@@ -296,6 +296,20 @@ Once Timed manual is active, further temperature changes send only the new
 target. To adjust the duration from an automation, use `number.set_value`
 on the zone's duration entity, for example with `value: 90`.
 
+### Estimated time remaining
+
+The thermostat's **Estimated timed manual remaining** sensor shows whole
+minutes rounded up. Its `estimated_end` attribute provides the estimated
+UTC deadline for dashboards. Home Assistant starts the estimate when it
+observes entry into Timed manual, restarts it on a confirmed change of
+duration and keeps it across temperature changes.
+
+The sensor reads 0 outside Timed manual. On restart, it reuses a saved
+future deadline only if the duration still matches. An active override
+without a valid estimate shows `unknown`, including when the deadline has
+passed but Vimar still reports Timed manual. The gateway controls the actual
+return to Auto. The sensor never sends commands or polls the gateway.
+
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Debugging
