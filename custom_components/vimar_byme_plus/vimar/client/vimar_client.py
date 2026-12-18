@@ -11,6 +11,7 @@ from ..model.exceptions import CodeNotValidException
 from ..model.gateway.gateway_info import GatewayInfo
 from ..model.gateway.vimar_data import VimarData
 from ..model.integration_options import IntegrationOptions
+from ..model.repository.user_component import UserComponent
 from ..model.repository.user_credentials import UserCredentials
 from ..service.association_service import AssociationService
 from ..service.operational_service import OperationalService, Update
@@ -89,9 +90,13 @@ class VimarClient:
         """Stop coordinator processes."""
         self._operational_service.disconnect()
 
+    def get_cached_components(self) -> list[UserComponent]:
+        """Read the local component snapshot without polling the gateway."""
+        return self._component_repo.get_all()
+
     def retrieve_data(self, options: IntegrationOptions | None = None) -> VimarData:
         """Get the latest data from DB."""
-        components = self._component_repo.get_all()
+        components = self.get_cached_components()
         return VimarDataMapper.from_list(components, options or IntegrationOptions())
 
     def get_gateway_info(self) -> GatewayInfo:
