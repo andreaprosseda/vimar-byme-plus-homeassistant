@@ -354,6 +354,12 @@ Select the current temperature to open Home Assistant's native thermostat
 history. Select humidity to open the corresponding sensor's history.
 Humidity reported only as a thermostat attribute is displayed as read-only.
 
+The filter icon next to humidity opens the native history of the Vimar air
+quality gradient sensor. It shows red (−2), orange (−1), green (0) or gray
+(+1 and +2, meaning unconfirmed). The card looks for a unique matching sensor
+on the thermostat device or in the same area. Use `air_quality` to select
+the gradient sensor explicitly if needed.
+
 The last observed manual fan speed is stored in this browser only. Inactive
 outputs cannot be adjusted. The card never sends commands on its own.
 
