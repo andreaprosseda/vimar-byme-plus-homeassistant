@@ -19,15 +19,26 @@ from custom_components.vimar_byme_plus.output_control import get_output_control_
 
 @pytest.mark.parametrize(
     "raw, expected",
-    [("Change up", None), ("Change down", None), (None, None), ("0", 0),
-     ("25.0", 25), (100, 100), (-1, None), (101, None), ("nan", None)],
+    [
+        ("Change up", None),
+        ("Change down", None),
+        (None, None),
+        ("0", 0),
+        ("25.0", 25),
+        (100, 100),
+        (-1, None),
+        (101, None),
+        ("nan", None),
+    ],
 )
 def test_level(raw, expected):
     assert Mapper._parse_percentage(raw) == expected
 
 
 def test_output_option_is_per_device():
-    component = SimpleNamespace(id=42, device_name=SsType.AUTOMATION_OUTPUT_CONTROL.value)
+    component = SimpleNamespace(
+        id=42, device_name=SsType.AUTOMATION_OUTPUT_CONTROL.value
+    )
     assert get_output_control_domain(component, {}) == "switch"
     options = {"output_control_domains": {"42": "fan"}}
     assert get_output_control_domain(component, options) == "fan"
@@ -49,10 +60,14 @@ def test_level_message(level):
 @pytest.mark.parametrize("level", [-1, 101])
 def test_reject_invalid_level(level):
     with pytest.raises(ValueError):
-        object.__new__(Handler).get_actions(SimpleNamespace(id="42"), ActionType.SET_LEVEL, level)
+        object.__new__(Handler).get_actions(
+            SimpleNamespace(id="42"), ActionType.SET_LEVEL, level
+        )
 
 
-@pytest.mark.parametrize("requested, expected", [(1, 25), (50, 50), (75, 75), (110, 100)])
+@pytest.mark.parametrize(
+    "requested, expected", [(1, 25), (50, 50), (75, 75), (110, 100)]
+)
 async def test_minimum_and_maximum(requested, expected):
     fan = SimpleNamespace(is_on=True, minimum_percentage=25, send=Mock())
     await VimarFan.async_set_percentage(fan, requested)

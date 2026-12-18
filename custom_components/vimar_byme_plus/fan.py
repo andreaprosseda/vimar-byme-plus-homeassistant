@@ -24,7 +24,6 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
 
 class VimarFan(BaseEntity, FanEntity):
-
     _attr_supported_features = (
         FanEntityFeature.SET_SPEED
         | FanEntityFeature.TURN_ON
@@ -67,9 +66,7 @@ class VimarFan(BaseEntity, FanEntity):
             return
 
         if not self.is_on:
-            raise HomeAssistantError(
-                "Turn on the fan before setting its percentage"
-            )
+            raise HomeAssistantError("Turn on the fan before setting its percentage")
 
         percentage = max(
             self.minimum_percentage,
@@ -78,9 +75,7 @@ class VimarFan(BaseEntity, FanEntity):
 
         self.send(ActionType.SET_LEVEL, percentage)
 
-    async def async_turn_on(
-        self, percentage=None, preset_mode=None, **kwargs
-    ):
+    async def async_turn_on(self, percentage=None, preset_mode=None, **kwargs):
         if percentage is not None:
             await self.async_set_percentage(percentage)
         elif not self.is_on:

@@ -1,6 +1,6 @@
+from .....model.enum.action_type import ActionType
 from .....model.enum.sfetype_enum import SfeType
 from .....model.enum.sstype_enum import SsType
-from .....model.enum.action_type import ActionType
 from .ss_automation_on_off_action_handler import SsAutomationOnOffActionHandler
 
 
@@ -22,6 +22,4 @@ class SsAutomationOutputControlActionHandler(SsAutomationOnOffActionHandler):
                 )
             ]
 
-        return super().get_actions(
-            component, action_type, *args
-        )
+        return super().get_actions(component, action_type, *args)

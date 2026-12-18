@@ -14,9 +14,7 @@ class SsAutomationOutputControlMapper(SsAutomationOnOffMapper):
         )
 
         result.minimum_percentage = self._parse_percentage(
-            component.get_value(
-                SfeType.STATE_MINIMUM_DIMMING_VALUE
-            )
+            component.get_value(SfeType.STATE_MINIMUM_DIMMING_VALUE)
         )
 
         return result

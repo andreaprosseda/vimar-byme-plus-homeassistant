@@ -10,8 +10,8 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import CoordinatorConfigEntry
 from .base_entity import BaseEntity
-from .output_control import get_output_control_domain
 from .coordinator import Coordinator
+from .output_control import get_output_control_domain
 from .vimar.model.component.vimar_switch import VimarSwitch
 from .vimar.model.enum.action_type import ActionType
 from .vimar.utils.logger import log_info
@@ -25,7 +25,8 @@ async def async_setup_entry(
     """Set up component based on a config entry."""
     coordinator = entry.runtime_data
     components = [
-        component for component in coordinator.data.get_switches()
+        component
+        for component in coordinator.data.get_switches()
         if get_output_control_domain(component, entry.options) in (None, "switch")
     ]
     entities = [Switch(coordinator, component) for component in components]

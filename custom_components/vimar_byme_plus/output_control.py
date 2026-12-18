@@ -1,4 +1,5 @@
 """Home Assistant domain selection for analog output controls."""
+
 from collections.abc import Mapping
 
 from .vimar.model.enum.sstype_enum import SsType
