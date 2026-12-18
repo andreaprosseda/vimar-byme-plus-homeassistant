@@ -171,7 +171,8 @@ ha-card{gap:12px}
 #dial{position:relative;width:min(100%,264px);margin:auto;aspect-ratio:260/208}
 #face{width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
 #face[aria-disabled=true]{cursor:default;touch-action:auto}
-#face:focus-visible{outline:2px solid var(--accent)}
+#face:focus{outline:none}
+#face:focus-visible #knob{filter:drop-shadow(0 0 3px var(--ink))}
 #track{stroke:color-mix(in srgb,var(--ink) 10%,transparent)}
 #fill{stroke:var(--accent);opacity:.58}
 #fill.active{opacity:1}
@@ -334,6 +335,7 @@ class VimarClimateCard extends HTMLElement {
       this.setTarget(values[event.key]);
     };
     ui.face.onpointerdown = event => {
+      if (event.isPrimary && event.button === 0) event.preventDefault();
       if (!this.adjustable || !event.isPrimary || event.button !== 0) return;
       const point = this.dialPoint(event);
       if (Math.abs(point.radius - 104) > 24 || Math.abs(point.angle) > 140) return;
