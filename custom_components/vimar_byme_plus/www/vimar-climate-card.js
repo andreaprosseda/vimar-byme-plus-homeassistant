@@ -177,7 +177,7 @@ b{font-size:16px;font-weight:550}
 #probes{display:flex;align-items:center}
 #air{min-width:28px;min-height:28px;padding:0;--mdc-icon-size:18px}
 #humidity:disabled{opacity:1}
-#humidity{font-size:14px;color:var(--sub);gap:3px}
+#humidity{font-size:18px;color:var(--sub);gap:3px}
 ha-icon{--mdc-icon-size:20px}
 .stepper{gap:0;justify-content:space-between}
 .stepper button{font-size:22px;font-weight:400}
@@ -233,8 +233,7 @@ ha-card{gap:12px}
 #mode::before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}
 #mode:focus-within{outline:2px solid var(--accent)}
 #preset{position:absolute;inset:0;width:100%;height:100%;opacity:0}
-#humidity{font-size:13px}
-#humidity ha-icon{--mdc-icon-size:16px}
+#humidity ha-icon{--mdc-icon-size:18px}
 #season{flex:1}
 #power{flex:0 0 84px;height:46px;border-radius:16px;gap:6px;font-size:15px}
 #mode>span{display:grid}
