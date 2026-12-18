@@ -9,7 +9,12 @@ const fields = {
 };
 const live = s => s && !["unknown", "unavailable"].includes(s.state);
 const numeric = n => n != null && n !== "" && Number.isFinite(Number(n));
-const time = n => numeric(n) ? Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0") : "—";
+function time(value) {
+  if (!numeric(value)) return "—";
+  const hours = Math.floor(value / 60), minutes = value % 60;
+  if (!hours) return minutes + " min";
+  return hours + " h" + (minutes ? " " + minutes + " min" : "");
+}
 
 function related(hass, config) {
   const states = hass.states, registry = hass.entities || {};
@@ -88,15 +93,56 @@ ha-card{gap:12px}
 #buttons button{pointer-events:auto;font-size:22px;border:1px solid var(--divider-color,#8886)}
 #remainingRow[aria-disabled=true]{opacity:.5}
 #percent{font-size:20px}
-#preset{max-width:48cqw}
-@container(max-width:290px){#hero{padding:10px;gap:4px}#output{--mdc-icon-size:30px}#reading{font-size:28px}.stepper{flex:1}#season button{font-size:12px;padding:0 3px}}
+#heading{gap:2px;position:relative}
+#heading button{padding:0 7px;min-width:36px}
+#heading #title{min-width:0;flex:1;padding:0 4px;display:grid;gap:0;line-height:1.2}
+#area{font-size:11px;text-transform:uppercase;color:var(--sub);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#menu{position:absolute;top:100%;right:0;z-index:5;background:var(--card-background-color,#fff);padding:6px;border-radius:12px;box-shadow:0 4px 18px #0004}
+#menu button{width:100%;justify-content:flex-start;font-size:14px}
+#hero{padding:12px;gap:8px;flex-wrap:nowrap}
+#hero small{line-height:1.25}
+#mode{flex-shrink:0}
+#mode{position:relative;display:flex;align-items:center;gap:9px;border-radius:12px;padding:8px 12px;background:color-mix(in srgb,var(--ink) 7%,transparent);cursor:pointer}
+#mode::before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}
+#mode:focus-within{outline:2px solid var(--accent)}
+#preset{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+#presetLabel{font-weight:550;white-space:nowrap}
+#humidity{font-size:13px}
+#humidity ha-icon{--mdc-icon-size:16px}
+#season{flex:1}
+#power{width:48px;height:46px;border-radius:16px}
+#power ha-icon{--mdc-icon-size:24px}
+#power[aria-pressed=true]{color:var(--accent)}
+#duration{min-width:78px;font-size:15px}
+@container(max-width:325px){
+ #hero{padding:10px;gap:6px}
+ #output{--mdc-icon-size:28px}
+ #reading{font-size:28px}
+ #mode{gap:5px;padding:8px;font-size:13px}
+ #season button{font-size:12px;padding:0 3px}
+ #heading button{min-width:32px;padding:0 4px}
+}
+@container(max-width:255px){#durationRow{flex-direction:column;align-items:stretch}#hero{flex-wrap:wrap}#mode{margin-left:auto}}
 </style>
 <ha-card>
- <div class="row"><div style="min-width:0"><button id="title"><span id="name"></span><ha-icon icon="mdi:chevron-right"></ha-icon></button><div id="status"></div></div>
- <label id="mode"><small>Preset</small><select id="preset"></select></label></div>
+ <div id="heading" class="row">
+  <button id="close" aria-label="Close" hidden><ha-icon icon="mdi:close"></ha-icon></button>
+  <button id="title" title="Open native panel"><span id="area"></span><span id="name"></span></button>
+  <button id="history" aria-label="History" title="History"><ha-icon icon="mdi:chart-box-outline"></ha-icon></button>
+  <button id="settings" aria-label="Settings" title="Settings"><ha-icon icon="mdi:cog-outline"></ha-icon></button>
+  <button id="more" aria-label="More options" aria-expanded="false" aria-controls="menu"><ha-icon icon="mdi:dots-vertical"></ha-icon></button>
+  <div id="menu" hidden>
+   <button id="related">Related</button>
+   <button id="native">Open native panel</button>
+  </div>
+ </div>
+ <div id="status" hidden></div>
  <div id="hero" class="row">
-  <div class="group"><ha-icon id="output" hidden></ha-icon><div><small>Current temperature</small><div id="reading"></div></div></div>
-  <div class="group" id="humidity"><ha-icon icon="mdi:water-percent"></ha-icon><span id="rh"></span></div>
+  <div class="group"><ha-icon id="output" hidden></ha-icon><div>
+   <small>Current temperature</small><div id="reading"></div>
+   <div class="group" id="humidity"><ha-icon icon="mdi:water-percent"></ha-icon><span id="rh"></span></div>
+  </div></div>
+  <label id="mode"><span><small>Preset</small><span id="presetLabel"></span></span><select id="preset" aria-label="Preset"></select></label>
  </div>
  <div id="dial">
   <svg id="face" viewBox="0 0 260 208" role="slider" aria-label="Target temperature" tabindex="0">
@@ -109,10 +155,12 @@ ha-card{gap:12px}
   <div id="center"><small id="activity"></small><b id="target"></b></div>
   <div id="buttons" class="group"><button id="down" aria-label="Lower temperature">&minus;</button><button id="up" aria-label="Raise temperature">+</button></div>
  </div>
- <div id="season" role="group" aria-label="Mode">
+ <div class="row">
+ <div id="season" role="group" aria-label="Season">
   <button id="heat"><ha-icon icon="mdi:fire"></ha-icon>Heat</button>
   <button id="cool"><ha-icon icon="mdi:snowflake"></ha-icon>Cool</button>
-  <button id="off"><ha-icon icon="mdi:power"></ha-icon>Off</button>
+ </div>
+ <button class="pill" id="power" aria-label="Power"><ha-icon icon="mdi:power"></ha-icon></button>
  </div>
  <section id="timer">
   <div id="durationRow" class="row wrap"><span class="group"><ha-icon icon="mdi:timer-outline"></ha-icon>Duration</span>
@@ -141,8 +189,31 @@ class VimarClimateCard extends HTMLElement {
     super();
     this.attachShadow({mode:"open"}).append(template.content.cloneNode(true));
     const ui = this.ui = Object.fromEntries([...this.shadowRoot.querySelectorAll("[id]")].map(el => [el.id, el]));
-    ui.title.onclick = () => this.openNative();
-    for (const mode of ["heat", "cool", "off"]) {
+    ui.close.onclick = () => this.closest("dialog[data-vimar-climate]")?.close();
+    ui.title.onclick = ui.native.onclick = () => this.openNative();
+    for (const view of ["history", "settings", "related"]) {
+      ui[view].onclick = () => this.openNative(view);
+    }
+    const showMenu = visible => {
+      ui.menu.hidden = !visible;
+      ui.more.setAttribute("aria-expanded", String(visible));
+    };
+    ui.more.onclick = () => showMenu(ui.menu.hidden);
+    ui.heading.onfocusout = event => {
+      if (!ui.heading.contains(event.relatedTarget)) showMenu(false);
+    };
+    this.shadowRoot.addEventListener("pointerdown", event => {
+      if (!ui.heading.contains(event.target)) showMenu(false);
+    });
+    ui.heading.onkeydown = event => {
+      if (event.key === "Escape" && !ui.menu.hidden) {
+        event.preventDefault();
+        showMenu(false);
+        ui.more.focus();
+      }
+    };
+    ui.power.onclick = () => this.send(this.zone, this.zone.state === "off" ? "turn_on" : "turn_off");
+    for (const mode of ["heat", "cool"]) {
       ui[mode].onclick = () => this.send(this.zone, "set_hvac_mode", {hvac_mode:mode});
     }
     ui.preset.onchange = () => this.send(this.zone, "set_preset_mode", {preset_mode:ui.preset.value});
@@ -248,13 +319,15 @@ class VimarClimateCard extends HTMLElement {
     u.face.setAttribute("aria-valuetext", u.target.textContent);
   }
 
-  openNative() {
+  openNative(view = "info") {
+    this.ui.menu.hidden = true;
+    this.ui.more.setAttribute("aria-expanded", "false");
     const root = document.querySelector("home-assistant") || this;
     this.closest("dialog[data-vimar-climate]")?.close();
     openingNative = true;
     try {
       root.dispatchEvent(new CustomEvent("hass-more-info", {
-        bubbles:true, composed:true, detail:{entityId:this.config.entity, vimarNative:true}
+        bubbles:true, composed:true, detail:{entityId:this.config.entity, view, vimarNative:true}
       }));
     } finally {
       openingNative = false;
@@ -305,7 +378,15 @@ class VimarClimateCard extends HTMLElement {
     const season = online ? zone.state : "off";
     this.style.setProperty("--accent", season === "heat" ? "#e66922" : season === "cool" ? "#327dda" : "#6c7279");
     u.name.textContent = config.name || a.friendly_name || config.entity;
-    u.title.disabled = !zone;
+    const registry = hass.entities?.[config.entity];
+    const area = registry?.area_id || hass.devices?.[registry?.device_id]?.area_id;
+    u.area.textContent = hass.areas?.[area]?.name || "";
+    u.area.hidden = !u.area.textContent;
+    u.title.disabled = u.history.disabled = u.more.disabled = !zone;
+    u.settings.hidden = !registry || !hass.user?.is_admin;
+    u.power.disabled = locked || !(a.supported_features & (off ? 256 : 128));
+    u.power.setAttribute("aria-pressed", String(online && !off));
+    u.power.title = off ? "Turn on" : "Turn off";
     u.status.hidden = online;
     u.status.textContent = "Unavailable";
     u.activity.textContent = online && !off ? action.charAt(0).toUpperCase()+action.slice(1) : "";
@@ -313,9 +394,9 @@ class VimarClimateCard extends HTMLElement {
     u.output.style.color = action === "heating" ? "#ff792e" : "#409cff";
     u.output.setAttribute("icon", action === "heating" ? "mdi:fire" : "mdi:snowflake");
     u.fill.classList.toggle("active", active);
-    for (const mode of ["heat", "cool", "off"]) {
+    for (const mode of ["heat", "cool"]) {
       u[mode].hidden = online && !a.hvac_modes?.includes(mode);
-      u[mode].disabled = locked || mode === season;
+      u[mode].disabled = locked || off || mode === season;
       u[mode].setAttribute("aria-pressed", String(online && mode === season));
     }
     u.reading.textContent = online ? temp(a.current_temperature) : "—";
@@ -329,6 +410,7 @@ class VimarClimateCard extends HTMLElement {
       u.preset.dataset.modes = JSON.stringify(modes);
     }
     u.preset.value = a.preset_mode || "";
+    u.presetLabel.textContent = a.preset_mode || "—";
     u.preset.disabled = locked;
     this.target = Number(a.temperature);
     this.step = Number(a.target_temp_step) || 0.5;
@@ -390,7 +472,7 @@ class VimarClimateCard extends HTMLElement {
       last = Number(localStorage.getItem(key));
     } catch { /* Storage may be disabled in an embedded browser. */ }
     const hint = !online || !live(fan) ? "Fan unavailable" :
-      off || !f.speed_control_available ? "Fan control inactive" : f.preset_mode === "manual" ? "Manual speed" : "Adjusting speed selects Manual";
+      off || !f.speed_control_available ? "Fan control inactive until the output is active" : f.preset_mode === "manual" ? "Manual speed" : "Adjusting speed selects Manual";
     u.fanHint.textContent = hint + (last > 0 && last <= 100 && (inactive || f.preset_mode !== "manual") ? " · Last manual: " + last + "%" : "");
   }
 }
@@ -441,21 +523,10 @@ function openClimateDialog(root, entityId) {
   dialog.style.cssText = "width:min(420px,94vw);max-height:90dvh;overflow:auto;padding:0;border:0;border-radius:20px;background:var(--card-background-color,#fff);color:var(--primary-text-color);box-shadow:0 12px 70px #0005";
   const card = document.createElement(TAG);
   card.setConfig({entity: entityId});
+  card.ui.close.hidden = false;
   let last = root.hass;
   card.hass = last;
-  const footer = document.createElement("div");
-  footer.style.cssText = "display:flex;justify-content:space-between;padding:4px 12px";
-  function button(label, action) {
-    const el = document.createElement("button");
-    el.textContent = label;
-    el.style.cssText = "color:inherit;background:transparent;border:0;cursor:pointer;min-height:44px;font:inherit";
-    el.onclick = action;
-    footer.append(el);
-  }
-  const it = last.language?.startsWith("it");
-  button("Open native panel", () => card.openNative());
-  button(it ? "Chiudi" : "Close", () => dialog.close());
-  dialog.append(card, footer);
+  dialog.append(card);
   dialog.onclick = event => {
     if (event.target !== dialog) return;
     const r = dialog.getBoundingClientRect();
