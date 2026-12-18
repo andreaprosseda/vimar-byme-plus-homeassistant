@@ -163,6 +163,9 @@ small{display:block;color:var(--sub);font-size:12px;line-height:1.55}
 b,output,#reading{font-variant-numeric:tabular-nums}
 b{font-size:16px;font-weight:550}
 #reading,#humidity{padding:0 4px;margin-left:-4px;min-height:28px;border-radius:8px;max-width:100%}
+.measurements{min-width:0}
+#readings{flex-wrap:wrap;gap:0 6px}
+#readings button{flex:none}
 #humidity:disabled{opacity:1}
 #humidity{font-size:14px;color:var(--sub);gap:3px}
 ha-icon{--mdc-icon-size:20px}
@@ -268,10 +271,13 @@ ha-card{gap:12px}
  </div>
  <div id="status" hidden></div>
  <div id="hero" class="row">
-  <div class="group"><ha-icon id="output" hidden></ha-icon><div>
-   <small>Current temperature</small><button id="reading" title="Temperature history"></button>
+  <div class="group"><ha-icon id="output" hidden></ha-icon><div class="measurements">
+   <small>Current temperature</small>
+   <div id="readings" class="group">
+    <button id="reading" title="Temperature history"></button>
+    <button class="group" id="humidity" title="Humidity history"><ha-icon icon="mdi:water-percent"></ha-icon><span id="rh"></span></button>
+   </div>
    <div id="delta" hidden></div>
-   <button class="group" id="humidity" title="Humidity history"><ha-icon icon="mdi:water-percent"></ha-icon><span id="rh"></span></button>
   </div></div>
  <button class="pill" id="power" aria-label="Power"><ha-icon icon="mdi:power"></ha-icon><span id="powerState"></span></button>
  </div>
