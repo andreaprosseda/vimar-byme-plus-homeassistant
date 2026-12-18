@@ -364,6 +364,8 @@ Absence. The card displays its reported setpoint as read-only, with subdued
 colors. The flame or snowflake reflects the reported output, independently
 of the selected season.
 
+*Climate card contributed by [@Mauxx91](https://github.com/Mauxx91).*
+
 ## Proportional climate fans
 
 A climate zone that reports an enabled continuous fan speed gets a separate
