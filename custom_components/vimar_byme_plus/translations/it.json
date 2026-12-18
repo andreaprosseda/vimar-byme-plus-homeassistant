@@ -43,8 +43,16 @@
                 "title": "Configura VIMAR By-me Plus HUB",
                 "description": "Scegli la sezione da configurare.",
                 "menu_options": {
+                    "climate_card": "Scheda clima",
                     "counters": "Tipologia di sensori",
                     "realtime": "Intervallo aggiornamenti realtime"
+                }
+            },
+            "climate_card": {
+                "title": "Scheda clima",
+                "description": "La scheda è sempre disponibile nella dashboard. Questa opzione cambia solo la finestra dei termostati di questo gateway.",
+                "data": {
+                    "enabled": "Apri Vimar Climate quando selezioni un termostato"
                 }
             },
             "counters": {

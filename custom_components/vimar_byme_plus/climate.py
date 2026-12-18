@@ -38,6 +38,9 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
     components = coordinator.data.get_climates()
     entities = [Climate(coordinator, component) for component in components]
+    if entry.options.get("climate_card", {}).get("enabled", False):
+        for entity in entities:
+            entity._attr_extra_state_attributes = {"vimar_climate_popup": True}
     log_info(__name__, f"Climates found: {len(entities)}")
     async_add_entities(entities, True)
 

@@ -325,6 +325,30 @@ logger:
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- ROADMAP -->
+## Optional climate card
+
+The integration automatically registers **Vimar Climate**. Refresh the browser
+after installation and add the card to a dashboard. Select a thermostat in the visual editor
+or use a manual card with your own entity ID.
+
+```yaml
+type: custom:vimar-climate-card
+entity: climate.studio
+```
+
+The card looks for one matching fan, duration, remaining time and humidity
+entity on the thermostat device. For separate devices or ambiguous matches,
+set the optional `fan`, `duration`, `remaining` or `humidity` entity IDs in the
+editor or YAML. The card uses the thermostat's humidity reading when available.
+The last observed manual fan speed is stored in this browser only. Inactive
+outputs cannot be adjusted. The card never sends commands on its own.
+
+By default, selecting a thermostat opens Home Assistant's standard dialog.
+Under **Climate card** in the integration options, enable **Open Vimar Climate
+when selecting a thermostat** to use the card as the dialog for this gateway.
+Select the thermostat name in the card to open the standard dialog. Disabling
+the option leaves dashboard cards in place.
+
 ## Proportional climate fans
 
 A climate zone that reports an enabled continuous fan speed gets a separate

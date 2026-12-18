@@ -49,6 +49,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: CoordinatorConfigEntry) 
     entry.runtime_data = coordinator
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    from .climate_card import enable_card
+
+    enable_card(hass, entry)
     _async_register_restart_service(hass)
     return True
 
