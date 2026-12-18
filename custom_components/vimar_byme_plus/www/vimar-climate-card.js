@@ -50,7 +50,7 @@ option{background:var(--card-background-color,#fff);color:var(--ink)}
 #title{padding:0;text-align:left;justify-content:flex-start;font-size:18px;min-width:0}
 #name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #status{font-size:13px;color:var(--sub);margin-top:-5px}
-#power[aria-pressed=true],button[aria-pressed=true]{color:var(--ink);background:color-mix(in srgb,var(--accent) 24%,transparent)}
+button[aria-pressed=true]{color:var(--ink);background:color-mix(in srgb,var(--accent) 24%,transparent)}
 #hero{background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 13%,transparent),color-mix(in srgb,var(--accent) 3%,transparent));border-radius:18px;padding:16px;flex-wrap:wrap}
 #reading{font-size:clamp(34px,12cqw,48px);font-weight:450;letter-spacing:-1.6px}
 small{display:block;color:var(--sub);font-size:12px;line-height:1.55}
@@ -67,21 +67,53 @@ input[type=range]{width:100%;margin:0;height:30px;accent-color:var(--accent)}
 #fanMode button{font-size:13px}
 #message{font-size:13px;color:var(--error-color,#c43b40);overflow-wrap:anywhere}
 .wrap{flex-wrap:wrap}
-#mode{max-width:100%}
-@container(max-width:290px){#hero{padding:12px}.wrap{gap:10px}.stepper{flex:1}#mode{width:100%}}
+ha-card{gap:12px}
+#season{display:flex;gap:3px;padding:3px;border-radius:26px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+#season button{flex:1;gap:5px;font-size:13px;padding:0 6px}
+#season button[aria-pressed=true]{background:var(--accent);color:#fff}
+#output{--mdc-icon-size:44px;color:var(--accent)}
+#reading{font-size:36px}
+#dial{position:relative;width:min(100%,264px);margin:auto;aspect-ratio:260/208}
+#face{width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+#face[aria-disabled=true]{cursor:default;touch-action:auto}
+#face:focus-visible{outline:2px solid var(--accent)}
+#track{stroke:color-mix(in srgb,var(--ink) 10%,transparent)}
+#fill{stroke:var(--accent);opacity:.58}
+#fill.active{opacity:1}
+#knob{stroke:var(--accent);fill:white;stroke-width:3}
+#ambient{fill:var(--ink);stroke:var(--card-background-color,#222);stroke-width:1.5}
+#center{position:absolute;inset:30% 0 auto;text-align:center;pointer-events:none}
+#target{font-size:clamp(32px,13cqw,42px);font-weight:450;letter-spacing:-1px}
+#buttons{position:absolute;bottom:1%;width:100%;justify-content:center;pointer-events:none}
+#buttons button{pointer-events:auto;font-size:22px;border:1px solid var(--divider-color,#8886)}
+#remainingRow[aria-disabled=true]{opacity:.5}
+#percent{font-size:20px}
+#preset{max-width:48cqw}
+@container(max-width:290px){#hero{padding:10px;gap:4px}#output{--mdc-icon-size:30px}#reading{font-size:28px}.stepper{flex:1}#season button{font-size:12px;padding:0 3px}}
 </style>
 <ha-card>
  <div class="row"><div style="min-width:0"><button id="title"><span id="name"></span><ha-icon icon="mdi:chevron-right"></ha-icon></button><div id="status"></div></div>
- <button class="pill" id="power" aria-label="Power"><ha-icon icon="mdi:power"></ha-icon></button></div>
+ <label id="mode"><small>Preset</small><select id="preset"></select></label></div>
  <div id="hero" class="row">
-  <div><small>Room temperature</small><div id="reading"></div></div>
+  <div class="group"><ha-icon id="output" hidden></ha-icon><div><small>Current temperature</small><div id="reading"></div></div></div>
   <div class="group" id="humidity"><ha-icon icon="mdi:water-percent"></ha-icon><span id="rh"></span></div>
  </div>
- <div class="row wrap" id="controls">
-  <label id="mode"><small>Preset</small><select id="preset"></select></label>
-  <div><small>Target</small><div class="group stepper"><button id="down" aria-label="Lower temperature">−</button><b id="target"></b><button id="up" aria-label="Raise temperature">+</button></div></div>
+ <div id="dial">
+  <svg id="face" viewBox="0 0 260 208" role="slider" aria-label="Target temperature" tabindex="0">
+   <g fill="none" stroke-width="16" stroke-linecap="round">
+    <path id="track" d="M 52.705 188.597 A 104 104 0 1 1 207.295 188.597"/>
+    <path id="fill"/>
+   </g>
+   <circle id="knob" r="9"/><circle id="ambient" r="4"/>
+  </svg>
+  <div id="center"><small id="activity"></small><b id="target"></b></div>
+  <div id="buttons" class="group"><button id="down" aria-label="Lower temperature">&minus;</button><button id="up" aria-label="Raise temperature">+</button></div>
  </div>
- <input id="setpoint" type="range" aria-label="Target temperature">
+ <div id="season" role="group" aria-label="Mode">
+  <button id="heat"><ha-icon icon="mdi:fire"></ha-icon>Heat</button>
+  <button id="cool"><ha-icon icon="mdi:snowflake"></ha-icon>Cool</button>
+  <button id="off"><ha-icon icon="mdi:power"></ha-icon>Off</button>
+ </div>
  <section id="timer">
   <div id="durationRow" class="row wrap"><span class="group"><ha-icon icon="mdi:timer-outline"></ha-icon>Duration</span>
   <div class="group stepper"><button id="less" aria-label="Shorter duration">−</button><b id="duration"></b><button id="more" aria-label="Longer duration">+</button></div></div>
@@ -103,20 +135,45 @@ class VimarClimateCard extends HTMLElement {
       id.startsWith("climate.") && hass.entities?.[id]?.platform === "vimar_byme_plus");
     return {entity: entity || ""};
   }
-  getCardSize() { return 7; }
+  getCardSize() { return 11; }
 
   constructor() {
     super();
     this.attachShadow({mode:"open"}).append(template.content.cloneNode(true));
     const ui = this.ui = Object.fromEntries([...this.shadowRoot.querySelectorAll("[id]")].map(el => [el.id, el]));
     ui.title.onclick = () => this.openNative();
-    ui.power.onclick = () => this.send(this.zone, this.zone.state === "off" ? "turn_on" : "turn_off");
-    ui.preset.onchange = () => this.send(this.zone, "set_preset_mode", {preset_mode:ui.preset.value});
-    for (const [id, sign] of [["down",-1],["up",1]]) {
-      ui[id].onclick = () => this.send(this.zone,"set_temperature", {
-        temperature: +(this.target + sign * this.step).toFixed(2)
-      });
+    for (const mode of ["heat", "cool", "off"]) {
+      ui[mode].onclick = () => this.send(this.zone, "set_hvac_mode", {hvac_mode:mode});
     }
+    ui.preset.onchange = () => this.send(this.zone, "set_preset_mode", {preset_mode:ui.preset.value});
+    ui.down.onclick = () => this.setTarget(this.target - this.step);
+    ui.up.onclick = () => this.setTarget(this.target + this.step);
+    ui.face.onkeydown = event => {
+      const values = {ArrowDown:this.target-this.step, ArrowLeft:this.target-this.step,
+        ArrowUp:this.target+this.step, ArrowRight:this.target+this.step, Home:this.min, End:this.max};
+      if (!Object.hasOwn(values,event.key)) return;
+      event.preventDefault();
+      this.setTarget(values[event.key]);
+    };
+    ui.face.onpointerdown = event => {
+      if (!this.adjustable || !event.isPrimary || event.button !== 0) return;
+      const point = this.dialPoint(event);
+      if (Math.abs(point.radius - 104) > 24 || Math.abs(point.angle) > 140) return;
+      ui.face.setPointerCapture(event.pointerId);
+      this.setting = true;
+      this.preview(point.angle);
+    };
+    ui.face.onpointermove = event => {
+      if (this.setting && ui.face.hasPointerCapture(event.pointerId)) this.preview(this.dialPoint(event).angle);
+    };
+    ui.face.onpointerup = event => {
+      if (!this.setting || !ui.face.hasPointerCapture(event.pointerId)) return;
+      this.setting = false;
+      this.setTarget(this.pendingTarget);
+    };
+    ui.face.onlostpointercapture = ui.face.onpointercancel = () => {
+      if (this.setting) { this.setting = false; this.render(); }
+    };
     for (const [id, sign] of [["less",-1],["more",1]]) {
       ui[id].onclick = () => this.send(this.links.duration,"set_value", {
         value: Number(this.links.duration.state) + sign * this.links.duration.attributes.step
@@ -125,15 +182,6 @@ class VimarClimateCard extends HTMLElement {
     for (const mode of ["auto","manual"]) {
       ui[mode].onclick = () => this.send(this.links.fan,"set_preset_mode",{preset_mode:mode});
     }
-    ui.setpoint.oninput = () => {
-      this.setting = true;
-      ui.target.textContent = Number(ui.setpoint.value).toFixed(1) + this._hass.config.unit_system.temperature;
-    };
-    ui.setpoint.onchange = () => {
-      this.setting = false;
-      if (!ui.setpoint.disabled) this.send(this.zone,"set_temperature",{temperature:Number(ui.setpoint.value)});
-    };
-    ui.setpoint.onpointercancel = () => {this.setting = false; this.render();};
     ui.speed.oninput = () => {
       this.dragging = true;
       ui.percent.textContent = ui.speed.value + "%";
@@ -143,6 +191,61 @@ class VimarClimateCard extends HTMLElement {
       if (!ui.speed.disabled) this.send(this.links.fan,"set_percentage",{percentage:Number(ui.speed.value)});
     };
     ui.speed.onpointercancel = () => {this.dragging = false; this.render();};
+  }
+
+  dialPoint(event) {
+    const rect = this.ui.face.getBoundingClientRect();
+    const scale = 260 / rect.width;
+    const x = (event.clientX - rect.left) * scale - 130;
+    const y = (event.clientY - rect.top) * scale - 119;
+    return {angle:Math.atan2(x, -y) * 180 / Math.PI, radius:Math.hypot(x, y)};
+  }
+
+  preview(angle) {
+    const ratio = Math.max(0, Math.min(1, (angle + 132) / 264));
+    this.pendingTarget = Math.min(this.max, this.min +
+      Math.round(ratio * (this.max - this.min) / this.step) * this.step);
+    this.drawDial(this.pendingTarget);
+  }
+
+  setTarget(value) {
+    if (!this.adjustable) return;
+    const temperature = +Math.min(this.max, Math.max(this.min, value)).toFixed(2);
+    // M2 sends Timed manual before the setpoint when the zone is in Auto.
+    if (temperature !== this.target) this.send(this.zone, "set_temperature", {temperature});
+    else this.render();
+  }
+
+  drawDial(value) {
+    const u = this.ui;
+    const current = this.zone?.attributes.current_temperature;
+    const valid = this.max > this.min && numeric(value);
+    const angle = n => Math.max(-132, Math.min(132, 264 * (n - this.min) / (this.max - this.min) - 132));
+    const point = deg => {
+      const rad = deg * Math.PI / 180;
+      return [130 + 104 * Math.sin(rad), 119 - 104 * Math.cos(rad)];
+    };
+    const position = (circle, deg) => {
+      const [x,y] = point(deg);
+      circle.setAttribute("cx", x);
+      circle.setAttribute("cy", y);
+    };
+    const cool = this.zone?.state === "cool";
+    const start = cool ? 132 : -132;
+    const end = valid ? angle(value) : start;
+    u.fill.setAttribute("d", valid && end !== start ?
+      "M " + point(start).join(" ") + " A 104 104 0 " + Number(Math.abs(end-start)>180) +
+      " " + Number(!cool) + " " + point(end).join(" ") : "");
+    u.knob.style.display = valid ? "" : "none";
+    u.ambient.style.display = valid && numeric(current) ? "" : "none";
+    if (valid) {
+      position(u.knob, end);
+      if (numeric(current)) position(u.ambient, angle(current));
+      u.face.setAttribute("aria-valuenow", Number(value).toFixed(1));
+    } else u.face.removeAttribute("aria-valuenow");
+    u.target.textContent = valid ? Number(value).toFixed(1) + this._hass.config.unit_system.temperature :
+      this.zone?.state === "off" ? "Off" : "—";
+    u.face.setAttribute("aria-valuetext", u.target.textContent);
   }
 
   openNative() {
@@ -198,20 +301,29 @@ class VimarClimateCard extends HTMLElement {
     const unit = hass.config.unit_system.temperature;
     const temp = n => numeric(n) ? Number(n).toFixed(1) + unit : "—";
     const action = a.hvac_action || zone?.state;
-    this.style.setProperty("--accent", action === "heating" ? "#ed813a" : action === "cooling" ? "#269ada" : "var(--primary-color,#008f99)");
+    const active = online && !off && ["heating","cooling"].includes(action);
+    const season = online ? zone.state : "off";
+    this.style.setProperty("--accent", season === "heat" ? "#e66922" : season === "cool" ? "#327dda" : "#6c7279");
     u.name.textContent = config.name || a.friendly_name || config.entity;
     u.title.disabled = !zone;
-    u.status.textContent = online ? [action, action === "idle" && zone.state].filter(Boolean)
-      .map(v => v.charAt(0).toUpperCase()+v.slice(1)).join(" · ") : "Unavailable";
-    u.power.disabled = locked || !(a.supported_features & (off ? 256 : 128));
-    u.power.setAttribute("aria-pressed", String(online && !off));
+    u.status.hidden = online;
+    u.status.textContent = "Unavailable";
+    u.activity.textContent = online && !off ? action.charAt(0).toUpperCase()+action.slice(1) : "";
+    u.output.hidden = !active;
+    u.output.style.color = action === "heating" ? "#ff792e" : "#409cff";
+    u.output.setAttribute("icon", action === "heating" ? "mdi:fire" : "mdi:snowflake");
+    u.fill.classList.toggle("active", active);
+    for (const mode of ["heat", "cool", "off"]) {
+      u[mode].hidden = online && !a.hvac_modes?.includes(mode);
+      u[mode].disabled = locked || mode === season;
+      u[mode].setAttribute("aria-pressed", String(online && mode === season));
+    }
     u.reading.textContent = online ? temp(a.current_temperature) : "—";
     const rh = config.humidity ? humidity?.state : a.current_humidity ?? humidity?.state;
     u.humidity.hidden = !numeric(rh) || (!online && !live(humidity));
     u.rh.textContent = rh + "%";
     const modes = a.preset_modes || [];
-    u.controls.hidden = !online || off;
-    u.mode.hidden = !modes.length;
+    u.mode.hidden = !online || off || !modes.length;
     if (u.preset.dataset.modes !== JSON.stringify(modes)) {
       u.preset.replaceChildren(...modes.map(m => new Option(m,m)));
       u.preset.dataset.modes = JSON.stringify(modes);
@@ -221,32 +333,35 @@ class VimarClimateCard extends HTMLElement {
     this.target = Number(a.temperature);
     this.step = Number(a.target_temp_step) || 0.5;
 
-    const noTarget = locked || !numeric(a.temperature) || !(a.supported_features & 1);
-    u.setpoint.hidden = u.controls.hidden || !numeric(a.min_temp) || !numeric(a.max_temp);
-    u.setpoint.disabled = noTarget || off;
-    if (u.setpoint.disabled) this.setting = false;
-    if (!this.setting) {
-      u.target.textContent = temp(a.temperature);
-      if (!u.setpoint.hidden) Object.assign(u.setpoint, {
-        min:a.min_temp, max:a.max_temp, step:this.step, value:this.target
-      });
+    this.min = Number(a.min_temp);
+    this.max = Number(a.max_temp);
+    this.adjustable = !locked && !off && numeric(a.temperature) && this.max > this.min && !!(a.supported_features & 1);
+    if (!this.adjustable) this.setting = false;
+    u.face.setAttribute("aria-disabled", String(!this.adjustable));
+    u.face.tabIndex = this.adjustable ? 0 : -1;
+    if (this.max > this.min) {
+      u.face.setAttribute("aria-valuemin", this.min);
+      u.face.setAttribute("aria-valuemax", this.max);
     }
-    u.down.disabled = noTarget || this.target - this.step < a.min_temp - 1e-6;
-    u.up.disabled = noTarget || this.target + this.step > a.max_temp + 1e-6;
+    u.buttons.hidden = !online || off;
+    u.down.disabled = !this.adjustable || this.target - this.step < this.min - 1e-6;
+    u.up.disabled = !this.adjustable || this.target + this.step > this.max + 1e-6;
+    this.drawDial(!online || off ? null : this.setting ? this.pendingTarget : a.temperature);
 
-    const timed = a.preset_mode === "Timed manual";
+    const timed = online && !off && a.preset_mode === "Timed manual";
     u.durationRow.hidden = !duration;
-    u.remainingRow.hidden = !timed || !remaining;
-    u.timer.hidden = !online || off || (!duration && u.remainingRow.hidden);
+    u.remainingRow.hidden = !remaining;
+    u.remainingRow.setAttribute("aria-disabled", String(!timed));
+    u.timer.hidden = !duration && !remaining;
     u.duration.textContent = time(duration?.state);
     const limits = duration?.attributes;
-    const fixed = locked || !live(duration) || !numeric(duration.state) || !limits.step;
+    const fixed = locked || off || !live(duration) || !numeric(duration.state) || !limits.step;
     u.less.disabled = fixed || Number(duration.state) - limits.step < limits.min;
     u.more.disabled = fixed || Number(duration.state) + limits.step > limits.max;
-    u.remaining.textContent = time(remaining?.state);
+    u.remaining.textContent = timed ? time(remaining?.state) : "—";
     const deadline = remaining?.attributes.estimated_end;
     const end = deadline ? new Date(deadline) : null;
-    u.end.textContent = end && !isNaN(end) ? "Until " + end.toLocaleTimeString(hass.language, {
+    u.end.textContent = !timed ? "Inactive" : end && !isNaN(end) ? "Until " + end.toLocaleTimeString(hass.language, {
       hour:"2-digit", minute:"2-digit", timeZone:hass.config.time_zone
     }) : "No estimate available";
 
@@ -261,7 +376,7 @@ class VimarClimateCard extends HTMLElement {
     }
     u.speed.disabled = inactive;
     if (!this.dragging) {
-      u.percent.textContent = !live(fan) ? "Unavailable" : fan.state === "off" ? "Off" :
+      u.percent.textContent = !live(fan) ? "Unavailable" : fan.state === "off" ? "0% · Off" :
         numeric(f.percentage) ? f.percentage + "%" : "—";
       u.speed.value = fan.state === "off" ? 1 : f.percentage || 1;
     }
@@ -338,7 +453,7 @@ function openClimateDialog(root, entityId) {
     footer.append(el);
   }
   const it = last.language?.startsWith("it");
-  button(it ? "Dettagli Home Assistant" : "Home Assistant details", () => card.openNative());
+  button("Open native panel", () => card.openNative());
   button(it ? "Chiudi" : "Close", () => dialog.close());
   dialog.append(card, footer);
   dialog.onclick = event => {
