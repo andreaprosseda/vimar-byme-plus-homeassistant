@@ -1,8 +1,25 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 from typing import Optional
 
 from .vimar_component import VimarComponent
+
+TIMED_MANUAL_STEP = 30
+TIMED_MANUAL_MAX = 23 * 60 + 30
+
+
+def timed_manual_minutes(value: object) -> int | None:
+    """Validate a gateway string or HA number without rounding to another duration."""
+    try:
+        minutes = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    if (
+        not TIMED_MANUAL_STEP <= minutes <= TIMED_MANUAL_MAX
+        or minutes % TIMED_MANUAL_STEP
+    ):
+        return None
+    return int(minutes)
 
 
 class PresetMode(Enum):
@@ -194,6 +211,8 @@ class VimarClimate(VimarComponent):
     target_temperature_low: float | None
     preset_mode: str | None
     preset_modes: list[str] | None
+    timed_manual_duration: int | None = field(default=None, kw_only=True)
+    timed_manual_writable: bool = field(default=False, kw_only=True)
     fan_mode: FanMode | None
     fan_modes: list[FanMode] | None
     swing_mode: str | None

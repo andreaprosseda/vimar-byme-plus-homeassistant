@@ -3,12 +3,20 @@
 from __future__ import annotations
 
 from homeassistant.components.number import NumberEntity
+from homeassistant.const import UnitOfTime
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import CoordinatorConfigEntry
 from .base_entity import BaseEntity
 from .coordinator import Coordinator
+from .vimar.model.component.vimar_climate import (
+    TIMED_MANUAL_MAX,
+    TIMED_MANUAL_STEP,
+    VimarClimate,
+    timed_manual_minutes,
+)
 from .vimar.model.component.vimar_number import VimarNumber
 from .vimar.model.enum.action_type import ActionType
 from .vimar.utils.logger import log_info
@@ -22,9 +30,52 @@ async def async_setup_entry(
     """Set up component based on a config entry."""
     coordinator = entry.runtime_data
     components = coordinator.data.get_numbers()
-    entities = [Number(coordinator, component) for component in components]
+    entities: list[NumberEntity] = [
+        Number(coordinator, component) for component in components
+    ]
+    entities.extend(
+        TimedManualDuration(coordinator, zone)
+        for zone in coordinator.data.get_climates()
+        if zone.timed_manual_writable
+    )
     log_info(__name__, f"Numbers found: {len(entities)}")
     async_add_entities(entities, True)
+
+
+class TimedManualDuration(BaseEntity, NumberEntity):
+    """Stored override duration in minutes, independent of the current preset."""
+
+    _component: VimarClimate
+    _attr_native_min_value = TIMED_MANUAL_STEP
+    _attr_native_max_value = TIMED_MANUAL_MAX
+    _attr_native_step = TIMED_MANUAL_STEP
+    _attr_native_unit_of_measurement = UnitOfTime.MINUTES
+
+    @property
+    def unique_id(self):
+        return f"{super().unique_id}_timed_manual_duration"
+
+    @property
+    def name(self):
+        return f"{self._component.name} - Timed manual duration"
+
+    @property
+    def device_class(self):
+        return None
+
+    @property
+    def available(self):
+        return super().available and self._component.timed_manual_writable
+
+    @property
+    def native_value(self):
+        return self._component.timed_manual_duration
+
+    def set_native_value(self, value: float) -> None:
+        minutes = timed_manual_minutes(value)
+        if minutes is None or not self._component.timed_manual_writable:
+            raise HomeAssistantError("Invalid or unavailable timed manual duration")
+        self.send(ActionType.SET_NUMBER_VALUE, minutes)
 
 
 class Number(BaseEntity, NumberEntity):

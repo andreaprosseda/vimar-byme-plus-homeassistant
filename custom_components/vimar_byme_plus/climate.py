@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from functools import reduce
 from typing import Any
 
@@ -19,7 +20,11 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from . import CoordinatorConfigEntry
 from .base_entity import BaseEntity
 from .coordinator import Coordinator
-from .vimar.model.component.vimar_climate import ChangeOverMode, VimarClimate
+from .vimar.model.component.vimar_climate import (
+    ChangeOverMode,
+    PresetMode,
+    VimarClimate,
+)
 from .vimar.model.enum.action_type import ActionType
 from .vimar.utils.logger import log_info
 
@@ -205,6 +210,40 @@ class Climate(BaseEntity, ClimateEntity):
     def set_fan_mode(self, fan_mode: str) -> None:
         """Set new target fan mode."""
         self.send(ActionType.SET_LEVEL, fan_mode)
+
+    async def async_set_preset_mode(self, preset_mode: str) -> None:
+        """Some zones accept Timed manual only after returning to Auto."""
+        if (
+            self.preset_mode == PresetMode.MANUAL.vimar_value
+            and preset_mode == PresetMode.TIMED_MANUAL.vimar_value
+            and self._component.timed_manual_writable
+        ):
+            await self._async_return_to_auto()
+        await super().async_set_preset_mode(preset_mode)
+
+    async def _async_return_to_auto(self) -> None:
+        """Wait for gateway feedback before issuing a second HVAC mode command."""
+        auto = PresetMode.AUTO.vimar_value
+        changed = asyncio.Event()
+
+        def check_mode() -> None:
+            if self.preset_mode != PresetMode.MANUAL.vimar_value:
+                changed.set()
+
+        unsubscribe = self.coordinator.async_add_listener(check_mode)
+        try:
+            await super().async_set_preset_mode(auto)
+            try:
+                async with asyncio.timeout(5):
+                    await changed.wait()
+            except TimeoutError as err:
+                raise HomeAssistantError(
+                    "Gateway did not confirm Auto before Timed manual"
+                ) from err
+            if self.preset_mode != auto:
+                raise HomeAssistantError("Preset changed before Timed manual")
+        finally:
+            unsubscribe()
 
     def set_preset_mode(self, preset_mode: str) -> None:
         """Set new preset mode."""

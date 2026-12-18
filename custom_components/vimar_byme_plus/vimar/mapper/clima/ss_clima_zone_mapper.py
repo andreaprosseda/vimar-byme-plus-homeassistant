@@ -6,6 +6,7 @@ from ...model.component.vimar_climate import (
     HVACMode,
     PresetMode,
     VimarClimate,
+    timed_manual_minutes,
 )
 from ...model.enum.sfetype_enum import SfeType
 from ...model.enum.sstype_enum import SsType
@@ -39,6 +40,13 @@ class SsClimaZoneMapper:
             change_over_mode=self.get_change_over_mode(component),
             preset_mode=self.preset_mode(component),
             preset_modes=self.preset_modes(component),
+            timed_manual_duration=timed_manual_minutes(
+                component.get_value(SfeType.STATE_TIMED_MANUAL)
+            ),
+            timed_manual_writable=bool(
+                component.is_enabled(SfeType.STATE_TIMED_MANUAL)
+                and component.is_enabled(SfeType.CMD_TIMED_MANUAL)
+            ),
             fan_mode=self.fan_mode(component),
             fan_modes=self.fan_modes(component),
             swing_mode=self.swing_mode(component),
