@@ -16,6 +16,11 @@ class AmbientDiscoveryMessageHandler(BaseMessageHandler):
             "Ambient Discovery Phase completed, sending SF Discovery Request...",
         )
         self.save_ambients(message)
+        # A new discovery starts from nothing - in memory. The table on disk
+        # keeps the previous set until the new one is complete: emptying it
+        # here is what left Home Assistant with no entity when it was stopped
+        # mid-discovery.
+        config.discovered_components.clear()
         return self.get_sf_discovery_request(config)
 
     def get_sf_discovery_request(
@@ -25,4 +30,5 @@ class AmbientDiscoveryMessageHandler(BaseMessageHandler):
             target=config.target,
             token=config.token,
             ambient_ids=self.get_all_ambient_ids(),
+            sfcategory=config.sfcategory,
         )

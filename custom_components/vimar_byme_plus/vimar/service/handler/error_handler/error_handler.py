@@ -1,11 +1,11 @@
-import errno
+import ssl
 
 from ....database.database import Database
 from ....model.enum.error_response_enum import ErrorResponse
 from ....model.gateway.gateway_info import GatewayInfo
 from ....model.web_socket.base_request_response import BaseRequestResponse
 from ....model.web_socket.base_response import BaseResponse
-from ....utils.logger import log_error, log_info
+from ....utils.logger import log_error, log_info, log_warning
 
 
 class ErrorHandler:
@@ -55,31 +55,26 @@ class ErrorHandler:
         Database.remove(gw_id, delete_file=True)
 
     def is_ssl_error(self, exception: Exception) -> bool:
-        if not exception:
+        if not isinstance(exception, ssl.SSLError):
             return False
-        error_type = type(exception).__name__
-        if error_type == "SSLError":
-            log_error(__name__, "SSLError, sending new message...")
-            return True
-        if error_type == "SSLEOFError":
-            log_error(__name__, "SSLEOFError, sending new message...")
-            return True
-        return False
+        if isinstance(exception, ssl.SSLCertVerificationError):
+            return False
+        log_warning(__name__, f"TLS error ({exception}), retrying...")
+        return True
 
     def is_gateway_unreachable_error(self, exception: Exception) -> bool:
-        if not exception:
+        """A network failure between Home Assistant and the gateway."""
+        if not self._is_network_error(exception):
             return False
-        error_type = type(exception).__name__
-        if error_type == "OSError":
-            log_error(__name__, "Host is unreachable, sending new message...")
+        log_warning(__name__, f"Gateway connection lost ({exception}), retrying...")
+        return True
+
+    @staticmethod
+    def _is_network_error(exception: Exception) -> bool:
+        if isinstance(exception, (ConnectionError, TimeoutError)):
             return True
-        if error_type == "ConnectionRefusedError":
-            log_error(__name__, "Connection refused, sending new message...")
-            return True
-        if isinstance(exception, OSError) and exception.errno == errno.ECONNRESET:
-            log_error(__name__, "Connection reset by peer, sending new message...")
-            return True
-        return False
+        # A plain OSError is what the socket raises for EHOSTUNREACH,
+        return type(exception) is OSError
 
     def is_vimar_permanent_error(self, message: BaseRequestResponse) -> bool:
         if isinstance(message, BaseResponse):

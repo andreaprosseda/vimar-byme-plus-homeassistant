@@ -19,3 +19,12 @@ __pycache__/
 data
 README.pdf
 README_tmp.html
+# ambiente di test locale
+.venv/
+.pytest_cache/
+
+# Scratch di processo: piani e design doc. Non appartengono al repo pubblico
+# (contengono valutazioni sul codice di terzi) e ruff 0.17 formatta i blocchi
+# di codice nei .md, accoppiando i documenti di processo al linter di produzione.
+.superpowers/
+docs/superpowers/

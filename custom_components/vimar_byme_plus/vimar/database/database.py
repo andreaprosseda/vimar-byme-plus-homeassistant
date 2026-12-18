@@ -39,6 +39,7 @@ class Database:
     _instances: ClassVar[dict[str, "Database"]] = {}
     _instances_lock = threading.Lock()
     _connection: Connection | None = None
+    _reader: Connection | None = None
 
     def __new__(cls, *args, **kwargs):
         raise NotImplementedError("Use Database.instance(gateway_id) instead")
@@ -60,9 +61,11 @@ class Database:
         key = cls._sanitize(gateway_id)
         with cls._instances_lock:
             inst = cls._instances.pop(key, None)
-        if inst and inst._connection is not None:
+        for connection in (inst._reader, inst._connection) if inst else ():
+            if connection is None:
+                continue
             try:
-                inst._connection.close()
+                connection.close()
             except Error as err:
                 log_error(__name__, f"Error closing connection for {key}: {err}")
         if delete_file:
@@ -98,10 +101,11 @@ class Database:
         self._migrate_legacy_if_needed(target)
         self._heal_empty_files(target)
         conn = self._create_connection(target)
+        self._reader = self._create_reader(target)
         self.element_repo = ElementRepo(conn)
         self.ambient_repo = AmbientRepo(conn)
         self.user_repo = UserRepo(conn)
-        self.component_repo = ComponentRepo(conn, self.element_repo)
+        self.component_repo = ComponentRepo(conn, self.element_repo, self._reader)
         conn.commit()
 
     @staticmethod
@@ -156,6 +160,21 @@ class Database:
                     )
             except OSError as err:
                 log_error(__name__, f"Could not heal empty db {path}: {err}")
+
+    @staticmethod
+    def _create_reader(file_path: str) -> Connection:
+        """A second connection, for what Home Assistant reads.
+
+        The gateway thread writes on `_connection` while the event loop reads
+        the components to build the entities. On ONE shared connection the
+        reader sees the writer's uncommitted rows: on 2026-12-08 a read landed
+        mid-discovery and Home Assistant created 29 entities out of 79, the
+        first rows in insertion order. A separate connection sees only what
+        is committed - the previous set or the new one, never half of it.
+        Autocommit (isolation_level=None), so no read keeps an old snapshot
+        open.
+        """
+        return sqlite3.connect(file_path, check_same_thread=False, isolation_level=None)
 
     def _create_connection(self, file_path: str) -> Connection:
         try:

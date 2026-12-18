@@ -26,6 +26,7 @@ PLATFORMS = [
     Platform.FAN,
     Platform.LIGHT,
     Platform.MEDIA_PLAYER,
+    Platform.NUMBER,
     Platform.SENSOR,
     Platform.SWITCH,
 ]
@@ -212,3 +213,8 @@ def _async_register_restart_service(hass: HomeAssistant) -> None:
     hass.services.async_register(
         DOMAIN, SERVICE_RESTART, _handle_restart, schema=RESTART_SERVICE_SCHEMA
     )
+
+
+async def async_remove_config_entry_device(hass, entry, device_entry) -> bool:
+    """Allow manual device removal from Home Assistant."""
+    return True

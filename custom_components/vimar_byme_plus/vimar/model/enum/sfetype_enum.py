@@ -10,6 +10,7 @@ class SfeType(Enum):
     CMD_FAN_SPEED_3V = "SFE_Cmd_FanSpeed3V"
     CMD_FORCED_ONTIME = "SFE_Cmd_ForcedOnTime"
     CMD_HVAC_MODE = "SFE_Cmd_HVACMode"
+    CMD_HVAC_MODE_CONTROL = "SFE_Cmd_HVACModeControl"
     CMD_LOAD_TIMED = "SFE_Cmd_LoadTimed"
     CMD_ON_OFF = "SFE_Cmd_OnOff"
     CMD_VOLUME = "SFE_Cmd_Volume"
@@ -88,12 +89,16 @@ class SfeType(Enum):
     STATE_MINIMUM_DIMMING_VALUE = "SFE_State_MinimumDimmingValue"
     STATE_MIXING_WHITE_VALUE = "SFE_State_MixingWhiteValue"
 
+    STATE_EXTERNAL_TEMPERATURE = "SFE_State_ExternalTemperature"
     STATE_OUT_STATUS = "SFE_State_OutStatus"
+    STATE_WATER_SETPOINT = "SFE_State_WaterSetpoint"
+    STATE_WATER_TEMPERATURE = "SFE_State_WaterTemperature"
     STATE_SHUTTER = "SFE_State_Shutter"
     STATE_SLAT = "SFE_State_Slat"
     STATE_TIMED_MANUAL = "SFE_State_TimedManual"
     STATE_GENERIC = "SFE_State_Generic"
     STATE_CURRENT = "SFE_State_Current"
+    CMD_HUMIDITY_SETPOINT = "SFE_Cmd_HumiditySetpoint"
     STATE_HUMIDITY = "SFE_State_Humidity"
     STATE_HUMIDITY_SETPOINT = "SFE_State_HumiditySetpoint"
     STATE_SHUTTER_WITHOUT_POSITION = "SFE_State_ShutterWithoutPosition"
@@ -144,3 +149,10 @@ class SfeType(Enum):
     STATE_EXECUTED = "SFE_State_Executed"
 
     STATE_PARTIAL_COUNTER = "SFE_State_PartialCounter"
+    # Newer gateways describe what a pulse counter is actually metering.
+    # Not in the published spec yet (it documents SS_Energy_MeasureCounter with
+    # PartialCounter alone) but present on real installations: a water meter
+    # reports MeasureType='WaterCold', UnitOfMeasure='L'.
+    STATE_MEASURE_TYPE = "SFE_State_MeasureType"
+    STATE_UNIT_OF_MEASURE = "SFE_State_UnitOfMeasure"
+    STATE_MEASURE_COUNTER = "SFE_State_MeasureCounter"
