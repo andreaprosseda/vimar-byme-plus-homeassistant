@@ -5,6 +5,7 @@ from .....model.component.vimar_climate import (
     HVACMode,
     PresetMode,
     VimarClimate,
+    timed_manual_minutes,
 )
 from .....model.component.vimar_component import VimarComponent
 from .....model.enum.action_type import ActionType
@@ -33,11 +34,18 @@ class ClimaActionHandler(BaseActionHandler):
             handler = SsClimaControlActionHandler(self._gateway_id)
             return handler.get_actions(component, action_type, *args)
         # L'umidita' sotto SF_Clima ha gli stessi elementi e lo stesso
-        # comando di quella sotto SF_Sensor: SET_NUMBER_VALUE non lo conosce
-        # questo handler, lo conosce quello dei sensori.
+        # comando di quella sotto SF_Sensor: delegare prima di gestire
+        # SET_NUMBER_VALUE per la durata del manuale a tempo.
         if component.device_name == SsClimaHumidityActionHandler.SSTYPE:
             handler = SsClimaHumidityActionHandler(self._gateway_id)
             return handler.get_actions(component, action_type, *args)
+        if action_type == ActionType.SET_NUMBER_VALUE and isinstance(
+            component, VimarClimate
+        ):
+            minutes = timed_manual_minutes(args[0])
+            if not component.timed_manual_writable or minutes is None:
+                raise ValueError("Invalid or unavailable timed manual duration")
+            return [self._action(component.id, SfeType.CMD_TIMED_MANUAL, minutes)]
         if action_type == ActionType.SET_HVAC_MODE:
             return self.set_hvac_mode(component, args[0])
         if action_type == ActionType.SET_PRESET_MODE:
@@ -68,7 +76,13 @@ class ClimaActionHandler(BaseActionHandler):
 
     def _get_hvac_mode(self, component: VimarClimate) -> list[VimarAction]:
         """AUTO doesn't support setpoint. Like Vimar VIEW, mode TIMED_MANUAL is needed before setting the temperature"""
-        if component.on_behaviour == PresetMode.AUTO:
+        if component.preset_mode == PresetMode.TIMED_MANUAL.vimar_value:
+            # VIEW changes only the setpoint during an existing override.
+            return []
+        if (
+            component.preset_mode == PresetMode.AUTO.vimar_value
+            or component.on_behaviour == PresetMode.AUTO
+        ):
             timed_manual = PresetMode.TIMED_MANUAL.vimar_value
             return self.set_preset_mode(component.id, timed_manual)
         return self._set_previous_hvac_mode_on(component)

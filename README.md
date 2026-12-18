@@ -284,6 +284,18 @@ Here the steps to follow:
     <img src="https://github.com/andreaprosseda/vimar-byme-plus-homeassistant/blob/main/images/vimar_grant_permissions.gif" alt="Gif" width="200">
 </div>
 
+## Timed manual duration
+
+Climate zones with enabled `SFE_State_TimedManual` and `SFE_Cmd_TimedManual`
+expose a **Timed manual duration** number on the thermostat device.
+It shows the duration stored by Vimar in minutes (30–1410 in 30-minute steps),
+not a countdown. Setting the number sends only the duration command.
+
+Changing the temperature in Auto selects Timed manual and sets the target.
+Once Timed manual is active, further temperature changes send only the new
+target. To adjust the duration from an automation, use `number.set_value`
+on the zone's duration entity, for example with `value: 90`.
+
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Debugging
