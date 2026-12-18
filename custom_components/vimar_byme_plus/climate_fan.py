@@ -48,7 +48,7 @@ class ClimateFan(BaseEntity, FanEntity):
 
     @property
     def preset_modes(self):
-        return ["auto"]
+        return ["auto", "manual"]
 
     @property
     def unique_id(self):
@@ -74,7 +74,10 @@ class ClimateFan(BaseEntity, FanEntity):
 
     @property
     def preset_mode(self):
-        return "auto" if self._component.fan_automatic else None
+        automatic = self._component.fan_automatic
+        if automatic is None:
+            return None
+        return "auto" if automatic else "manual"
 
     @property
     def extra_state_attributes(self):
@@ -103,6 +106,9 @@ class ClimateFan(BaseEntity, FanEntity):
 
     def set_preset_mode(self, preset_mode):
         self._check_output()
-        if preset_mode != "auto":
-            raise HomeAssistantError("Only the auto preset is supported")
-        self.send(ActionType.SET_FAN_AUTOMATIC)
+        if preset_mode == "auto":
+            self.send(ActionType.SET_FAN_AUTOMATIC)
+        elif preset_mode == "manual":
+            self.send(ActionType.SET_FAN_MANUAL)
+        else:
+            raise HomeAssistantError("Unsupported climate fan preset")

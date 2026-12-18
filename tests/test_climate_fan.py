@@ -121,11 +121,34 @@ def test_discovery_and_restart():
 @pytest.mark.parametrize(
     "component", [zone(active=False), zone(writable=False), zone(three=True)]
 )
-def test_block_inactive_or_read_only(component):
+@pytest.mark.parametrize("preset", ["auto", "manual"])
+def test_block_inactive_or_read_only(component, preset):
     coordinator = Mock()
     fan = ClimateFan(coordinator, component)
     with pytest.raises(HomeAssistantError):
-        fan.set_preset_mode("auto")
+        fan.set_preset_mode(preset)
+    coordinator.send.assert_not_called()
+
+
+def test_manual_preset_changes_only_mode():
+    coordinator = Mock()
+    component = zone("59")
+    fan = ClimateFan(coordinator, component)
+    assert fan.preset_modes == ["auto", "manual"]
+    fan.set_preset_mode("manual")
+    coordinator.send.assert_called_once_with(component, ActionType.SET_FAN_MANUAL)
+    assert commands(*coordinator.send.call_args.args) == [("SFE_Cmd_FanMode", "Manual")]
+    assert fan.preset_mode == "auto"  # Wait for feedback from the gateway.
+    fan._component = zone("59", mode="Manual")
+    assert fan.preset_mode == "manual" and fan.percentage == 59
+
+
+def test_unknown_mode_is_not_manual():
+    coordinator = Mock()
+    fan = ClimateFan(coordinator, zone(mode="Unknown"))
+    assert fan.preset_mode is None
+    with pytest.raises(HomeAssistantError):
+        fan.set_preset_mode("unknown")
     coordinator.send.assert_not_called()
 
 
