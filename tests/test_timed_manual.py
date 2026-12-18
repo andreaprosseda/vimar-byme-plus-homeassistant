@@ -1,6 +1,7 @@
 """Vimar zone override duration and commands observed in VIEW."""
 
 from dataclasses import replace
+from unittest.mock import Mock
 
 import pytest
 from helpers.ha_harness import action_type_prefissato
@@ -105,3 +106,44 @@ async def test_duration_service(hass, entry_caricata, client, eid, zone):
             "number", "set_value", {"entity_id": entity_id, "value": 45}, blocking=True
         )
     assert len(client.chiamate) == count
+
+
+@pytest.mark.parametrize(
+    ("initial", "requested", "feedback", "expected"),
+    [
+        ("Auto", "Timed manual", None, ["Timed manual"]),
+        ("Manual", "Auto", None, ["Auto"]),
+        ("Manual", "Timed manual", "Auto", ["Auto", "Timed manual"]),
+        ("Manual", "Timed manual", "Off", ["Auto"]),
+        ("Manual", "Timed manual", None, ["Auto"]),
+    ],
+)
+async def test_preset_transition(hass, zone, initial, requested, feedback, expected):
+    from custom_components.vimar_byme_plus.climate import Climate
+
+    coordinator = Mock()
+    component = replace(SsClimaZoneMapper().from_obj(zone)[0], preset_mode=initial)
+    entity = Climate(coordinator, component)
+    entity.hass = hass
+    sent = []
+
+    def notify():
+        entity._component = replace(component, preset_mode=feedback)
+        coordinator.async_add_listener.call_args.args[0]()
+
+    def send(mode):
+        sent.append(mode)
+        if mode == "Auto" and feedback:
+            hass.loop.call_soon_threadsafe(notify)
+
+    entity.set_preset_mode = send
+    if expected != [requested] and feedback != "Auto":
+        with pytest.raises(HomeAssistantError):
+            await entity.async_set_preset_mode(requested)
+    else:
+        await entity.async_set_preset_mode(requested)
+    assert sent == expected
+    if initial == "Manual" and requested == "Timed manual":
+        coordinator.async_add_listener.return_value.assert_called_once_with()
+    else:
+        coordinator.async_add_listener.assert_not_called()
