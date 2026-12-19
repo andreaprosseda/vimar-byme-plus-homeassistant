@@ -18,13 +18,14 @@ const italian = new Map(Object.entries({
   "Saved": "Salvato",
   "Saving…": "Salvataggio…",
   "Unsaved changes": "Modifiche non salvate",
-  "All periods using this level will change.": "Cambia ogni fascia con questa T.",
+  "All periods using this temperature will change.": "Cambiano tutte le fasce con questa temperatura.",
   "Use 4 to 40 °C in 0.1 °C steps.": "Inserisci da 4 a 40 °C a passi di 0,1 °C.",
   "must be lower than": "deve essere inferiore a",
   "Remove and extend the previous period": "Elimina ed estendi la fascia precedente",
   "Split period at": "Dividi fascia alle",
   "Minimum period: 20 min": "Durata minima: 20 min",
-  "The day must start at midnight": "Il giorno deve iniziare a mezzanotte",
+  "Start the next period at midnight": "Fai iniziare la fascia successiva a mezzanotte",
+  "Keep at least one period per day": "Mantieni almeno una fascia al giorno",
   "Schedule changed elsewhere. Reload to discard your edits.": "Programma modificato da un altro dispositivo. Ricarica per scartare le modifiche locali.",
   "Discard and reload": "Scarta e ricarica",
   "Periods saved. Temperatures changed elsewhere. Reload.": "Fasce salvate. Temperature modificate altrove. Ricarica.",
@@ -303,17 +304,20 @@ ha-card{gap:12px}
 #week h2{margin:0;font-size:18px;display:flex;align-items:center;gap:6px}
 #weekDirty{color:var(--week-color);font-size:14px}
 #weekDirty[hidden]{display:inline!important;visibility:hidden}
-#weekHint{font-size:13px;line-height:18px;color:var(--sub);margin-left:auto;max-width:52%}
-#weekHint:empty{display:none}
-#week .weekHeader{min-height:40px}
-@container(max-width:600px){
-  #week .weekHeader{position:relative}
-  #week .weekHeader:has(#weekHint:not(:empty)) #weekZone{visibility:hidden}
-  #weekHint{position:absolute;bottom:0;left:0;max-width:100%;font-size:12px;line-height:16px}
-}
 #weekZone{color:var(--sub);overflow-wrap:anywhere}
 #week{container-type:inline-size;overscroll-behavior:contain}
-#weekStatus:not(:empty){padding:10px 12px;margin:12px 0;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:8px}
+#week .weekHeader{display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr) auto;min-height:54px}
+#week .weekHeader>.group:has(#weekClose[hidden]){display:none}
+#weekNotice{height:54px;display:flex;align-items:center;justify-content:flex-end;min-width:0}
+#weekNotice>:empty,#weekNotice:has(#weekStatus:not(:empty)) :is(#weekHint,#weekError){display:none}
+#weekNotice>div{padding:10px 12px;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:8px;font-size:13px;line-height:17px;max-height:100%;overflow:auto}
+@container(max-width:600px){
+  #week .weekHeader{grid-template-columns:minmax(0,1fr) auto;min-height:40px}
+  #week .weekHeader>.group{grid-area:1/2}
+  #weekNotice{grid-area:2/1/3/3;height:62px}
+  #weekNotice>div{padding:6px 10px;font-size:12px;line-height:16px}
+  #week .weekHeader:has(#weekClose:not([hidden])) #weekNotice:not(:has(div:not(:empty))){display:none}
+}
 #weekControls,#weekKey,#weekModes,#weekFooter,#weekDetails,#weekDetails div,#weekKey label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #weekControls{margin:16px 0;justify-content:space-between}
 #weekModes{padding:3px;gap:3px;border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,transparent);flex:0 1 246px;flex-wrap:nowrap}
@@ -327,7 +331,7 @@ ha-card{gap:12px}
 #weekKey b ha-icon{display:inline-grid;place-items:center;width:22px;height:22px;color:var(--week-color)}
 #weekKey input[aria-invalid=true]{outline:2px solid var(--error-color,#dc4545)}
 #weekKey>span{font-size:16px;font-weight:700}
-#weekError:not(:empty){flex:1 1 190px;font-size:13px;font-weight:600;color:var(--error-color,#dc4545)}
+
 #weekDetails button:first-of-type:not(:disabled):hover{color:var(--error-color,#dc4545)}
 #weekChart{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;--day-width:clamp(38px,8cqw,68px);--edge:9px}
 #weekChart button{padding:5px var(--edge);gap:0;border-radius:9px;justify-content:start;min-width:0}
@@ -421,14 +425,17 @@ ha-card{gap:12px}
  <dialog id="week" aria-labelledby="weekTitle">
   <div class="row weekHeader">
    <div><h2 id="weekTitle">Weekly schedule<span id="weekDirty" role="img" aria-label="Unsaved changes" title="Unsaved changes" hidden>&#9679;</span></h2><div id="weekZone"></div></div>
-   <div id="weekHint" role="status"></div>
+   <div id="weekNotice">
+    <div id="weekStatus" role="status"></div>
+    <div id="weekHint" role="status"></div>
+    <div id="weekError" role="alert"></div>
+   </div>
    <div class="group">
     <button id="weekEdit" hidden title="Edit" aria-label="Edit"><ha-icon icon="mdi:pencil-outline"></ha-icon></button>
     <button id="weekRetry" hidden aria-label="Retry" title="Retry"><ha-icon icon="mdi:refresh"></ha-icon></button>
     <button id="weekClose" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button>
    </div>
   </div>
-  <div id="weekStatus" role="status"></div>
   <div id="weekBody" hidden>
    <div id="weekControls">
     <div id="weekModes" role="group" aria-label="Season">
@@ -440,7 +447,7 @@ ha-card{gap:12px}
    <div id="weekChart"></div>
    <div id="weekDetails"></div>
   </div>
-  <div id="weekFooter" hidden><span id="weekError" role="alert"></span><button id="weekCancel">Cancel</button><button id="weekSave">Save</button></div>
+  <div id="weekFooter" hidden><button id="weekCancel">Cancel</button><button id="weekSave">Save</button></div>
  </dialog>
 </ha-card>`;
 
@@ -543,6 +550,7 @@ class WeeklySchedule {
     const u = this.ui, request = ++this.request;
     clearTimeout(this.timer);
     this.draft = null;
+    u.weekError.textContent = "";
     u.weekDirty.hidden = true;
     u.weekHint.textContent = "";
     u.weekBody.inert = false;
@@ -603,7 +611,7 @@ class WeeklySchedule {
     u.weekDirty.hidden = !dirty;
     u.weekStatus.textContent = "";
     u.weekHint.textContent = valid && levels && temperatureChanged ?
-      this.t("All periods using this level will change.") : "";
+      this.t("All periods using this temperature will change.") : "";
   }
 
   async save() {
@@ -819,8 +827,12 @@ class WeeklySchedule {
         short ? this.t("Minimum period: 20 min") : this.t("Split period at")+" "+slotTime(mid),
         short,()=>periods.splice(i+1,0,{start:slotTime(mid),level}));
       control("delete-outline","Remove period",
-        this.t(i ? "Remove and extend the previous period" : "The day must start at midnight"),
-        !i,()=>periods.splice(i,1));
+        this.t(periods.length === 1 ? "Keep at least one period per day" :
+          i ? "Remove and extend the previous period" : "Start the next period at midnight"),
+        periods.length === 1,() => {
+          periods.splice(i,1);
+          if (i === 0) periods[0].start = "00:00";
+        });
     });
   }
 }

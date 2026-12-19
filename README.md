@@ -348,7 +348,9 @@ Cool in this window only selects the program to view or edit.
 
 On writable zones, choose **Edit** to adjust periods in 20-minute steps.
 Drag a boundary or select a start time. Use the scissors to split a period
-or the trash icon to extend the previous period over it. Each period refers to T1, T2 or T3. Changing a
+or the trash icon to extend the previous period over it. Removing the first
+period moves the next one to midnight. Each day needs at least one period.
+Each period refers to T1, T2 or T3. Changing a
 temperature updates the preview for every period using that level in the
 selected season. Keep T1 < T2 < T3.
 
