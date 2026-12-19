@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from functools import reduce
 from typing import Any
+from zlib import crc32
 
 from homeassistant.components.climate import (
     ATTR_TEMPERATURE,
@@ -178,6 +179,18 @@ class Climate(BaseEntity, ClimateEntity):
         zone = self._component
         if getattr(zone, "weekly_programs", None):
             attrs["vimar_weekly_schedule"] = True
+            # Trigger state updates without recording hundreds of slots in HA.
+            attrs["vimar_schedule_revision"] = crc32(
+                repr(sorted(zone.weekly_programs.items())).encode()
+            )
+            attrs["vimar_schedule_writable"] = list(
+                getattr(zone, "writable_programs", ())
+            )
+            attrs["vimar_levels_writable"] = [
+                season
+                for season in zone.weekly_programs
+                if f"{season}_setpoints" in getattr(zone, "writable_settings", ())
+            ]
         if self.hvac_mode == HVACMode.OFF:
             attrs["vimar_season"] = {
                 ChangeOverMode.HEAT: "heat",

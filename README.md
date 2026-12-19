@@ -342,10 +342,21 @@ type: custom:vimar-climate-card
 entity: climate.studio
 ```
 
-For zones with weekly schedules enabled on the gateway, use the calendar
-button to view the week. Select a day for exact times and temperatures (°C).
-Switching between Heat and Cool here only changes the preview. Use Refresh
-to reload the latest schedule received by Home Assistant.
+Open the calendar to see the weekly schedule for a supported zone. Select
+a day to see the exact times and temperatures. Switching between Heat and
+Cool in this window only selects the program to view or edit.
+
+On writable zones, choose **Edit** to adjust periods in 20-minute steps.
+Drag a boundary or select a start time. Use **+** to split a period and
+**−** to remove one. Each period refers to T1, T2 or T3. Changing a
+temperature updates the preview for every period using that level in the
+selected season. Keep T1 < T2 < T3.
+
+**Save** writes changed days first, then program temperatures. If only
+the days are confirmed, reload to check the temperatures before retrying.
+The calendar refreshes when Home Assistant receives schedule changes.
+If the program changes during editing, choose **Discard and reload** to
+start again with the latest version.
 
 The card looks for one matching fan, duration, remaining time and humidity
 entity on the thermostat device. For separate devices or ambiguous matches,

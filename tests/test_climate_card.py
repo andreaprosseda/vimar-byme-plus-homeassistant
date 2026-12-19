@@ -60,7 +60,12 @@ async def test_weekly_schedule_capability(hass, entry_caricata, eid, monkeypatch
 
     programs["cool"] = ("[]", "[23, 24, 25]")
     entity.async_write_ha_state()
-    assert hass.states.get(entity_id).attributes["vimar_weekly_schedule"] is True
+    attrs = hass.states.get(entity_id).attributes
+    assert attrs["vimar_weekly_schedule"] is True
+    revision = attrs["vimar_schedule_revision"]
+    programs["cool"] = ("[]", "[23, 24, 26]")
+    entity.async_write_ha_state()
+    assert hass.states.get(entity_id).attributes["vimar_schedule_revision"] != revision
 
 
 async def test_popup_is_opt_in(hass, entry_caricata, eid, monkeypatch):
