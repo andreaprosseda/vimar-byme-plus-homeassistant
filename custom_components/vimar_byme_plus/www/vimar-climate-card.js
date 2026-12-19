@@ -17,6 +17,7 @@ const italian = new Map(Object.entries({
   "Cancel": "Annulla",
   "Saved": "Salvato",
   "Saving…": "Salvataggio…",
+  "No changes to save.": "Nessuna modifica da salvare.",
   "Unsaved changes": "Modifiche non salvate",
   "All periods using this temperature will change.": "Cambiano tutte le fasce con questa temperatura.",
   "Use 4 to 40 °C in 0.1 °C steps.": "Inserisci da 4 a 40 °C a passi di 0,1 °C.",
@@ -313,6 +314,7 @@ ha-card{gap:12px}
 #week .weekHeader>.group:has(#weekClose[hidden]){display:none}
 #weekNotice{height:54px;display:flex;align-items:center;justify-content:flex-end;min-width:0}
 #weekNotice>:empty,#weekNotice:has(#weekStatus:not(:empty)) :is(#weekHint,#weekError){display:none}
+#weekError,#weekSaveTip{white-space:pre-line}
 #weekError{color:var(--error-color,#dc4545);font-weight:600}
 #weekNotice>div{padding:10px 12px;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:8px;font-size:13px;line-height:17px;max-height:100%;overflow:auto}
 @container(max-width:600px){
@@ -357,6 +359,10 @@ ha-card{gap:12px}
 #weekDetails div:has(select){width:100%;padding:5px 8px}
 #weekDetails select:last-of-type{margin-left:auto}
 #weekDetails button{padding:0;font-size:20px}
+#weekSaveWrap{position:relative;display:flex;border-radius:12px}
+#weekSave:disabled{pointer-events:none}
+#weekSaveWrap[tabindex]{cursor:help}
+#weekSaveTip{position:absolute;bottom:calc(100% + 8px);right:0;z-index:3;width:max-content;max-width:min(290px,90cqw);padding:9px 12px;border-radius:8px;background:var(--primary-text-color,#222);color:var(--card-background-color,#fff);font-size:13px;line-height:1.4;box-shadow:0 2px 8px #0003}
 #weekFooter{justify-content:flex-end;background:var(--card-background-color,#fff);padding:10px 2px 0;margin-top:0;border-top:1px solid var(--divider-color,#8886)}
 #weekBody[inert]{opacity:.55}
 @container(max-width:680px){#weekScale .hour{display:none}#weekKey{width:100%;justify-content:space-between;gap:4px}#weekModes{flex:1 1 100%}#weekKey label{font-size:12px;padding:6px;gap:4px}#weekDetails>b{width:100%}#weekChart strong{font-size:12px}}
@@ -451,7 +457,9 @@ ha-card{gap:12px}
    <div id="weekChart"></div>
    <div id="weekDetails"></div>
   </div>
-  <div id="weekFooter" hidden><button id="weekCancel">Cancel</button><button id="weekSave">Save</button></div>
+  <div id="weekFooter" hidden><button id="weekCancel">Cancel</button><span id="weekSaveWrap">
+    <button id="weekSave">Save</button><span id="weekSaveTip" role="tooltip" hidden></span>
+   </span></div>
  </dialog>
 </ha-card>`;
 
@@ -524,6 +532,24 @@ class WeeklySchedule {
     const clearHint = () => { u.weekHint.textContent = ""; };
     u.week.addEventListener("pointerdown",clearHint,true);
     u.week.addEventListener("focusin",clearHint);
+    // A disabled button cannot receive focus or taps. Its wrapper exposes the reason.
+    const showTip = () => { u.weekSaveTip.hidden = !u.weekSave.disabled; };
+    const hideTip = () => { u.weekSaveTip.hidden = true; };
+    u.weekSaveWrap.onpointerenter = event => { if (event.pointerType === "mouse") showTip(); };
+    u.weekSaveWrap.onpointerleave = event => { if (event.pointerType === "mouse") hideTip(); };
+    u.weekSaveWrap.onfocus = showTip;
+    u.weekSaveWrap.onclick = event => { if (event.target === u.weekSaveWrap) showTip(); };
+    u.weekSaveWrap.onblur = hideTip;
+    u.week.addEventListener("pointerdown",event => {
+      if (!u.weekSaveWrap.contains(event.target)) hideTip();
+    });
+    u.week.addEventListener("keydown",event => {
+      if (event.key === "Escape" && !u.weekSaveTip.hidden) {
+        event.preventDefault();
+        hideTip();
+      }
+    });
+    u.weekBody.addEventListener("scroll",hideTip);
     u.weekSave.onclick = () => this.save();
     this.request = 0;
   }
@@ -552,13 +578,28 @@ class WeeklySchedule {
     this.timer = setTimeout(() => this.load(), 600);
   }
 
+  setSaveReason(reason) {
+    const {weekSave,weekSaveWrap,weekSaveTip} = this.ui;
+    weekSave.disabled = !!reason;
+    weekSaveTip.hidden = true;
+    weekSaveTip.textContent = reason;
+    if (reason) {
+      weekSaveWrap.tabIndex = 0;
+      weekSaveWrap.setAttribute("role","group");
+      weekSaveWrap.setAttribute("aria-labelledby","weekSave");
+      weekSaveWrap.setAttribute("aria-describedby","weekSaveTip");
+    } else {
+      for (const attr of ["tabindex","role","aria-labelledby","aria-describedby"]) weekSaveWrap.removeAttribute(attr);
+    }
+  }
+
   block(message) {
     const u = this.ui;
     u.weekStatus.textContent = this.t(message);
     u.weekHint.textContent = "";
     u.weekError.textContent = "";
     u.weekBody.inert = true;
-    u.weekSave.disabled = true;
+    this.setSaveReason(u.weekStatus.textContent);
     u.weekCancel.disabled = false;
     u.weekCancel.textContent = this.t("Discard and reload");
     u.weekCancel.focus({preventScroll:true});
@@ -606,13 +647,15 @@ class WeeklySchedule {
     }
   }
 
-  changes() {
+  changes(mergeAdjacent = false) {
     const base = this.programs[this.season];
     const days = {};
     this.draft.days.forEach((periods,i) => {
-      // The gateway stores a level per slot, so equal neighbours share one period.
-      const simple = list => list.filter((p,j) => !j || p.level !== list[j-1].level).map(({start,level}) => ({start,level}));
-      if (!same(simple(periods),simple(base.days[i]))) days[weekDays[i]] = simple(periods);
+      // Preserve splits while editing. Only the gateway payload coalesces equal levels.
+      const simple = list => list.map(({start,level}) => ({start,level}));
+      const day = simple(periods);
+      const result = mergeAdjacent ? day.filter((p,j) => !j || p.level !== day[j-1].level) : day;
+      if (!same(result,simple(base.days[i]))) days[weekDays[i]] = result;
     });
     return {days, levels:!same(base.setpoints,this.draft.setpoints)};
   }
@@ -631,11 +674,11 @@ class WeeklySchedule {
       }
     }
     inputs.forEach((input,i) => input.setAttribute("aria-invalid",String(invalid[i])));
-    u.weekError.textContent = errors.join(" ");
+    u.weekError.textContent = errors.length > 1 ? errors.map(error => "• "+error).join("\n") : errors[0] || "";
     const valid = !errors.length;
     const {days,levels} = this.changes();
     const dirty = levels || Object.keys(days).length;
-    u.weekSave.disabled = !dirty || !valid;
+    this.setSaveReason(!valid ? u.weekError.textContent : dirty ? "" : this.t("No changes to save."));
     u.weekDirty.hidden = !dirty;
     u.weekStatus.textContent = "";
     u.weekHint.textContent = valid && levels && temperatureChanged ?
@@ -645,13 +688,14 @@ class WeeklySchedule {
   async save() {
     const u = this.ui, season = this.season, request = this.request;
     if (this.saving || u.weekSave.disabled || u.weekBody.inert) return;
-    const {days,levels} = this.changes();
+    const {days,levels} = this.changes(true);
     const expected = this.programs[season];
     const entity_id = this.entity;
     const write = (service,data) => this.card._hass.callService("vimar_byme_plus",service,{entity_id,season,...data});
     this.saving = true;
-    u.weekBody.inert = u.weekSave.disabled = u.weekCancel.disabled = true;
-    u.weekStatus.textContent = this.t("Saving…");
+    u.weekBody.inert = u.weekCancel.disabled = true;
+    this.setSaveReason(this.t("Saving…"));
+    u.weekStatus.textContent = u.weekSaveTip.textContent;
     let written = false;
     try {
       const current = await this.read("get_weekly_schedule");
