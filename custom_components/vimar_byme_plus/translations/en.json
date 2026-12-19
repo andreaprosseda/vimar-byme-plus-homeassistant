@@ -76,6 +76,10 @@
                     "description": "Optional config entry to reload. Leave empty to reload every configured Vimar gateway."
                 }
             }
+        },
+        "get_weekly_schedule": {
+            "name": "Get weekly schedule",
+            "description": "Return heating and cooling periods in degrees Celsius, from Monday to Sunday."
         }
     }
 }

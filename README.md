@@ -298,6 +298,25 @@ logger:
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
+## Read a zone's weekly schedule
+
+In Developer Tools → Actions, select a Vimar zone thermostat and run
+
+```yaml
+action: vimar_byme_plus.get_weekly_schedule
+target:
+  entity_id: climate.studio
+```
+
+The response is keyed by entity ID. Each available season (`heat` or `cool`)
+contains three Celsius `setpoints` and seven `days` from Monday to Sunday. Each day
+starts at midnight and lists changes as `start` (HH:MM), `level` (zero-based)
+and `temperature` (°C). Monday is `days[0]`.
+
+The action reads the last program received from the gateway. It omits missing,
+disabled or invalid programs and returns an empty object for a zone without
+a supported program. A temporary override does not change the stored schedule.
+
 <!-- ROADMAP -->
 ## Roadmap
 

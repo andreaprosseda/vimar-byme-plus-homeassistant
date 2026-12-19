@@ -13,7 +13,8 @@ from homeassistant.components.climate import (
     HVACMode,
 )
 from homeassistant.const import UnitOfTemperature
-from homeassistant.core import HomeAssistant, HomeAssistantError
+from homeassistant.core import HomeAssistant, HomeAssistantError, SupportsResponse
+from homeassistant.helpers import entity_platform
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import CoordinatorConfigEntry
@@ -22,6 +23,7 @@ from .coordinator import Coordinator
 from .vimar.model.component.vimar_climate import ChangeOverMode, VimarClimate
 from .vimar.model.enum.action_type import ActionType
 from .vimar.utils.logger import log_info
+from .weekly_schedule import decode_program
 
 
 async def async_setup_entry(
@@ -35,6 +37,12 @@ async def async_setup_entry(
     entities = [Climate(coordinator, component) for component in components]
     log_info(__name__, f"Climates found: {len(entities)}")
     async_add_entities(entities, True)
+    entity_platform.async_get_current_platform().async_register_entity_service(
+        "get_weekly_schedule",
+        {},
+        "async_get_weekly_schedule",
+        supports_response=SupportsResponse.ONLY,
+    )
 
 
 class Climate(BaseEntity, ClimateEntity):
@@ -47,6 +55,15 @@ class Climate(BaseEntity, ClimateEntity):
         """Initialize the clima."""
         self._component = component
         BaseEntity.__init__(self, coordinator, component)
+
+    async def async_get_weekly_schedule(self) -> dict[str, Any]:
+        """Return the available climate programs from Monday to Sunday."""
+        programs = self._component.weekly_programs or {}
+        return {
+            season: schedule
+            for season, payload in programs.items()
+            if (schedule := decode_program(*payload)) is not None
+        }
 
     @property
     def temperature_unit(self) -> str:

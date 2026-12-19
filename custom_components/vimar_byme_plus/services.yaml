@@ -6,3 +6,9 @@ restart:
       selector:
         config_entry:
           integration: vimar_byme_plus
+
+get_weekly_schedule:
+  target:
+    entity:
+      integration: vimar_byme_plus
+      domain: climate
