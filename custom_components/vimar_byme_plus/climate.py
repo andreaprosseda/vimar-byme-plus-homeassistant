@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 from functools import reduce
 from typing import Any
+from zlib import crc32
 
 from homeassistant.components.climate import (
     ATTR_TEMPERATURE,
@@ -19,7 +21,11 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from . import CoordinatorConfigEntry
 from .base_entity import BaseEntity
 from .coordinator import Coordinator
-from .vimar.model.component.vimar_climate import ChangeOverMode, VimarClimate
+from .vimar.model.component.vimar_climate import (
+    ChangeOverMode,
+    PresetMode,
+    VimarClimate,
+)
 from .vimar.model.enum.action_type import ActionType
 from .vimar.utils.logger import log_info
 
@@ -33,6 +39,9 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
     components = coordinator.data.get_climates()
     entities = [Climate(coordinator, component) for component in components]
+    if entry.options.get("climate_card", {}).get("enabled", False):
+        for entity in entities:
+            entity._attr_extra_state_attributes = {"vimar_climate_popup": True}
     log_info(__name__, f"Climates found: {len(entities)}")
     async_add_entities(entities, True)
 
@@ -163,6 +172,48 @@ class Climate(BaseEntity, ClimateEntity):
         """Return the maximum humidity."""
         return self._component.max_humidity
 
+    @property
+    def extra_state_attributes(self):
+        """Keep HA off semantics while reporting the actual Vimar zone state."""
+        attrs = dict(super().extra_state_attributes or {})
+        zone = self._component
+        if getattr(zone, "weekly_programs", None):
+            attrs["vimar_weekly_schedule"] = True
+            # Trigger state updates without recording hundreds of slots in HA.
+            attrs["vimar_schedule_revision"] = crc32(
+                repr(sorted(zone.weekly_programs.items())).encode()
+            )
+            attrs["vimar_schedule_writable"] = list(
+                getattr(zone, "writable_programs", ())
+            )
+            attrs["vimar_levels_writable"] = [
+                season
+                for season in zone.weekly_programs
+                if f"{season}_setpoints" in getattr(zone, "writable_settings", ())
+            ]
+        if self.hvac_mode == HVACMode.OFF:
+            attrs["vimar_season"] = {
+                ChangeOverMode.HEAT: "heat",
+                ChangeOverMode.COOL: "cool",
+            }.get(zone.change_over_mode)
+            status = zone.output_status
+            if status is not None:
+                attrs["vimar_output"] = (
+                    "heating"
+                    if status.is_heat()
+                    else "cooling"
+                    if status.is_cool()
+                    else "idle"
+                )
+        return attrs or None
+
+    def set_season(self, season: str) -> None:
+        """Switch heating/cooling without changing power or preset."""
+        zone = self._component
+        if not zone.can_change_mode or not zone.permission_granted:
+            raise HomeAssistantError("Season control is not available for this zone")
+        self.send(ActionType.SET_SEASON, season)
+
     def set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         """Set new target hvac mode."""
         if self._is_change_over(hvac_mode) and not self._component.permission_granted:
@@ -205,6 +256,40 @@ class Climate(BaseEntity, ClimateEntity):
     def set_fan_mode(self, fan_mode: str) -> None:
         """Set new target fan mode."""
         self.send(ActionType.SET_LEVEL, fan_mode)
+
+    async def async_set_preset_mode(self, preset_mode: str) -> None:
+        """Some zones accept Timed manual only after returning to Auto."""
+        if (
+            self.preset_mode == PresetMode.MANUAL.vimar_value
+            and preset_mode == PresetMode.TIMED_MANUAL.vimar_value
+            and self._component.timed_manual_writable
+        ):
+            await self._async_return_to_auto()
+        await super().async_set_preset_mode(preset_mode)
+
+    async def _async_return_to_auto(self) -> None:
+        """Wait for gateway feedback before issuing a second HVAC mode command."""
+        auto = PresetMode.AUTO.vimar_value
+        changed = asyncio.Event()
+
+        def check_mode() -> None:
+            if self.preset_mode != PresetMode.MANUAL.vimar_value:
+                changed.set()
+
+        unsubscribe = self.coordinator.async_add_listener(check_mode)
+        try:
+            await super().async_set_preset_mode(auto)
+            try:
+                async with asyncio.timeout(5):
+                    await changed.wait()
+            except TimeoutError as err:
+                raise HomeAssistantError(
+                    "Gateway did not confirm Auto before Timed manual"
+                ) from err
+            if self.preset_mode != auto:
+                raise HomeAssistantError("Preset changed before Timed manual")
+        finally:
+            unsubscribe()
 
     def set_preset_mode(self, preset_mode: str) -> None:
         """Set new preset mode."""

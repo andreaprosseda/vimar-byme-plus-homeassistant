@@ -284,6 +284,32 @@ Here the steps to follow:
     <img src="https://github.com/andreaprosseda/vimar-byme-plus-homeassistant/blob/main/images/vimar_grant_permissions.gif" alt="Gif" width="200">
 </div>
 
+## Timed manual duration
+
+Climate zones with enabled `SFE_State_TimedManual` and `SFE_Cmd_TimedManual`
+expose a **Timed manual duration** number on the thermostat device.
+It shows the duration stored by Vimar in minutes (30–1410 in 30-minute steps),
+not a countdown. Setting the number sends only the duration command.
+
+Changing the temperature in Auto selects Timed manual and sets the target.
+Once Timed manual is active, further temperature changes send only the new
+target. To adjust the duration from an automation, use `number.set_value`
+on the zone's duration entity, for example with `value: 90`.
+
+### Estimated time remaining
+
+The thermostat's **Estimated timed manual remaining** sensor shows whole
+minutes rounded up. Its `estimated_end` attribute provides the estimated
+UTC deadline for dashboards. Home Assistant starts the estimate when it
+observes entry into Timed manual, restarts it on a confirmed change of
+duration and keeps it across temperature changes.
+
+The sensor reads 0 outside Timed manual. On restart, it reuses a saved
+future deadline only if the duration still matches. An active override
+without a valid estimate shows `unknown`, including when the deadline has
+passed but Vimar still reports Timed manual. The gateway controls the actual
+return to Auto. The sensor never sends commands or polls the gateway.
+
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Debugging
@@ -299,6 +325,92 @@ logger:
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- ROADMAP -->
+## Optional climate card
+
+| Heating · Timed manual | Cooling · Timed manual |
+| :---: | :---: |
+| <img src="images/climate-heating.svg" alt="Heating at 26.2 °C with automatic fan at 100%" width="280"> | <img src="images/climate-cooling.svg" alt="Cooling at 17.1 °C with 59 minutes remaining" width="280"> |
+| **Auto · Idle** | **Off · Protection** |
+| <img src="images/climate-idle.svg" alt="Idle in Auto with fan controls disabled" width="280"> | <img src="images/climate-protection.svg" alt="Protection at 18 °C with power off" width="280"> |
+
+The integration automatically registers **Vimar Climate**. Refresh the browser
+after installation and add the card to a dashboard. Select a thermostat in the visual editor
+or use a manual card with your own entity ID.
+
+```yaml
+type: custom:vimar-climate-card
+entity: climate.studio
+```
+
+Open the calendar to see the weekly schedule for a supported zone. Select
+a day to see the exact times and temperatures. Switching between Heat and
+Cool in this window only selects the program to view or edit.
+
+On writable zones, choose **Edit** to adjust periods in 20-minute steps.
+Drag a boundary or select a start time. Use the scissors to split a period
+or the trash icon to extend the previous period over it. Removing the first
+period moves the next one to midnight. Each day needs at least one period.
+Each period refers to T1, T2 or T3. Changing a
+temperature updates the preview for every period using that level in the
+selected season. Keep T1 < T2 < T3.
+
+**Save** writes changed days first, then program temperatures. If only
+the days are confirmed, reload to check the temperatures before retrying.
+The calendar refreshes when Home Assistant receives schedule changes.
+If the program changes during editing, choose **Discard and reload** to
+start again with the latest version.
+
+The card looks for one matching fan, duration, remaining time and humidity
+entity on the thermostat device. For separate devices or ambiguous matches,
+set the optional `fan`, `duration`, `remaining` or `humidity` entity IDs in the
+editor or YAML. An explicit `humidity` entity takes priority. Otherwise the
+card uses a humidity sensor on the same device, then the thermostat's own
+reading. If neither is present, it looks for a single Vimar humidity sensor
+in the same Home Assistant area.
+
+Select the current temperature to open Home Assistant's native thermostat
+history. Select humidity to open the corresponding sensor's history.
+Humidity reported only as a thermostat attribute is displayed as read-only.
+
+The filter icon next to humidity opens the native history of the Vimar air
+quality gradient sensor. It shows red (−2), orange (−1), green (0) or gray
+(+1 and +2, meaning unconfirmed). The card looks for a unique matching sensor
+on the thermostat device or in the same area. Use `air_quality` to select
+the gradient sensor explicitly if needed.
+
+The last observed manual fan speed is stored in this browser only. Inactive
+outputs cannot be adjusted. The card never sends commands on its own.
+
+By default, selecting a thermostat opens Home Assistant's standard dialog.
+Under **Climate card** in the integration options, enable **Open Vimar Climate
+when selecting a thermostat** to use the card as the dialog for this gateway.
+Select the thermostat name in the card to open the standard dialog. Disabling
+the option leaves dashboard cards in place.
+
+The Heat and Cool buttons use `vimar_byme_plus.set_season` with `season: heat`
+or `season: cool`. This sends only the changeover command, even when the zone
+is off. The power button uses the standard climate on/off services.
+
+When Home Assistant reports Off, a Vimar zone can still be in Protection or
+Absence. The card displays its reported setpoint as read-only, with subdued
+colors. The flame or snowflake reflects the reported output, independently
+of the selected season.
+
+*Climate card contributed by [@Mauxx91](https://github.com/Mauxx91).*
+
+## Proportional climate fans
+
+A climate zone that reports an enabled continuous fan speed gets a separate
+`fan` entity on the thermostat device. On first installation, let the output
+run once so the integration can distinguish it from a three-speed fan.
+After discovery the entity remains present across restarts even when idle.
+
+Use `fan.set_percentage` (1–100) for manual control and `fan.set_preset_mode`
+with `preset_mode: auto` to return control to the thermostat. The percentage
+is the reported output level, not measured RPM. The thermostat controls
+start and stop. Check `speed_control_available` before sending commands and
+the climate entity's `hvac_action` for heating, cooling or idle.
+
 ## Roadmap
 
 - [x] Add direct integration with Vimar Gateway 01410/01411
