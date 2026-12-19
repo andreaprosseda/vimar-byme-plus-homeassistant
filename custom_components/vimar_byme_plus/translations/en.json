@@ -1,4 +1,27 @@
 {
+    "exceptions": {
+        "schedule_busy": {
+            "message": "A climate configuration update is in progress."
+        },
+        "schedule_changed": {
+            "message": "The configuration changed. Reload it before editing."
+        },
+        "schedule_timeout": {
+            "message": "The gateway did not confirm all changes. Check the current values before retrying."
+        },
+        "schedule_unavailable": {
+            "message": "This setting is unavailable or read-only."
+        },
+        "schedule_invalid": {
+            "message": "Use mon to sun with increasing start times from 00:00 in 20-minute steps and levels 0, 1 or 2."
+        },
+        "settings_empty": {
+            "message": "Select at least one setting."
+        },
+        "settings_invalid": {
+            "message": "Use temperatures within the zone limits in 0.1 °C steps. Program levels must satisfy T1 < T2 < T3."
+        }
+    },
     "config": {
         "abort": {
             "already_configured": "Device is already configured",
@@ -64,6 +87,26 @@
                 "water": "Water",
                 "gas": "Gas"
             }
+        },
+        "climate_on_behaviour": {
+            "options": {
+                "auto": "Automatic",
+                "manual": "Manual",
+                "reduction": "Reduction"
+            }
+        },
+        "climate_off_behaviour": {
+            "options": {
+                "off": "Off",
+                "economy": "Economy",
+                "protection": "Protection"
+            }
+        },
+        "climate_season": {
+            "options": {
+                "heat": "Heat",
+                "cool": "Cool"
+            }
         }
     },
     "services": {
@@ -74,6 +117,94 @@
                 "entry_id": {
                     "name": "Gateway",
                     "description": "Optional config entry to reload. Leave empty to reload every configured Vimar gateway."
+                }
+            }
+        },
+        "set_weekly_schedule": {
+            "name": "Set weekly schedule",
+            "description": "Replace selected days using existing temperature levels.",
+            "fields": {
+                "season": {
+                    "name": "Season",
+                    "description": "Select the heating or cooling program."
+                },
+                "days": {
+                    "name": "Days",
+                    "description": "Map mon through sun to periods starting at 00:00, in 20-minute steps. Levels 0, 1 and 2 correspond to T1, T2 and T3."
+                },
+                "expected": {
+                    "name": "Original schedule",
+                    "description": "Provide the entire original season returned by get_weekly_schedule to reject stale edits."
+                }
+            }
+        },
+        "get_weekly_schedule": {
+            "name": "Get weekly schedule",
+            "description": "Return heating and cooling periods in degrees Celsius, from Monday to Sunday."
+        },
+        "get_climate_settings": {
+            "name": "Get climate settings",
+            "description": "Read temperatures, On/Off behaviour and writable settings for this zone."
+        },
+        "set_program_setpoints": {
+            "name": "Set program temperatures",
+            "description": "Change one or more levels. T1 must be lower than T2 and T2 lower than T3. Other levels stay unchanged.",
+            "fields": {
+                "season": {
+                    "name": "Season",
+                    "description": "Select the heating or cooling program."
+                },
+                "t1": {
+                    "name": "T1"
+                },
+                "t2": {
+                    "name": "T2"
+                },
+                "t3": {
+                    "name": "T3"
+                },
+                "expected": {
+                    "name": "Original settings",
+                    "description": "Supply the values object from get_climate_settings to reject stale edits."
+                }
+            }
+        },
+        "set_auxiliary_setpoints": {
+            "name": "Set auxiliary temperatures",
+            "description": "Change one or more auxiliary temperatures for the selected season.",
+            "fields": {
+                "season": {
+                    "name": "Season",
+                    "description": "Select the heating or cooling program."
+                },
+                "reduction": {
+                    "name": "Reduction"
+                },
+                "economy": {
+                    "name": "Economy"
+                },
+                "protection": {
+                    "name": "Protection"
+                },
+                "expected": {
+                    "name": "Original settings",
+                    "description": "Supply the values object from get_climate_settings to reject stale edits."
+                }
+            }
+        },
+        "set_climate_behaviour": {
+            "name": "Set On/Off behaviour",
+            "description": "Choose the presets used when turning the zone on or off. The current preset stays unchanged.",
+            "fields": {
+                "on_behaviour": {
+                    "name": "On preset"
+                },
+                "off_behaviour": {
+                    "name": "Off preset"
+                },
+                "expected": {
+                    "name": "Original settings",
+                    "description": "Supply the values object from get_climate_settings to reject stale edits."
                 }
             }
         }

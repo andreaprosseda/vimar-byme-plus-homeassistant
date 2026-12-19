@@ -6,3 +6,162 @@ restart:
       selector:
         config_entry:
           integration: vimar_byme_plus
+
+get_weekly_schedule:
+  target:
+    entity:
+      integration: vimar_byme_plus
+      domain: climate
+
+set_weekly_schedule:
+  target:
+    entity:
+      integration: vimar_byme_plus
+      domain: climate
+  fields:
+    season:
+      required: true
+      selector:
+        select:
+          options:
+            - heat
+            - cool
+    days:
+      required: true
+      example:
+        mon:
+          - start: "00:00"
+            level: 0
+      selector:
+        object: {}
+    expected:
+      required: false
+      selector:
+        object: {}
+
+get_climate_settings:
+  target:
+    entity:
+      integration: vimar_byme_plus
+      domain: climate
+
+set_program_setpoints:
+  target:
+    entity:
+      integration: vimar_byme_plus
+      domain: climate
+  fields:
+    season:
+      required: true
+      selector:
+        select:
+          translation_key: climate_season
+          options:
+            - "heat"
+            - "cool"
+    t1:
+      required: false
+      selector:
+        number:
+          min: 4
+          max: 40
+          step: 0.1
+          mode: box
+          unit_of_measurement: °C
+    t2:
+      required: false
+      selector:
+        number:
+          min: 4
+          max: 40
+          step: 0.1
+          mode: box
+          unit_of_measurement: °C
+    t3:
+      required: false
+      selector:
+        number:
+          min: 4
+          max: 40
+          step: 0.1
+          mode: box
+          unit_of_measurement: °C
+    expected:
+      required: false
+      selector:
+        object: {}
+
+set_auxiliary_setpoints:
+  target:
+    entity:
+      integration: vimar_byme_plus
+      domain: climate
+  fields:
+    season:
+      required: true
+      selector:
+        select:
+          translation_key: climate_season
+          options:
+            - "heat"
+            - "cool"
+    reduction:
+      required: false
+      selector:
+        number:
+          min: 4
+          max: 40
+          step: 0.1
+          mode: box
+          unit_of_measurement: °C
+    economy:
+      required: false
+      selector:
+        number:
+          min: 4
+          max: 40
+          step: 0.1
+          mode: box
+          unit_of_measurement: °C
+    protection:
+      required: false
+      selector:
+        number:
+          min: 4
+          max: 40
+          step: 0.1
+          mode: box
+          unit_of_measurement: °C
+    expected:
+      required: false
+      selector:
+        object: {}
+
+set_climate_behaviour:
+  target:
+    entity:
+      integration: vimar_byme_plus
+      domain: climate
+  fields:
+    on_behaviour:
+      required: false
+      selector:
+        select:
+          translation_key: climate_on_behaviour
+          options:
+            - "auto"
+            - "manual"
+            - "reduction"
+    off_behaviour:
+      required: false
+      selector:
+        select:
+          translation_key: climate_off_behaviour
+          options:
+            - "off"
+            - "economy"
+            - "protection"
+    expected:
+      required: false
+      selector:
+        object: {}

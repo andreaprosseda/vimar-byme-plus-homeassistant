@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
+from collections.abc import Callable
 from functools import reduce
 from typing import Any
 
+import voluptuous as vol
 from homeassistant.components.climate import (
     ATTR_TEMPERATURE,
     ClimateEntity,
@@ -13,15 +16,21 @@ from homeassistant.components.climate import (
     HVACMode,
 )
 from homeassistant.const import UnitOfTemperature
-from homeassistant.core import HomeAssistant, HomeAssistantError
+from homeassistant.core import HomeAssistant, HomeAssistantError, SupportsResponse
+from homeassistant.helpers import entity_platform
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import CoordinatorConfigEntry
 from .base_entity import BaseEntity
+from .const import DOMAIN
 from .coordinator import Coordinator
+from .vimar.model.component.climate_settings import BEHAVIOURS, setting_commands
 from .vimar.model.component.vimar_climate import ChangeOverMode, VimarClimate
 from .vimar.model.enum.action_type import ActionType
 from .vimar.utils.logger import log_info
+from .weekly_schedule import decode_program, encode_changes
+
+SCHEDULE_TIMEOUT = 15
 
 
 async def async_setup_entry(
@@ -35,6 +44,55 @@ async def async_setup_entry(
     entities = [Climate(coordinator, component) for component in components]
     log_info(__name__, f"Climates found: {len(entities)}")
     async_add_entities(entities, True)
+    register = (
+        entity_platform.async_get_current_platform().async_register_entity_service
+    )
+    register(
+        "get_weekly_schedule",
+        {},
+        "async_get_weekly_schedule",
+        supports_response=SupportsResponse.ONLY,
+    )
+    register(
+        "set_weekly_schedule",
+        {
+            vol.Required("season"): vol.In(("heat", "cool")),
+            vol.Required("days"): dict,
+            vol.Optional("expected"): dict,
+        },
+        "async_set_weekly_schedule",
+    )
+
+    register(
+        "get_climate_settings",
+        {},
+        "async_get_climate_settings",
+        supports_response=SupportsResponse.ONLY,
+    )
+    for service, fields in (
+        ("set_program_setpoints", ("t1", "t2", "t3")),
+        ("set_auxiliary_setpoints", ("reduction", "economy", "protection")),
+    ):
+        register(
+            service,
+            {
+                vol.Required("season"): vol.In(("heat", "cool")),
+                **{vol.Optional(key): vol.Any(int, float) for key in fields},
+                vol.Optional("expected"): dict,
+            },
+            "async_" + service,
+        )
+    register(
+        "set_climate_behaviour",
+        {
+            **{
+                vol.Optional(key): vol.In(options)
+                for key, options in BEHAVIOURS.items()
+            },
+            vol.Optional("expected"): dict,
+        },
+        "async_set_climate_behaviour",
+    )
 
 
 class Climate(BaseEntity, ClimateEntity):
@@ -46,7 +104,155 @@ class Climate(BaseEntity, ClimateEntity):
     def __init__(self, coordinator: Coordinator, component: VimarClimate) -> None:
         """Initialize the clima."""
         self._component = component
+        self._schedule_lock = asyncio.Lock()
         BaseEntity.__init__(self, coordinator, component)
+
+    async def async_set_weekly_schedule(
+        self, season: str, days: dict, expected: dict | None = None
+    ) -> None:
+        """Write one season and wait for the full program, ignoring partial echoes."""
+        if self._schedule_lock.locked():
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="schedule_busy"
+            )
+        async with self._schedule_lock:
+            zone = self._component
+            payload = (zone.weekly_programs or {}).get(season)
+            current = decode_program(*payload) if payload else None
+            if not current or season not in zone.writable_programs:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="schedule_unavailable"
+                )
+            if expected is not None and current != expected:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="schedule_changed"
+                )
+            try:
+                weekly = encode_changes(payload[0], days)
+            except ValueError as err:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="schedule_invalid"
+                ) from err
+            wanted = decode_program(weekly, payload[1])
+            if wanted == current:
+                return
+
+            def matches() -> bool:
+                updated = (self._component.weekly_programs or {}).get(season)
+                return bool(updated and decode_program(*updated) == wanted)
+
+            await self._async_send_confirmed(
+                matches, ActionType.SET_WEEKLY_SCHEDULE, season, weekly
+            )
+
+    async def _async_send_confirmed(
+        self, matches: Callable[[], bool], action: ActionType, *args
+    ) -> None:
+        """Wait for all fields since the gateway reports intermediate states."""
+        confirmed = asyncio.Event()
+
+        def check() -> None:
+            if matches():
+                confirmed.set()
+            else:
+                confirmed.clear()
+
+        unsubscribe = self.coordinator.async_add_listener(check)
+        try:
+            async with asyncio.timeout(SCHEDULE_TIMEOUT):
+                await self.hass.async_add_executor_job(self.send, action, *args)
+                check()
+                while not matches():
+                    await confirmed.wait()
+                    check()
+        except TimeoutError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="schedule_timeout"
+            ) from err
+        finally:
+            unsubscribe()
+
+    async def async_get_climate_settings(self) -> dict[str, Any]:
+        """Return the last reported settings and per-command write access."""
+        zone = self._component
+        return {"values": zone.settings, "writable": list(zone.writable_settings)}
+
+    async def async_set_program_setpoints(
+        self, season: str, expected: dict | None = None, **fields
+    ) -> None:
+        """Merge selected levels into the complete three-value command."""
+        key = f"{season}_setpoints"
+        levels = self._component.settings.get(key)
+        if not levels:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="schedule_unavailable"
+            )
+        changes = (
+            {key: [fields.get(f"t{i}", value) for i, value in enumerate(levels, 1)]}
+            if fields
+            else {}
+        )
+        await self._async_write_settings(changes, expected)
+
+    async def async_set_auxiliary_setpoints(
+        self, season: str, expected: dict | None = None, **fields
+    ) -> None:
+        """Send just the requested auxiliary temperatures in one action."""
+        await self._async_write_settings(
+            {f"{season}_{k}": v for k, v in fields.items()}, expected
+        )
+
+    async def async_set_climate_behaviour(
+        self, expected: dict | None = None, **fields
+    ) -> None:
+        """Configure future On/Off actions without changing the current preset."""
+        await self._async_write_settings(fields, expected)
+
+    async def _async_write_settings(self, changes: dict, expected: dict | None) -> None:
+        if self._schedule_lock.locked():
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="schedule_busy"
+            )
+        async with self._schedule_lock:
+            zone = self._component
+            if not changes:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="settings_empty"
+                )
+            if not changes.keys() <= set(zone.writable_settings):
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="schedule_unavailable"
+                )
+            if expected is not None and expected != zone.settings:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="schedule_changed"
+                )
+            try:
+                setting_commands(zone, changes)
+            except ValueError as err:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="settings_invalid"
+                ) from err
+            pending = {k: v for k, v in changes.items() if zone.settings.get(k) != v}
+            if not pending:
+                return
+
+            def matches() -> bool:
+                current = self._component.settings
+                return all(current.get(k) == v for k, v in changes.items())
+
+            await self._async_send_confirmed(
+                matches, ActionType.SET_CLIMATE_SETTINGS, pending
+            )
+
+    async def async_get_weekly_schedule(self) -> dict[str, Any]:
+        """Return the available climate programs from Monday to Sunday."""
+        programs = self._component.weekly_programs or {}
+        return {
+            season: schedule
+            for season, payload in programs.items()
+            if (schedule := decode_program(*payload)) is not None
+        }
 
     @property
     def temperature_unit(self) -> str:

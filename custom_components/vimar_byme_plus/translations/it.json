@@ -1,4 +1,27 @@
 {
+    "exceptions": {
+        "schedule_busy": {
+            "message": "Aggiornamento delle impostazioni clima in corso."
+        },
+        "schedule_changed": {
+            "message": "La configurazione è cambiata. Ricaricala prima di modificarla."
+        },
+        "schedule_timeout": {
+            "message": "Il gateway non ha confermato tutte le modifiche. Controlla i valori prima di riprovare."
+        },
+        "schedule_unavailable": {
+            "message": "Impostazione non disponibile o in sola lettura."
+        },
+        "schedule_invalid": {
+            "message": "Usa i giorni da mon a sun con orari crescenti dalle 00:00 a passi di 20 minuti e livelli 0, 1 o 2."
+        },
+        "settings_empty": {
+            "message": "Seleziona almeno una impostazione."
+        },
+        "settings_invalid": {
+            "message": "Usa temperature entro i limiti della zona a passi di 0,1 °C. I livelli del programma devono rispettare T1 < T2 < T3."
+        }
+    },
     "config": {
         "abort": {
             "already_configured": "[%key:common::config_flow::abort::already_configured_device%]",
@@ -64,6 +87,26 @@
                 "water": "Acqua",
                 "gas": "Gas"
             }
+        },
+        "climate_on_behaviour": {
+            "options": {
+                "auto": "Automatico",
+                "manual": "Manuale",
+                "reduction": "Riduzione"
+            }
+        },
+        "climate_off_behaviour": {
+            "options": {
+                "off": "Spento",
+                "economy": "Economy",
+                "protection": "Protezione"
+            }
+        },
+        "climate_season": {
+            "options": {
+                "heat": "Inverno",
+                "cool": "Estate"
+            }
         }
     },
     "services": {
@@ -74,6 +117,94 @@
                 "entry_id": {
                     "name": "Gateway",
                     "description": "Config entry da ricaricare (opzionale). Lasciare vuoto per ricaricare tutti i gateway Vimar configurati."
+                }
+            }
+        },
+        "set_weekly_schedule": {
+            "name": "Imposta programma settimanale",
+            "description": "Sostituisce i giorni selezionati usando i livelli di temperatura esistenti.",
+            "fields": {
+                "season": {
+                    "name": "Stagione",
+                    "description": "Seleziona il programma di riscaldamento o raffrescamento."
+                },
+                "days": {
+                    "name": "Giorni",
+                    "description": "Associa i giorni da mon a sun alle fasce dalle 00:00 con passi di 20 minuti. I livelli 0, 1 e 2 corrispondono a T1, T2 e T3."
+                },
+                "expected": {
+                    "name": "Programma originale",
+                    "description": "Specifica la stagione originale completa restituita da get_weekly_schedule per evitare di sovrascrivere modifiche successive."
+                }
+            }
+        },
+        "get_weekly_schedule": {
+            "name": "Leggi programma settimanale",
+            "description": "Restituisce le fasce orarie di riscaldamento e raffrescamento in gradi Celsius, da lunedì a domenica."
+        },
+        "get_climate_settings": {
+            "name": "Leggi impostazioni clima",
+            "description": "Legge temperature, modalità On/Off e impostazioni modificabili della zona."
+        },
+        "set_program_setpoints": {
+            "name": "Imposta temperature del programma",
+            "description": "Modifica uno o più livelli. T1 deve essere inferiore a T2 e T2 inferiore a T3. Gli altri livelli restano invariati.",
+            "fields": {
+                "season": {
+                    "name": "Stagione",
+                    "description": "Seleziona il programma di riscaldamento o raffrescamento."
+                },
+                "t1": {
+                    "name": "T1"
+                },
+                "t2": {
+                    "name": "T2"
+                },
+                "t3": {
+                    "name": "T3"
+                },
+                "expected": {
+                    "name": "Impostazioni originali",
+                    "description": "Inserisci l’oggetto values di get_climate_settings per evitare di sovrascrivere modifiche successive."
+                }
+            }
+        },
+        "set_auxiliary_setpoints": {
+            "name": "Imposta temperature ausiliarie",
+            "description": "Modifica una o più temperature ausiliarie della stagione selezionata.",
+            "fields": {
+                "season": {
+                    "name": "Stagione",
+                    "description": "Seleziona il programma di riscaldamento o raffrescamento."
+                },
+                "reduction": {
+                    "name": "Riduzione"
+                },
+                "economy": {
+                    "name": "Economy"
+                },
+                "protection": {
+                    "name": "Protezione"
+                },
+                "expected": {
+                    "name": "Impostazioni originali",
+                    "description": "Inserisci l’oggetto values di get_climate_settings per evitare di sovrascrivere modifiche successive."
+                }
+            }
+        },
+        "set_climate_behaviour": {
+            "name": "Imposta modalità On/Off",
+            "description": "Scegli le modalità da usare quando accendi o spegni la zona. La modalità attuale resta invariata.",
+            "fields": {
+                "on_behaviour": {
+                    "name": "Modo On"
+                },
+                "off_behaviour": {
+                    "name": "Modo Off"
+                },
+                "expected": {
+                    "name": "Impostazioni originali",
+                    "description": "Inserisci l’oggetto values di get_climate_settings per evitare di sovrascrivere modifiche successive."
                 }
             }
         }

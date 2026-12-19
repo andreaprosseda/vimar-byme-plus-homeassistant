@@ -1,3 +1,4 @@
+from ...model.component.climate_settings import read_settings
 from ...model.component.vimar_climate import (
     ChangeOverMode,
     ClimateEntityFeature,
@@ -18,8 +19,34 @@ class SsClimaZoneMapper:
     def from_obj(self, component: UserComponent, *args) -> list[VimarClimate]:
         return [self._from_obj(component, *args)]
 
+    @staticmethod
+    def weekly_programs(component: UserComponent) -> dict[str, tuple[str, str]]:
+        """Keep the original payloads for on-demand decoding."""
+        programs = {}
+        for season, weekly, levels in (
+            (
+                "heat",
+                SfeType.STATE_HEAT_PROGRAM_WEEKLY,
+                SfeType.STATE_HEAT_PROGRAM_SETPOINTS,
+            ),
+            (
+                "cool",
+                SfeType.STATE_COOL_PROGRAM_WEEKLY,
+                SfeType.STATE_COOL_PROGRAM_SETPOINTS,
+            ),
+        ):
+            if component.is_enabled(weekly) and component.is_enabled(levels):
+                programs[season] = (
+                    component.get_value(weekly),
+                    component.get_value(levels),
+                )
+        return programs
+
     def _from_obj(self, component: UserComponent, *args) -> VimarClimate:
+        settings, writable = read_settings(component)
         return VimarClimate(
+            settings=settings,
+            writable_settings=writable,
             id=component.idsf,
             name=component.name,
             device_group=component.sftype,
@@ -37,6 +64,16 @@ class SsClimaZoneMapper:
             hvac_modes=self.hvac_modes(component),
             hvac_action=self.hvac_action(component),
             change_over_mode=self.get_change_over_mode(component),
+            weekly_programs=self.weekly_programs(component),
+            writable_programs=tuple(
+                season
+                for season, command in (
+                    ("heat", SfeType.CMD_HEAT_PROGRAM_WEEKLY),
+                    ("cool", SfeType.CMD_COOL_PROGRAM_WEEKLY),
+                )
+                if component.is_enabled(command)
+                and component.get_value(command) is not None
+            ),
             preset_mode=self.preset_mode(component),
             preset_modes=self.preset_modes(component),
             fan_mode=self.fan_mode(component),

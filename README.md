@@ -298,6 +298,88 @@ logger:
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
+## Read a zone's weekly schedule
+
+In Developer Tools → Actions, select a Vimar zone thermostat and run
+
+```yaml
+action: vimar_byme_plus.get_weekly_schedule
+target:
+  entity_id: climate.studio
+```
+
+The response is keyed by entity ID. Each available season (`heat` or `cool`)
+contains three Celsius `setpoints` and seven `days` from Monday to Sunday. Each day
+starts at midnight and lists changes as `start` (HH:MM), `level` (zero-based)
+and `temperature` (°C). Monday is `days[0]`.
+
+The action reads the last program received from the gateway. It omits missing,
+disabled or invalid programs and returns an empty object for a zone without
+a supported program. A temporary override does not change the stored schedule.
+
+## Update a weekly schedule
+
+Use `vimar_byme_plus.get_weekly_schedule` first and keep a copy of the original
+program. This example replaces **all of Monday** in the cooling schedule.
+The other six days, active mode and temperature levels stay unchanged.
+
+```yaml
+action: vimar_byme_plus.set_weekly_schedule
+target:
+  entity_id: climate.studio
+data:
+  season: cool
+  days:
+    mon:
+      - {start: "00:00", level: 2}
+      - {start: "07:00", level: 0}
+      - {start: "19:40", level: 1}
+```
+
+Choose `heat` or `cool` and supply one or more days (`mon` through `sun`).
+Each day starts at midnight. Use increasing 20-minute boundaries and the
+existing levels 0 (T1), 1 (T2) or 2 (T3). The last period runs to midnight.
+
+The gateway accepts a whole week per write. For interactive edits, pass the
+original season object (both `days` and `setpoints`) as `data.expected`.
+Home Assistant rejects the edit if its latest schedule differs from that copy.
+Avoid editing the same zone in VIEW during a save. If confirmation times out,
+check the schedule before retrying. A timeout does not imply a rollback.
+
+## Climate zone settings
+
+Call `vimar_byme_plus.get_climate_settings` with a climate entity target to
+read its `values` and the list of `writable` keys. For example, `cool_setpoints`
+contains the three summer temperatures in °C. Before saving, optionally pass
+the complete original `values` object as `expected` to detect conflicting edits.
+
+| Action in `vimar_byme_plus` | Fields |
+| --- | --- |
+| `set_program_setpoints` | `season` (heat/cool) and one or more of `t1`, `t2`, `t3` |
+| `set_auxiliary_setpoints` | `season` and one or more of `reduction`, `economy`, `protection` |
+| `set_climate_behaviour` | `on_behaviour` (auto/manual/reduction), `off_behaviour` (off/economy/protection), or both |
+
+For example, to change only the upper summer level for every period using T3:
+
+```yaml
+action: vimar_byme_plus.set_program_setpoints
+target:
+  entity_id: climate.studio
+data:
+  season: cool
+  t3: 25.0
+```
+
+Temperatures use 0.1 °C steps. The gateway receives all three program levels
+together. Omitted levels keep their current values. Invalid ordering
+(T1 ≥ T2 or T2 ≥ T3) rejects the request. Auxiliary temperatures may be equal.
+Changing On/Off behaviour does not send a power or preset command.
+
+The gateway can briefly report intermediate targets such as 4.1 °C during
+a program temperature update. Consider this when triggering automations.
+Actions wait for all requested settings to match. If confirmation times out,
+read the values again before retrying. Some changes may already have applied.
+
 <!-- ROADMAP -->
 ## Roadmap
 
