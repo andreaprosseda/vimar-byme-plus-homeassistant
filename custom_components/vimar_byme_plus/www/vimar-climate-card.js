@@ -299,8 +299,11 @@ ha-card{gap:12px}
  #heading button{min-width:32px;padding:0 4px}
 }
 @container(max-width:255px){#durationRow{flex-direction:column;align-items:stretch}#hero{flex-wrap:wrap}#seasonRow{flex-wrap:wrap}#season{min-width:135px}#mode{margin-left:auto}}
-#week{width:min(940px,96vw);max-width:96vw;max-height:92dvh;overflow:auto;background:var(--card-background-color,#fff);color:var(--ink);border:0;border-radius:18px;padding:clamp(12px,3vw,26px);font:inherit;font-variant-numeric:tabular-nums}
-#week::backdrop{background:#0007}
+#week{width:min(940px,96vw);max-width:96vw;max-height:92dvh;overflow:hidden;background:var(--card-background-color,#fff);color:var(--ink);border:0;border-radius:18px;padding:clamp(12px,3vw,26px);font:inherit;font-variant-numeric:tabular-nums}
+#week[open]{display:flex;flex-direction:column}
+#week .weekHeader,#weekFooter{flex:none}
+#weekBody{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 2px 6px}
+#week::backdrop{background:#0007;touch-action:none}
 #week h2{margin:0;font-size:18px;display:flex;align-items:center;gap:6px}
 #weekDirty{color:var(--week-color);font-size:14px}
 #weekDirty[hidden]{display:inline!important;visibility:hidden}
@@ -354,7 +357,7 @@ ha-card{gap:12px}
 #weekDetails div:has(select){width:100%;padding:5px 8px}
 #weekDetails select:last-of-type{margin-left:auto}
 #weekDetails button{padding:0;font-size:20px}
-#weekFooter{position:sticky;bottom:0;justify-content:flex-end;background:var(--card-background-color,#fff);padding:10px 0 2px;margin-top:12px;border-top:1px solid var(--divider-color,#8886)}
+#weekFooter{justify-content:flex-end;background:var(--card-background-color,#fff);padding:10px 2px 0;margin-top:0;border-top:1px solid var(--divider-color,#8886)}
 #weekBody[inert]{opacity:.55}
 @container(max-width:680px){#weekScale .hour{display:none}#weekKey{width:100%;justify-content:space-between;gap:4px}#weekModes{flex:1 1 100%}#weekKey label{font-size:12px;padding:6px;gap:4px}#weekDetails>b{width:100%}#weekChart strong{font-size:12px}}
 @container(max-width:430px){#weekChart{--edge:7px}#weekKey label{flex:1;display:grid;grid-template-columns:auto auto;justify-content:center;min-width:0;padding:6px 2px;gap:3px}
@@ -465,6 +468,26 @@ function addWeekElement(parent, tag, text = "") {
 }
 
 // Keep edits local to one season. Only Save may send write actions.
+// Each open modal owns its lock so closing the calendar keeps the climate popup locked.
+function lockBackground(dialog) {
+  const style = document.createElement("style");
+  style.textContent = "html,body{overflow:hidden!important;overscroll-behavior:none!important}";
+  if (dialog.id === "week") style.textContent += "dialog[data-vimar-climate]{overflow:hidden!important}";
+  document.head.append(style);
+  const controller = new AbortController();
+  const guard = event => {
+    if (event.target === dialog && event.cancelable && !event.ctrlKey &&
+        (!event.touches || event.touches.length === 1)) event.preventDefault();
+  };
+  for (const type of ["wheel","touchmove"]) {
+    dialog.addEventListener(type,guard,{passive:false,signal:controller.signal});
+  }
+  return () => {
+    controller.abort();
+    style.remove();
+  };
+}
+
 class WeeklySchedule {
   constructor(card) {
     this.card = card;
@@ -476,6 +499,8 @@ class WeeklySchedule {
       this.revision = card.zone.attributes.vimar_schedule_revision;
       u.weekZone.textContent = card.zone.attributes.friendly_name || this.entity;
       u.week.showModal();
+      this.unlock?.();
+      this.unlock = lockBackground(u.week);
       this.load();
     };
     u.weekClose.onclick = () => u.week.close();
@@ -483,6 +508,8 @@ class WeeklySchedule {
       if (this.draft || this.saving) event.preventDefault();
     };
     u.week.onclose = () => {
+      if (u.week.open) return;
+      this.unlock?.();
       clearTimeout(this.timer);
       this.request++;
       this.draft = null;
@@ -535,7 +562,7 @@ class WeeklySchedule {
     u.weekCancel.disabled = false;
     u.weekCancel.textContent = this.t("Discard and reload");
     u.weekCancel.focus({preventScroll:true});
-    u.week.scrollTop = 0;
+    u.weekBody.scrollTop = 0;
   }
 
   async read(service) {
@@ -839,6 +866,11 @@ class WeeklySchedule {
 }
 
 class VimarClimateCard extends HTMLElement {
+  disconnectedCallback() {
+    this.weekly?.unlock?.();
+    if (this.ui?.week.open) this.ui.week.close();
+  }
+
   static getConfigElement() { return document.createElement(TAG + "-editor"); }
   static getStubConfig(hass) {
     const entity = Object.keys(hass.states).find(id =>
@@ -1279,7 +1311,7 @@ function openClimateDialog(root, entityId) {
   const dialog = document.createElement("dialog");
   dialog.dataset.vimarClimate = "";
   dialog.setAttribute("aria-label", "Vimar Climate");
-  dialog.style.cssText = "width:min(420px,94vw);max-height:90dvh;overflow:auto;padding:0;border:0;border-radius:20px;background:var(--card-background-color,#fff);color:var(--primary-text-color);box-shadow:0 12px 70px #0005";
+  dialog.style.cssText = "width:min(420px,94vw);max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:0;border:0;border-radius:20px;background:var(--card-background-color,#fff);color:var(--primary-text-color);box-shadow:0 12px 70px #0005";
   const card = document.createElement(TAG);
   card.setConfig({entity: entityId});
   card.setAttribute("popup", "");
@@ -1293,8 +1325,9 @@ function openClimateDialog(root, entityId) {
     if (event.clientX < r.left || event.clientX > r.right ||
         event.clientY < r.top || event.clientY > r.bottom) dialog.close();
   };
-  let timer;
+  let timer, unlock;
   function cleanup() {
+    unlock?.();
     clearInterval(timer);
     dialog.remove();
     if (currentDialog === dialog) currentDialog = null;
@@ -1303,6 +1336,7 @@ function openClimateDialog(root, entityId) {
   try {
     document.body.append(dialog);
     dialog.showModal();
+    unlock = lockBackground(dialog);
     timer = setInterval(() => {
       if (!dialog.open || !dialog.isConnected || !root.isConnected) return cleanup();
       if (root.hass === last) return;
