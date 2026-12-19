@@ -71,6 +71,8 @@ class SfeType(Enum):
     STATE_GLOBAL_ACTIVE_POWER_PRODUCT = "SFE_State_GlobalActivePowerProduct"
     STATE_GLOBAL_ACTIVE_POWER_CONSUMPTION = "SFE_State_GlobalActivePowerConsumption"
     STATE_GLOBAL_THRESHOLD = "SFE_State_GlobalThreshold"
+    CMD_HEAT_PROGRAM_WEEKLY = "SFE_Cmd_HeatProgramWeekly"
+    CMD_COOL_PROGRAM_WEEKLY = "SFE_Cmd_CoolProgramWeekly"
     STATE_HEAT_PROGRAM_WEEKLY = "SFE_State_HeatProgramWeekly"
     STATE_HEAT_PROGRAM_SETPOINTS = "SFE_State_HeatProgramSetpoints"
     STATE_COOL_PROGRAM_WEEKLY = "SFE_State_CoolProgramWeekly"

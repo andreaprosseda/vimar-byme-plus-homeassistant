@@ -42,6 +42,15 @@ class ClimaActionHandler(BaseActionHandler):
             return self.set_hvac_mode(component, args[0])
         if action_type == ActionType.SET_PRESET_MODE:
             return self.set_preset_mode(component.id, args[0])
+        if action_type == ActionType.SET_WEEKLY_SCHEDULE:
+            season, weekly = args
+            if season not in component.writable_programs:
+                raise ValueError("Weekly program is not writable")
+            command = {
+                "heat": SfeType.CMD_HEAT_PROGRAM_WEEKLY,
+                "cool": SfeType.CMD_COOL_PROGRAM_WEEKLY,
+            }[season]
+            return [self._action(component.id, command, weekly)]
         if action_type == ActionType.SET_TEMP:
             return self.set_temperature(component, args[0])
         if action_type == ActionType.SET_LEVEL:

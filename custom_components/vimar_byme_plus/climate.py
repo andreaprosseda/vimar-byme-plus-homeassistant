@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
 from functools import reduce
 from typing import Any
 
+import voluptuous as vol
 from homeassistant.components.climate import (
     ATTR_TEMPERATURE,
     ClimateEntity,
@@ -19,11 +21,14 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import CoordinatorConfigEntry
 from .base_entity import BaseEntity
+from .const import DOMAIN
 from .coordinator import Coordinator
 from .vimar.model.component.vimar_climate import ChangeOverMode, VimarClimate
 from .vimar.model.enum.action_type import ActionType
 from .vimar.utils.logger import log_info
-from .weekly_schedule import decode_program
+from .weekly_schedule import decode_program, encode_changes
+
+SCHEDULE_TIMEOUT = 15
 
 
 async def async_setup_entry(
@@ -43,6 +48,15 @@ async def async_setup_entry(
         "async_get_weekly_schedule",
         supports_response=SupportsResponse.ONLY,
     )
+    entity_platform.async_get_current_platform().async_register_entity_service(
+        "set_weekly_schedule",
+        {
+            vol.Required("season"): vol.In(("heat", "cool")),
+            vol.Required("days"): dict,
+            vol.Optional("expected"): dict,
+        },
+        "async_set_weekly_schedule",
+    )
 
 
 class Climate(BaseEntity, ClimateEntity):
@@ -54,7 +68,62 @@ class Climate(BaseEntity, ClimateEntity):
     def __init__(self, coordinator: Coordinator, component: VimarClimate) -> None:
         """Initialize the clima."""
         self._component = component
+        self._schedule_lock = asyncio.Lock()
         BaseEntity.__init__(self, coordinator, component)
+
+    async def async_set_weekly_schedule(
+        self, season: str, days: dict, expected: dict | None = None
+    ) -> None:
+        """Write one season and wait for the full program, ignoring partial echoes."""
+        if self._schedule_lock.locked():
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="schedule_busy"
+            )
+        async with self._schedule_lock:
+            zone = self._component
+            payload = (zone.weekly_programs or {}).get(season)
+            current = decode_program(*payload) if payload else None
+            if not current or season not in zone.writable_programs:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="schedule_unavailable"
+                )
+            if expected is not None and current != expected:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="schedule_changed"
+                )
+            try:
+                weekly = encode_changes(payload[0], days)
+            except ValueError as err:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="schedule_invalid"
+                ) from err
+            wanted = decode_program(weekly, payload[1])
+            if wanted == current:
+                return
+
+            confirmed = asyncio.Event()
+
+            def check_program() -> None:
+                updated = (self._component.weekly_programs or {}).get(season)
+                if updated and decode_program(*updated) == wanted:
+                    confirmed.set()
+                else:
+                    confirmed.clear()
+
+            unsubscribe = self.coordinator.async_add_listener(check_program)
+            try:
+                async with asyncio.timeout(SCHEDULE_TIMEOUT):
+                    await self.hass.async_add_executor_job(
+                        self.send, ActionType.SET_WEEKLY_SCHEDULE, season, weekly
+                    )
+                    check_program()
+                    await confirmed.wait()
+            except TimeoutError as err:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="schedule_timeout"
+                ) from err
+            finally:
+                unsubscribe()
 
     async def async_get_weekly_schedule(self) -> dict[str, Any]:
         """Return the available climate programs from Monday to Sunday."""

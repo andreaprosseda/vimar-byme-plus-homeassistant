@@ -317,6 +317,35 @@ The action reads the last program received from the gateway. It omits missing,
 disabled or invalid programs and returns an empty object for a zone without
 a supported program. A temporary override does not change the stored schedule.
 
+## Update a weekly schedule
+
+Use `vimar_byme_plus.get_weekly_schedule` first and keep a copy of the original
+program. This example replaces **all of Monday** in the cooling schedule.
+The other six days, active mode and temperature levels stay unchanged.
+
+```yaml
+action: vimar_byme_plus.set_weekly_schedule
+target:
+  entity_id: climate.studio
+data:
+  season: cool
+  days:
+    mon:
+      - {start: "00:00", level: 2}
+      - {start: "07:00", level: 0}
+      - {start: "19:40", level: 1}
+```
+
+Choose `heat` or `cool` and supply one or more days (`mon` through `sun`).
+Each day starts at midnight. Use increasing 20-minute boundaries and the
+existing levels 0 (T1), 1 (T2) or 2 (T3). The last period runs to midnight.
+
+The gateway accepts a whole week per write. For interactive edits, pass the
+original season object (both `days` and `setpoints`) as `data.expected`.
+Home Assistant rejects the edit if its latest schedule differs from that copy.
+Avoid editing the same zone in VIEW during a save. If confirmation times out,
+check the schedule before retrying. A timeout does not imply a rollback.
+
 <!-- ROADMAP -->
 ## Roadmap
 

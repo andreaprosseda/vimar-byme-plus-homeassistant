@@ -1,4 +1,21 @@
 {
+  "exceptions": {
+    "schedule_busy": {
+      "message": "A schedule update is in progress."
+    },
+    "schedule_changed": {
+      "message": "The schedule has changed. Reload it before editing."
+    },
+    "schedule_timeout": {
+      "message": "The gateway did not confirm the full schedule. Check it before retrying."
+    },
+    "schedule_unavailable": {
+      "message": "This weekly schedule is unavailable or read-only."
+    },
+    "schedule_invalid": {
+      "message": "Use mon to sun with increasing start times from 00:00 in 20-minute steps and levels 0, 1 or 2."
+    }
+  },
   "config": {
     "abort": {
       "already_configured": "[%key:common::config_flow::abort::already_configured_device%]",
@@ -74,6 +91,24 @@
         "entry_id": {
           "name": "Gateway",
           "description": "Optional config entry to reload. Leave empty to reload every configured Vimar gateway."
+        }
+      }
+    },
+    "set_weekly_schedule": {
+      "name": "Set weekly schedule",
+      "description": "Replace selected days using existing temperature levels.",
+      "fields": {
+        "season": {
+          "name": "Season",
+          "description": "Select the heating or cooling program."
+        },
+        "days": {
+          "name": "Days",
+          "description": "Map mon through sun to periods starting at 00:00, in 20-minute steps. Levels 0, 1 and 2 correspond to T1, T2 and T3."
+        },
+        "expected": {
+          "name": "Original schedule",
+          "description": "Provide the entire original season returned by get_weekly_schedule to reject stale edits."
         }
       }
     },

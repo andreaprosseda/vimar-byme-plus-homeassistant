@@ -61,6 +61,15 @@ class SsClimaZoneMapper:
             hvac_action=self.hvac_action(component),
             change_over_mode=self.get_change_over_mode(component),
             weekly_programs=self.weekly_programs(component),
+            writable_programs=tuple(
+                season
+                for season, command in (
+                    ("heat", SfeType.CMD_HEAT_PROGRAM_WEEKLY),
+                    ("cool", SfeType.CMD_COOL_PROGRAM_WEEKLY),
+                )
+                if component.is_enabled(command)
+                and component.get_value(command) is not None
+            ),
             preset_mode=self.preset_mode(component),
             preset_modes=self.preset_modes(component),
             fan_mode=self.fan_mode(component),

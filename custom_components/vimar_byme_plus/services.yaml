@@ -12,3 +12,29 @@ get_weekly_schedule:
     entity:
       integration: vimar_byme_plus
       domain: climate
+
+set_weekly_schedule:
+  target:
+    entity:
+      integration: vimar_byme_plus
+      domain: climate
+  fields:
+    season:
+      required: true
+      selector:
+        select:
+          options:
+            - heat
+            - cool
+    days:
+      required: true
+      example:
+        mon:
+          - start: "00:00"
+            level: 0
+      selector:
+        object: {}
+    expected:
+      required: false
+      selector:
+        object: {}

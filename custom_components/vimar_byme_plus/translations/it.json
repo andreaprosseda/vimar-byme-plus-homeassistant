@@ -1,4 +1,21 @@
 {
+    "exceptions": {
+        "schedule_busy": {
+            "message": "Aggiornamento del programma in corso."
+        },
+        "schedule_changed": {
+            "message": "Il programma è cambiato. Ricaricalo prima di modificarlo."
+        },
+        "schedule_timeout": {
+            "message": "Il gateway non ha confermato il programma completo. Controllalo prima di riprovare."
+        },
+        "schedule_unavailable": {
+            "message": "Programma settimanale non disponibile o in sola lettura."
+        },
+        "schedule_invalid": {
+            "message": "Usa i giorni da mon a sun con orari crescenti dalle 00:00 a passi di 20 minuti e livelli 0, 1 o 2."
+        }
+    },
     "config": {
         "abort": {
             "already_configured": "[%key:common::config_flow::abort::already_configured_device%]",
@@ -74,6 +91,24 @@
                 "entry_id": {
                     "name": "Gateway",
                     "description": "Config entry da ricaricare (opzionale). Lasciare vuoto per ricaricare tutti i gateway Vimar configurati."
+                }
+            }
+        },
+        "set_weekly_schedule": {
+            "name": "Imposta programma settimanale",
+            "description": "Sostituisce i giorni selezionati usando i livelli di temperatura esistenti.",
+            "fields": {
+                "season": {
+                    "name": "Stagione",
+                    "description": "Seleziona il programma di riscaldamento o raffrescamento."
+                },
+                "days": {
+                    "name": "Giorni",
+                    "description": "Associa i giorni da mon a sun alle fasce dalle 00:00 con passi di 20 minuti. I livelli 0, 1 e 2 corrispondono a T1, T2 e T3."
+                },
+                "expected": {
+                    "name": "Programma originale",
+                    "description": "Specifica la stagione originale completa restituita da get_weekly_schedule per evitare di sovrascrivere modifiche successive."
                 }
             }
         },
