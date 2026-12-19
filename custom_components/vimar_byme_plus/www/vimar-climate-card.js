@@ -20,7 +20,7 @@ const italian = new Map(Object.entries({
   "No changes to save.": "Nessuna modifica da salvare.",
   "Unsaved changes": "Modifiche non salvate",
   "All periods using this temperature will change.": "Cambiano tutte le fasce con questa temperatura.",
-  "Use 4 to 40 °C in 0.1 °C steps.": "Inserisci da 4 a 40 °C a passi di 0,1 °C.",
+  "Use 4 to 40 °C in 0.1 °C steps.": "Usa 4–40 °C a passi di 0,1 °C.",
   "must be lower than": "deve essere inferiore a",
   "Remove and extend the previous period": "Elimina ed estendi la fascia precedente",
   "Split period at": "Dividi fascia alle",
@@ -318,11 +318,23 @@ ha-card{gap:12px}
 #weekError{color:var(--error-color,#dc4545);font-weight:600}
 #weekNotice>div{padding:10px 12px;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:8px;font-size:13px;line-height:17px;max-height:100%;overflow:auto}
 @container(max-width:600px){
-  #week .weekHeader{grid-template-columns:minmax(0,1fr) auto;min-height:40px}
+  #week .weekHeader{grid-template-columns:minmax(0,1fr) auto;gap:6px;min-height:40px}
+  #week .weekHeader:has(#weekClose[hidden]){grid-template-columns:fit-content(34%) minmax(0,1fr)}
+  #week .weekHeader>div:first-child{min-width:0;overflow-wrap:anywhere}
+  #weekNotice{height:60px}
+  #weekNotice>div{padding:5px 7px;line-height:16px;min-width:0;overflow-wrap:anywhere}
   #week .weekHeader>.group{grid-area:1/2}
-  #weekNotice{grid-area:2/1/3/3;height:62px}
-  #weekNotice>div{padding:6px 10px;font-size:12px;line-height:16px}
+  #week .weekHeader:has(#weekClose:not([hidden])) #weekNotice{grid-area:2/1/3/3;height:auto}
   #week .weekHeader:has(#weekClose:not([hidden])) #weekNotice:not(:has(div:not(:empty))){display:none}
+}
+@container(max-width:370px){
+  #week .weekHeader:has(#weekClose[hidden]){grid-template-columns:fit-content(32%) minmax(0,1fr);row-gap:2px}
+  #week .weekHeader:has(#weekClose[hidden])>div:first-child{display:contents}
+  #week .weekHeader:has(#weekClose[hidden]) h2{grid-column:1/-1}
+  #week .weekHeader:has(#weekClose[hidden]) #weekNotice{height:auto;min-height:44px}
+}
+@container(max-width:305px){
+  #week .weekHeader:has(#weekClose[hidden]) #weekNotice{min-height:60px}
 }
 #weekControls,#weekKey,#weekModes,#weekFooter,#weekDetails,#weekDetails div,#weekKey label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #weekControls{margin:16px 0;justify-content:space-between}
@@ -500,6 +512,20 @@ class WeeklySchedule {
   constructor(card) {
     this.card = card;
     const u = this.ui = card.ui;
+    // Measure each explicit error line before allowing automatic wrapping.
+    const fitNotice = () => {
+      if (!u.week.open || !u.weekNotice.clientWidth) return;
+      const message = [...u.weekNotice.children].find(el => el.offsetWidth);
+      if (!message) return;
+      message.style.whiteSpace = "pre";
+      for (const size of [13,12.5,12]) {
+        message.style.fontSize = size+"px";
+        if (message.scrollWidth <= message.clientWidth) break;
+      }
+      message.style.whiteSpace = "";
+    };
+    const notices = new MutationObserver(fitNotice);
+    const resize = typeof ResizeObserver === "function" ? new ResizeObserver(fitNotice) : null;
     u.calendar.onclick = () => {
       this.entity = card.config.entity;
       this.season = card.season;
@@ -507,6 +533,8 @@ class WeeklySchedule {
       this.revision = card.zone.attributes.vimar_schedule_revision;
       u.weekZone.textContent = card.zone.attributes.friendly_name || this.entity;
       u.week.showModal();
+      notices.observe(u.weekNotice,{childList:true,subtree:true});
+      resize?.observe(u.weekNotice);
       this.unlock?.();
       this.unlock = lockBackground(u.week);
       this.load();
@@ -517,6 +545,8 @@ class WeeklySchedule {
     };
     u.week.onclose = () => {
       if (u.week.open) return;
+      notices.disconnect();
+      resize?.disconnect();
       this.unlock?.();
       clearTimeout(this.timer);
       this.request++;
