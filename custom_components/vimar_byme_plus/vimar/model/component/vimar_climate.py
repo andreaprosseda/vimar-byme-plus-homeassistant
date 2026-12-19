@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 from typing import Optional
 
@@ -192,6 +192,9 @@ class VimarClimate(VimarComponent):
     target_temperature_step: float | None
     target_temperature_high: float | None
     target_temperature_low: float | None
+    weekly_programs: dict[str, tuple[str, str]] | None = field(
+        default=None, kw_only=True
+    )
     preset_mode: str | None
     preset_modes: list[str] | None
     fan_mode: FanMode | None

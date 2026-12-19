@@ -76,6 +76,10 @@
                     "description": "Config entry da ricaricare (opzionale). Lasciare vuoto per ricaricare tutti i gateway Vimar configurati."
                 }
             }
+        },
+        "get_weekly_schedule": {
+            "name": "Leggi programma settimanale",
+            "description": "Restituisce le fasce orarie di riscaldamento e raffrescamento in gradi Celsius, da lunedì a domenica."
         }
     }
 }
