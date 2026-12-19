@@ -19,7 +19,12 @@ const italian = new Map(Object.entries({
   "Saving…": "Salvataggio…",
   "Unsaved changes": "Modifiche non salvate",
   "Unsaved temperatures apply to every matching period this season.": "Temperature non salvate. La modifica vale per tutte le fasce associate della stagione.",
-  "Use increasing temperatures (T1 < T2 < T3) in 0.1 °C steps.": "Usa temperature crescenti (T1 < T2 < T3) a passi di 0,1 °C.",
+  "Use 4 to 40 °C in 0.1 °C steps.": "Inserisci da 4 a 40 °C a passi di 0,1 °C.",
+  "must be lower than": "deve essere inferiore a",
+  "Remove and extend the previous period": "Elimina ed estendi la fascia precedente",
+  "Split period at": "Dividi fascia alle",
+  "Minimum period: 20 min": "Durata minima: 20 min",
+  "The day must start at midnight": "Il giorno deve iniziare a mezzanotte",
   "Schedule changed elsewhere. Reload to discard your edits.": "Programma modificato da un altro dispositivo. Ricarica per scartare le modifiche locali.",
   "Discard and reload": "Scarta e ricarica",
   "Periods saved. Temperatures changed elsewhere. Reload.": "Fasce salvate. Temperature modificate altrove. Ricarica.",
@@ -34,7 +39,7 @@ const italian = new Map(Object.entries({
   "Device info": "Informazioni dispositivo",
   "Details": "Dettagli",
   "Weekly schedule": "Programmazione settimanale",
-  "Refresh": "Aggiorna",
+  "Retry": "Riprova",
   "Loading schedule…": "Caricamento programma…",
   "No schedule available": "Nessun programma disponibile",
   "Unable to load schedule": "Impossibile caricare il programma",
@@ -308,6 +313,12 @@ ha-card{gap:12px}
 #weekKey label,#weekDetails div{background:color-mix(in srgb,var(--ink) 6%,transparent);border-left:4px solid;border-radius:6px;padding:7px 10px;gap:6px}
 #weekKey input,#weekDetails select{color:inherit;background:var(--card-background-color,#fff);border:1px solid var(--divider-color,#8886);border-radius:6px;font:inherit;padding:5px;min-height:36px}
 #weekKey input{width:72px}
+#weekKey b{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+#weekKey b ha-icon{display:inline-grid;place-items:center;width:22px;height:22px;color:var(--week-color)}
+#weekKey input[aria-invalid=true]{outline:2px solid var(--error-color,#dc4545)}
+#weekKey>span{font-size:16px;font-weight:700}
+#weekError:not(:empty){flex:1 1 190px;font-size:13px;font-weight:600;color:var(--error-color,#dc4545)}
+#weekDetails button:first-of-type:not(:disabled):hover{color:var(--error-color,#dc4545)}
 #weekChart{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;--day-width:clamp(38px,8cqw,68px);--edge:9px}
 #weekChart button{padding:5px var(--edge);gap:0;border-radius:9px;justify-content:start;min-width:0}
 #weekChart button[aria-pressed=true]{background:color-mix(in srgb,var(--week-color) 18%,transparent)}
@@ -331,7 +342,9 @@ ha-card{gap:12px}
 #weekFooter{position:sticky;bottom:0;justify-content:flex-end;background:var(--card-background-color,#fff);padding:10px 0 2px;margin-top:12px;border-top:1px solid var(--divider-color,#8886)}
 #weekBody[inert]{opacity:.55}
 @container(max-width:680px){#weekScale .hour{display:none}#weekKey{width:100%;justify-content:space-between;gap:4px}#weekModes{flex:1 1 100%}#weekKey label{font-size:12px;padding:6px;gap:4px}#weekDetails>b{width:100%}#weekChart strong{font-size:12px}}
-@container(max-width:430px){#weekChart{--edge:7px}#weekKey label{flex:1;justify-content:center;min-width:0;padding:6px 2px}#weekKey label:has(input){flex-direction:column}#weekKey input{width:100%;max-width:76px}#weekDetails div:has(select){display:grid;grid-template-columns:auto 1fr 40px 40px}#weekDetails select:last-of-type{grid-row:2;grid-column:1/3;width:100%}#weekDetails button{grid-row:2}#week h2{font-size:16px}#week>.row .group{gap:0}#week>.row button{padding:0}}
+@container(max-width:430px){#weekChart{--edge:7px}#weekKey label{flex:1;display:grid;grid-template-columns:auto auto;justify-content:center;min-width:0;padding:6px 2px;gap:3px}
+#weekKey label>:nth-child(2){grid-area:2/1/3/3;justify-self:center}
+#weekKey label>.unit{grid-area:1/2;font-size:11px}#weekKey b{gap:2px}#weekKey input{width:100%;max-width:76px}#weekDetails div:has(select){display:grid;grid-template-columns:auto 1fr 40px 40px}#weekDetails select:last-of-type{grid-row:2;grid-column:1/3;width:100%}#weekDetails button{grid-row:2}#week h2{font-size:16px}#week>.row .group{gap:0}#week>.row button{padding:0}}
 @container(max-width:300px){#weekScale .third{display:none}}
 </style>
 <ha-card>
@@ -400,7 +413,7 @@ ha-card{gap:12px}
    <div><h2 id="weekTitle">Weekly schedule</h2><div id="weekZone"></div></div>
    <div class="group">
     <button id="weekEdit" hidden title="Edit" aria-label="Edit"><ha-icon icon="mdi:pencil-outline"></ha-icon></button>
-    <button id="weekRefresh" aria-label="Refresh" title="Refresh"><ha-icon icon="mdi:refresh"></ha-icon></button>
+    <button id="weekRetry" hidden aria-label="Retry" title="Retry"><ha-icon icon="mdi:refresh"></ha-icon></button>
     <button id="weekClose" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button>
    </div>
   </div>
@@ -416,7 +429,7 @@ ha-card{gap:12px}
    <div id="weekChart"></div>
    <div id="weekDetails"></div>
   </div>
-  <div id="weekFooter" hidden><button id="weekCancel">Cancel</button><button id="weekSave">Save</button></div>
+  <div id="weekFooter" hidden><span id="weekError" role="alert"></span><button id="weekCancel">Cancel</button><button id="weekSave">Save</button></div>
  </dialog>
 </ha-card>`;
 
@@ -455,7 +468,7 @@ class WeeklySchedule {
       this.request++;
       this.draft = null;
     };
-    u.weekRefresh.onclick = u.weekCancel.onclick = () => this.load();
+    u.weekRetry.onclick = u.weekCancel.onclick = () => this.load();
     u.weekHeat.onclick = () => this.draw("heat");
     u.weekCool.onclick = () => this.draw("cool");
     u.weekEdit.onclick = () => {
@@ -493,6 +506,7 @@ class WeeklySchedule {
   block(message) {
     const u = this.ui;
     u.weekStatus.textContent = this.t(message);
+    u.weekError.textContent = "";
     u.weekBody.inert = true;
     u.weekSave.disabled = true;
     u.weekCancel.disabled = false;
@@ -516,7 +530,8 @@ class WeeklySchedule {
     this.draft = null;
     u.weekBody.inert = false;
     u.weekBody.hidden = u.weekFooter.hidden = u.weekEdit.hidden = true;
-    u.weekClose.hidden = u.weekRefresh.hidden = false;
+    u.weekClose.hidden = false;
+    u.weekRetry.hidden = true;
     u.weekStatus.textContent = this.t("Loading schedule…");
     try {
       const programs = await this.read("get_weekly_schedule");
@@ -532,7 +547,9 @@ class WeeklySchedule {
       u.weekStatus.textContent = this.t(message);
       this.draw(programs[this.season] ? this.season : programs.heat ? "heat" : "cool");
     } catch {
-      if (request === this.request) u.weekStatus.textContent = this.t("Unable to load schedule");
+      if (request !== this.request || !u.week.open) return;
+      u.weekRetry.hidden = false;
+      u.weekStatus.textContent = this.t("Unable to load schedule");
     }
   }
 
@@ -548,12 +565,24 @@ class WeeklySchedule {
 
   validate() {
     const u = this.ui;
-    const [a,b,c] = this.draft.setpoints;
-    const valid = a < b && b < c && [...u.weekKey.querySelectorAll("input")].every(input => input.checkValidity());
+    const inputs = [...u.weekKey.querySelectorAll("input")];
+    const values = this.draft.setpoints;
+    const invalid = inputs.map(input => !input.validity.valid);
+    const errors = [];
+    if (invalid.some(Boolean)) errors.push(this.t("Use 4 to 40 °C in 0.1 °C steps."));
+    for (const i of [0,1]) {
+      if (inputs.length && values[i] >= values[i+1]) {
+        invalid[i] = invalid[i+1] = true;
+        errors.push("T"+(i+1)+" "+this.t("must be lower than")+" T"+(i+2)+".");
+      }
+    }
+    inputs.forEach((input,i) => input.setAttribute("aria-invalid",String(invalid[i])));
+    u.weekError.textContent = errors.join(" ");
+    const valid = !errors.length;
     const {days,levels} = this.changes();
     const dirty = levels || Object.keys(days).length;
     u.weekSave.disabled = !dirty || !valid;
-    u.weekStatus.textContent = this.t(!valid ? "Use increasing temperatures (T1 < T2 < T3) in 0.1 °C steps." :
+    u.weekStatus.textContent = !valid ? "" : this.t(
       levels ? "Unsaved temperatures apply to every matching period this season." : dirty ? "Unsaved changes" : "");
   }
 
@@ -611,25 +640,35 @@ class WeeklySchedule {
     u.weekEdit.disabled = false;
     u.weekFooter.hidden = !editing;
     u.weekCancel.textContent = this.t("Cancel");
-    u.weekClose.hidden = u.weekRefresh.hidden = editing;
+    u.weekClose.hidden = editing;
     u.week.style.setProperty("--week-color",season === "heat" ? "#d67034" : "#477bd5");
     u.weekHeat.setAttribute("aria-pressed",season === "heat");
     u.weekCool.setAttribute("aria-pressed",season === "cool");
     u.weekKey.replaceChildren();
     this.data.setpoints.forEach((v,i) => {
+      if (i && editing && canEditLevels) addWeekElement(u.weekKey,"span","<").setAttribute("aria-hidden","true");
       const label = addWeekElement(u.weekKey,"label");
       label.style.borderColor = weekColors[i];
-      addWeekElement(label,"b","T"+(i+1));
+      const title = addWeekElement(label,"b");
+      const icon = addWeekElement(title,"ha-icon");
+      const heating = season === "heat";
+      icon.setAttribute("icon",heating ? "mdi:fire" : "mdi:snowflake");
+      icon.setAttribute("aria-hidden","true");
+      icon.style.setProperty("--mdc-icon-size",[14,18,22][heating ? i : 2-i]+"px");
+      title.append("T"+(i+1));
       if (editing && canEditLevels) {
         const input = addWeekElement(label,"input");
         Object.assign(input,{type:"number",min:"4",max:"40",step:"0.1",required:true,value:v.toFixed(1)});
+        input.setAttribute("aria-describedby","weekError");
         input.oninput = () => {
           this.draft.setpoints[i] = input.valueAsNumber;
           this.timeline();
           this.validate();
         };
-        label.append("°C");
-      } else label.append(this.temp(i));
+      } else {
+        addWeekElement(label,"span",this.card.degrees.format(v));
+      }
+      addWeekElement(label,"span","°C").className = "unit";
     });
     this.timeline();
     if (editing) this.validate();
@@ -746,16 +785,22 @@ class WeeklySchedule {
       } else add(line,"b",start);
       add(line,"span","– "+end);
       select("Level",[0,1,2].map(n=>[n,"T"+(n+1)+" · "+this.temp(n)]),level,v=>periods[i].level=Number(v));
-      const control = (icon,title,disabled,fn) => {
-        const button = add(line,"button",icon);
-        button.title = this.t(title);
-        button.setAttribute("aria-label",button.title+" "+start);
+      const control = (icon,title,hint,disabled,fn) => {
+        const button = add(line,"button");
+        add(button,"ha-icon").setAttribute("icon","mdi:"+icon);
+        button.title = hint;
+        button.setAttribute("aria-label",this.t(title)+" "+start+" – "+hint);
         button.disabled = disabled;
         button.onclick = () => {fn(); changed();};
       };
       const mid = Math.floor((timeSlot(start)+timeSlot(end))/2);
-      control("+","Split period",mid===timeSlot(start),()=>periods.splice(i+1,0,{start:slotTime(mid),level:(level+1)%3}));
-      control("−","Remove period",!i,()=>periods.splice(i,1));
+      const short = mid === timeSlot(start);
+      control("delete-outline","Remove period",
+        this.t(i ? "Remove and extend the previous period" : "The day must start at midnight"),
+        !i,()=>periods.splice(i,1));
+      control("content-cut","Split period",
+        short ? this.t("Minimum period: 20 min") : this.t("Split period at")+" "+slotTime(mid),
+        short,()=>periods.splice(i+1,0,{start:slotTime(mid),level:(level+1)%3}));
     });
   }
 }
