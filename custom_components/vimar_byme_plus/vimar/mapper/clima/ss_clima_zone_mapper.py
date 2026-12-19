@@ -4,8 +4,10 @@ from ...model.component.vimar_climate import (
     FanMode,
     HVACAction,
     HVACMode,
+    OutStatus,
     PresetMode,
     VimarClimate,
+    timed_manual_minutes,
 )
 from ...model.enum.sfetype_enum import SfeType
 from ...model.enum.sstype_enum import SsType
@@ -39,6 +41,14 @@ class SsClimaZoneMapper:
             change_over_mode=self.get_change_over_mode(component),
             preset_mode=self.preset_mode(component),
             preset_modes=self.preset_modes(component),
+            output_status=OutStatus.get_out_status(self._get_out_status(component)),
+            timed_manual_duration=timed_manual_minutes(
+                component.get_value(SfeType.STATE_TIMED_MANUAL)
+            ),
+            timed_manual_writable=bool(
+                component.is_enabled(SfeType.STATE_TIMED_MANUAL)
+                and component.is_enabled(SfeType.CMD_TIMED_MANUAL)
+            ),
             fan_mode=self.fan_mode(component),
             fan_modes=self.fan_modes(component),
             swing_mode=self.swing_mode(component),
@@ -52,7 +62,29 @@ class SsClimaZoneMapper:
             off_behaviour=self.off_behaviour(component),
             can_change_mode=self.can_change_mode(component),
             permission_granted=self.permission_granted(component),
+            fan_percentage=self.fan_percentage(component),
+            fan_automatic={"Automatic": True, "Manual": False}.get(
+                component.get_value(SfeType.STATE_FAN_MODE)
+            ),
+            fan_percentage_enabled=self.percentage_enabled(component),
+            fan_writable=component.is_enabled(SfeType.CMD_FAN_MODE)
+            and component.is_enabled(SfeType.CMD_FAN_SPEED),
         )
+
+    @staticmethod
+    def fan_percentage(component: UserComponent) -> int | None:
+        raw = component.get_value(SfeType.STATE_FAN_SPEED)
+        if raw is None or not str(raw).isdecimal() or len(str(raw)) > 3:
+            return None
+        value = int(raw)
+        return value if value <= 100 else None
+
+    @staticmethod
+    def percentage_enabled(component: UserComponent) -> bool:
+        # A proportional zone also reports a disabled, derived V1/V2/V3 value.
+        return component.is_enabled(
+            SfeType.STATE_FAN_SPEED
+        ) and not component.is_enabled(SfeType.STATE_FAN_SPEED_3V)
 
     def current_temperature(self, component: UserComponent) -> float | None:
         value = component.get_value(SfeType.STATE_AMBIENT_TEMPERATURE)

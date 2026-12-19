@@ -43,8 +43,16 @@
                 "title": "Configura VIMAR By-me Plus HUB",
                 "description": "Scegli la sezione da configurare.",
                 "menu_options": {
+                    "climate_card": "Scheda clima",
                     "counters": "Tipologia di sensori",
                     "realtime": "Intervallo aggiornamenti realtime"
+                }
+            },
+            "climate_card": {
+                "title": "Scheda clima",
+                "description": "La scheda è sempre disponibile nella dashboard. Questa opzione cambia solo la finestra dei termostati di questo gateway.",
+                "data": {
+                    "enabled": "Apri Vimar Climate quando selezioni un termostato"
                 }
             },
             "counters": {
@@ -67,6 +75,16 @@
         }
     },
     "services": {
+        "set_season": {
+            "name": "Cambia stagione",
+            "description": "Cambia stagione senza modificare il preset o accendere la zona.",
+            "fields": {
+                "season": {
+                    "name": "Stagione",
+                    "description": "Riscaldamento o raffrescamento."
+                }
+            }
+        },
         "restart": {
             "name": "Riavvia integrazione",
             "description": "Ricarica l'integrazione VIMAR By-me Plus HUB. Utile da automation per recuperare da una connessione bloccata.",

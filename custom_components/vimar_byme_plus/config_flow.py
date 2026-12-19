@@ -221,6 +221,9 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
     # Each section needs its own async_step_<id> for HA's flow manager.
     # Adding a new section: copy the pattern below.
 
+    async def async_step_climate_card(self, user_input=None):
+        return await self._render_section("climate_card", user_input)
+
     async def async_step_counters(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:

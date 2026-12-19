@@ -1,0 +1,941 @@
+// Standalone dashboard card. All commands go through Home Assistant services.
+const TAG = "vimar-climate-card";
+
+// Keep protocol values in English. Only the displayed labels are translated.
+const italian = new Map(Object.entries({
+  "Thermostat": "Termostato",
+  "Fan": "Ventola",
+  "Timed Manual Duration": "Durata manuale a tempo",
+  "Remaining time": "Tempo residuo",
+  "Humidity": "Umidità",
+  "optional": "facoltativo",
+  "Thermostat, timed override and fan controls": "Termostato, manuale a tempo e ventola",
+  "Select a climate entity": "Seleziona un termostato",
+  "Invalid field": "Campo non valido",
+  "Weekly schedule": "Programmazione settimanale",
+  "Refresh": "Aggiorna",
+  "Loading schedule…": "Caricamento programma…",
+  "No schedule available": "Nessun programma disponibile",
+  "Unable to load schedule": "Impossibile caricare il programma",
+  "Close": "Chiudi",
+  "Open native panel": "Apri pannello nativo",
+  "History": "Cronologia",
+  "Temperature history": "Storico temperatura",
+  "Humidity history": "Storico umidità",
+  "Air quality": "Qualità dell'aria",
+  "Air quality history": "Storico qualità dell'aria",
+  "Settings": "Impostazioni",
+  "More options": "Altre opzioni",
+  "Related": "Elementi correlati",
+  "Current temperature": "Temperatura attuale",
+  "Current temperature minus target": "Temperatura attuale meno temperatura impostata",
+  "above target": "sopra il target",
+  "below target": "sotto il target",
+  "At target": "Temperatura raggiunta",
+  "Target temperature": "Temperatura impostata",
+  "Lower temperature": "Abbassa la temperatura",
+  "Raise temperature": "Alza la temperatura",
+  "Power": "Accensione",
+  "Turn on": "Accendi",
+  "Turn off": "Spegni",
+  "Season": "Stagione",
+  "Heat": "Inverno",
+  "Cool": "Estate",
+  "Heating": "Riscaldamento",
+  "Cooling": "Raffrescamento",
+  "Idle": "In attesa",
+  "Preheating": "Preriscaldamento",
+  "Defrosting": "Sbrinamento",
+  "Drying": "Deumidificazione",
+  "Preset": "Modalità",
+  "Auto": "Automatico",
+  "Manual": "Manuale",
+  "Timed manual": "Manuale a tempo",
+  "Absence": "Assenza",
+  "Protection": "Protezione",
+  "Reduction": "Riduzione",
+  "Shorter duration": "Riduci durata",
+  "Longer duration": "Aumenta durata",
+  "Estimated remaining": "Tempo residuo stimato",
+  "Inactive": "Inattivo",
+  "Until": "Fino alle",
+  "No estimate available": "Stima non disponibile",
+  "Unavailable": "Non disponibile",
+  "Fan speed": "Velocità ventola",
+  "Fan unavailable": "Ventola non disponibile",
+  "Manual speed": "Velocità manuale",
+  "Last manual": "Ultima velocità manuale",
+  "Adjusting speed selects Manual": "Regolando la velocità si passa a Manuale",
+  "Fan control unavailable in Protection mode": "Controllo ventola non disponibile in modalità Protezione",
+  "Fan control unavailable in Absence mode": "Controllo ventola non disponibile in modalità Assenza",
+  "Fan control inactive until the output is active": "Controllo ventola disponibile quando l’uscita è attiva",
+}));
+
+function translator(hass) {
+  const language = hass?.language || hass?.locale?.language ||
+    document.querySelector("home-assistant")?.hass?.language || "en";
+  return language.toLowerCase().startsWith("it") ? translateItalian : translateEnglish;
+}
+const translateItalian = text => italian.get(text) ?? text;
+const translateEnglish = text => text;
+
+// Capture the original template strings once, before any live data is rendered.
+function staticLabels(root) {
+  const labels = [];
+  for (const element of root.querySelectorAll("ha-card *")) {
+    for (const attr of ["aria-label", "title"]) {
+      const key = element.getAttribute(attr);
+      if (key) labels.push(t => element.setAttribute(attr, t(key)));
+    }
+    for (const node of element.childNodes) {
+      if (node.nodeType !== Node.TEXT_NODE) continue;
+      const key = node.textContent.trim();
+      if (italian.has(key)) labels.push(t => { node.textContent = t(key); });
+    }
+  }
+  return t => labels.forEach(apply => apply(t));
+}
+
+const fields = {
+  entity: ["climate", "Thermostat"],
+  fan: ["fan", "Fan"],
+  duration: ["number", "Timed Manual Duration"],
+  remaining: ["sensor", "Remaining time"],
+  humidity: ["sensor", "Humidity"],
+  air_quality: ["sensor", "Air quality"],
+};
+const airColors = new Map([["-2", "#e53935"], ["-1", "#fb8c00"], ["0", "#43a047"],
+  ["1", "#9e9e9e"], ["2", "#9e9e9e"]]);
+const live = s => s && !["unknown", "unavailable"].includes(s.state);
+const numeric = n => n != null && n !== "" && Number.isFinite(Number(n));
+function time(value) {
+  if (!numeric(value)) return "—";
+  const hours = Math.floor(value / 60), minutes = value % 60;
+  if (!hours) return minutes + " min";
+  return hours + " h" + (minutes ? " " + minutes + " min" : "");
+}
+
+function related(hass, config) {
+  const states = hass.states, registry = hass.entities || {};
+  const device = registry[config.entity]?.device_id;
+  const siblings = device ? Object.keys(registry).filter(id =>
+    registry[id].device_id === device && states[id]) : [];
+  function find(key, matches) {
+    if (config[key]) return states[config[key]];
+    const choices = siblings.filter(id => id.startsWith(fields[key][0] + ".") && matches(states[id].attributes));
+    return choices.length === 1 ? states[choices[0]] : undefined;
+  }
+  function roomSensor(key, matches) {
+    const sensor = find(key, matches);
+    if (config[key] || sensor) return sensor;
+    if (key === "humidity" && numeric(states[config.entity]?.attributes.current_humidity)) return;
+    // Some zones use a separate Vimar probe in the same room.
+    const areaOf = entry => entry?.area_id || hass.devices?.[entry?.device_id]?.area_id;
+    const area = areaOf(registry[config.entity]);
+    if (!area) return;
+    const candidates = Object.keys(registry).filter(id => id.startsWith("sensor.") &&
+      registry[id].platform === "vimar_byme_plus" && areaOf(registry[id]) === area &&
+      states[id] && matches(states[id].attributes));
+    return candidates.length === 1 ? states[candidates[0]] : undefined;
+  }
+  return {
+    fan: find("fan", a => "speed_control_available" in a),
+    duration: find("duration", a => a.unit_of_measurement === "min" && a.step === 30),
+    remaining: find("remaining", a => "estimated_end" in a),
+    humidity: roomSensor("humidity", a => a.device_class === "humidity"),
+    air: roomSensor("air_quality", a => a.device_class === "enum" &&
+      a.options?.length === airColors.size && a.options.every(value => airColors.has(String(value)))),
+  };
+}
+
+const template = document.createElement("template");
+template.innerHTML = `
+<style>
+:host{display:block;--ink:var(--primary-text-color);--sub:var(--secondary-text-color);--accent:var(--primary-color,#008f99)}
+ha-card{padding:18px;display:grid;gap:15px;color:var(--ink);font-size:14px;container-type:inline-size}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.row,.group,button{display:flex;align-items:center;gap:8px}
+.row{justify-content:space-between}
+.group{min-width:0}
+button,select{color:inherit;font:inherit;cursor:pointer;border:0;background:transparent}
+button{min-height:40px;min-width:40px;border-radius:20px;justify-content:center;padding:0 10px;font-weight:550}
+button:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 12%,transparent)}
+button:disabled:not([aria-pressed=true]),select:disabled,input:disabled{opacity:.48;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent)}
+.pill,select,.stepper{background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:22px}
+select{max-width:100%;height:42px;padding:0 12px;font-weight:550}
+option{background:var(--card-background-color,#fff);color:var(--ink)}
+#title{padding:0;text-align:left;justify-content:flex-start;font-size:18px;min-width:0}
+#name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#status{font-size:13px;color:var(--sub);margin-top:-5px}
+button[aria-pressed=true]{color:var(--ink);background:color-mix(in srgb,var(--accent) 24%,transparent)}
+#hero{background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 13%,transparent),color-mix(in srgb,var(--accent) 3%,transparent));border-radius:18px;padding:16px;flex-wrap:wrap}
+#reading{font-size:clamp(34px,12cqw,48px);font-weight:450;letter-spacing:-1.6px}
+small{display:block;color:var(--sub);font-size:12px;line-height:1.55}
+b,output,#reading{font-variant-numeric:tabular-nums}
+b{font-size:16px;font-weight:550}
+#reading,#humidity{padding:0 4px;margin-left:-4px;min-height:28px;border-radius:8px;max-width:100%}
+.measurements{min-width:0}
+#readings{flex-wrap:wrap;gap:0 6px}
+#readings button{flex:none}
+#probes{display:flex;align-items:center}
+#air{min-width:28px;min-height:28px;padding:0;--mdc-icon-size:18px}
+#humidity:disabled{opacity:1}
+#humidity{font-size:18px;color:var(--sub);gap:3px}
+ha-icon{--mdc-icon-size:20px}
+.stepper{gap:0;justify-content:space-between}
+.stepper button{font-size:22px;font-weight:400}
+.stepper b{min-width:50px;text-align:center}
+section{border-top:1px solid var(--divider-color,#8883);padding-top:14px;display:grid;gap:10px}
+input[type=range]{width:100%;margin:0;height:30px;accent-color:var(--accent)}
+#fanMode{gap:0}
+#fanMode button{font-size:13px}
+@container(max-width:345px){
+ ha-card[lang=it] #seasonRow #season button{flex-direction:column;gap:1px}
+ ha-card[lang=it] #fanMode button{padding:0 6px}
+}
+#message{font-size:13px;color:var(--error-color,#c43b40);overflow-wrap:anywhere}
+.wrap{flex-wrap:wrap}
+ha-card{gap:12px}
+:host([popup]) ha-card{--ha-card-border-width:0;--ha-card-border-radius:0;border:0;box-shadow:none;border-radius:0}
+#activity{font-size:16px;font-weight:600;line-height:1.35;color:var(--ink)}
+#seasonRow{align-items:stretch}
+#season{display:flex;gap:3px;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+#season button{flex:1;border-radius:9px;gap:5px;font-size:13px;padding:0 6px}
+#season button[aria-pressed=true]{background:var(--accent);color:#fff}
+#output{--mdc-icon-size:44px;color:var(--accent)}
+#reading{font-size:36px}
+#delta{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--sub)}
+#delta[data-sign="1"]{color:color-mix(in srgb,#ff792e 75%,var(--ink))}
+#delta[data-sign="-1"]{color:color-mix(in srgb,#409cff 75%,var(--ink))}
+#dial{position:relative;width:min(100%,264px);margin:auto;aspect-ratio:260/208}
+#face{width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+#face[aria-disabled=true]{cursor:default;touch-action:auto}
+#face:focus{outline:none}
+#face:focus-visible #knob{filter:drop-shadow(0 0 3px var(--ink))}
+#track{stroke:color-mix(in srgb,var(--ink) 10%,transparent)}
+#fill{stroke:var(--accent);opacity:.58}
+#fill.active{opacity:1}
+#knob{stroke:var(--accent);fill:white;stroke-width:3}
+#ambient{fill:var(--ink);stroke:var(--card-background-color,#222);stroke-width:1.5}
+#center{position:absolute;inset:30% 0 auto;text-align:center;pointer-events:none}
+#target{font-size:clamp(32px,13cqw,42px);font-weight:450;letter-spacing:-1px}
+#buttons{position:absolute;bottom:1%;width:100%;justify-content:center;pointer-events:none}
+#buttons button{pointer-events:auto;font-size:22px;border:1px solid var(--divider-color,#8886)}
+#remainingRow[aria-disabled=true]{opacity:.5}
+#percent{font-size:20px}
+#heading{gap:2px;position:relative}
+#heading button{padding:0 7px;min-width:36px}
+#heading #title{min-width:0;flex:1;padding:6px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:1px;line-height:1.2;border-radius:16px}
+#area{font-size:11px;text-transform:uppercase;color:var(--sub);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#menu{position:absolute;top:100%;right:0;z-index:5;background:var(--card-background-color,#fff);padding:6px;border-radius:12px;box-shadow:0 4px 18px #0004}
+#menu button{width:100%;justify-content:flex-start;font-size:14px}
+#hero{padding:12px;gap:8px;flex-wrap:nowrap}
+#hero small{line-height:1.25}
+#mode{flex-shrink:0}
+#mode{position:relative;display:flex;align-items:center;gap:9px;border-radius:12px;padding:8px 12px;background:color-mix(in srgb,var(--ink) 7%,transparent);cursor:pointer}
+#mode::before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}
+#mode:focus-within{outline:2px solid var(--accent)}
+#preset{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+#humidity ha-icon{--mdc-icon-size:18px}
+#season{flex:1}
+#power{flex:0 0 84px;height:46px;border-radius:16px;gap:6px;font-size:15px}
+#mode>span{display:grid}
+#presetLabel,#mode>span::after{grid-area:2/1;font-weight:550;white-space:nowrap}
+#mode>span::after{content:attr(data-longest);visibility:hidden}
+#power ha-icon{--mdc-icon-size:24px}
+#power[aria-pressed=true]{color:var(--accent)}
+#durationRow>.group:first-child{flex:1;min-width:105px;line-height:1.35}
+#durationRow>.stepper{flex-shrink:0}
+#heat[aria-pressed=true]{background:#d85e1d}
+#cool[aria-pressed=true]{background:#2975ce}
+:host([standby]) #fill,:host([standby]) #knob{opacity:.42}
+:host([standby]) #target,:host([standby]) #output{opacity:.72}
+:host([standby]) #season button[aria-pressed=true]{opacity:.56}
+#fan[aria-disabled=true]>.row{opacity:.48}
+#fan[aria-disabled=true] button:disabled{opacity:1;cursor:default}
+:host([standby]) #mode::before{opacity:.45}
+:host([standby]) #mode{cursor:default}
+:host([standby]) #hero{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+#duration{min-width:78px;font-size:15px}
+@container(max-width:325px){
+ #hero{padding:10px;gap:6px}
+ #output{--mdc-icon-size:28px}
+ #reading{font-size:28px}
+ #mode{gap:5px;padding:8px;font-size:13px}
+ #power{flex-basis:72px;padding:0 6px}
+ #heading #title{padding:6px 10px}
+ #season button{font-size:12px;padding:0 3px}
+ #heading button{min-width:32px;padding:0 4px}
+}
+@container(max-width:255px){#durationRow{flex-direction:column;align-items:stretch}#hero{flex-wrap:wrap}#seasonRow{flex-wrap:wrap}#season{min-width:135px}#mode{margin-left:auto}}
+#week{width:min(940px,96vw);max-width:96vw;max-height:92dvh;overflow:auto;background:var(--card-background-color,#fff);color:var(--ink);border:0;border-radius:18px;padding:clamp(12px,3vw,26px);font:inherit;font-variant-numeric:tabular-nums}
+#week::backdrop{background:#0007}
+#week h2{margin:0;font-size:18px}
+#weekZone{color:var(--sub);overflow-wrap:anywhere}
+#weekControls{margin:16px 0;display:flex;gap:4px;flex-wrap:wrap}
+#weekControls button[aria-pressed=true]{background:var(--week-color);color:white}
+#weekKey{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-left:auto}
+#weekKey span{display:flex;align-items:center;gap:5px}
+#weekKey i{width:12px;height:12px;border-radius:4px}
+#weekChart{display:grid;gap:4px;--day-width:clamp(34px,11vw,110px)}
+#weekChart button{padding:4px 0;gap:0;border-radius:8px;justify-content:start}
+#weekChart button[aria-pressed=true]{color:var(--week-color)}
+#weekChart button[aria-pressed=true] strong{text-decoration:underline;text-underline-offset:4px}
+#weekChart strong{width:var(--day-width);text-align:left;text-transform:capitalize}
+#weekChart .track{display:flex;flex:1;overflow:hidden;border-radius:7px}
+#weekChart .track span{height:34px;display:grid;place-items:center;overflow:hidden;white-space:nowrap;color:white;font-size:13px;container-type:inline-size}
+#weekChart .track b{font-weight:550}
+@container(max-width:54px){#weekChart .track b{display:none}}
+#weekScale{display:flex;justify-content:space-between;margin-left:var(--day-width);font-size:12px;color:var(--sub)}
+#weekDetails{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+#weekDetails span{padding:6px 10px;border-left:4px solid;background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:4px}
+@media(max-width:620px){#weekKey{width:100%;margin-top:8px;font-size:13px}#weekChart strong{font-size:12px}}
+</style>
+<ha-card>
+ <div id="heading" class="row">
+  <button id="close" aria-label="Close" hidden><ha-icon icon="mdi:close"></ha-icon></button>
+  <button id="title" title="Open native panel"><span id="area"></span><span id="name"></span></button>
+  <button id="calendar" hidden aria-label="Weekly schedule" title="Weekly schedule"><ha-icon icon="mdi:calendar-week"></ha-icon></button>
+  <button id="history" aria-label="History" title="History"><ha-icon icon="mdi:chart-box-outline"></ha-icon></button>
+  <button id="settings" aria-label="Settings" title="Settings"><ha-icon icon="mdi:cog-outline"></ha-icon></button>
+  <button id="menuToggle" aria-label="More options" aria-expanded="false" aria-controls="menu"><ha-icon icon="mdi:dots-vertical"></ha-icon></button>
+  <div id="menu" hidden>
+   <button id="related">Related</button>
+   <button id="native">Open native panel</button>
+  </div>
+ </div>
+ <div id="status" hidden></div>
+ <div id="hero" class="row">
+  <div class="group"><ha-icon id="output" hidden></ha-icon><div class="measurements">
+   <small>Current temperature</small>
+   <div id="readings" class="group">
+    <button id="reading" title="Temperature history"></button>
+    <div id="probes">
+     <button class="group" id="humidity" title="Humidity history"><ha-icon icon="mdi:water-percent"></ha-icon><span id="rh"></span></button>
+     <button id="air" hidden><ha-icon icon="mdi:air-filter"></ha-icon></button>
+    </div>
+   </div>
+   <div id="delta" hidden></div>
+  </div></div>
+ <button class="pill" id="power" aria-label="Power"><ha-icon icon="mdi:power"></ha-icon><span id="powerState"></span></button>
+ </div>
+ <div id="dial">
+  <svg id="face" viewBox="0 0 260 208" role="slider" aria-label="Target temperature" tabindex="0">
+   <g fill="none" stroke-width="16" stroke-linecap="round">
+    <path id="track" d="M 52.705 188.597 A 104 104 0 1 1 207.295 188.597"/>
+    <path id="fill"/>
+   </g>
+   <circle id="knob" r="9"/><circle id="ambient" r="4"/>
+  </svg>
+  <div id="center"><small id="activity"></small><b id="target"></b></div>
+  <div id="buttons" class="group"><button id="down" aria-label="Lower temperature">&minus;</button><button id="up" aria-label="Raise temperature">+</button></div>
+ </div>
+ <div class="row" id="seasonRow">
+ <div id="season" role="group" aria-label="Season">
+  <button id="heat"><ha-icon icon="mdi:fire"></ha-icon>Heat</button>
+  <button id="cool"><ha-icon icon="mdi:snowflake"></ha-icon>Cool</button>
+ </div>
+  <label id="mode"><span><small>Preset</small><span id="presetLabel"></span></span><select id="preset" aria-label="Preset"></select></label>
+ </div>
+ <section id="timer">
+  <div id="durationRow" class="row wrap"><span class="group"><ha-icon icon="mdi:timer-outline"></ha-icon>Timed Manual Duration</span>
+  <div class="group stepper"><button id="less" aria-label="Shorter duration">−</button><b id="duration"></b><button id="more" aria-label="Longer duration">+</button></div></div>
+  <div class="row" id="remainingRow"><div>Estimated remaining<small id="end"></small></div><b id="remaining"></b></div>
+ </section>
+ <section id="fan">
+  <div class="row wrap"><div class="group"><ha-icon icon="mdi:fan"></ha-icon><b id="percent"></b></div>
+  <div id="fanMode" class="group pill"><button id="auto">Auto</button><button id="manual">Manual</button></div></div>
+  <input id="speed" type="range" min="1" max="100" step="1" aria-label="Fan speed">
+  <small id="fanHint"></small>
+ </section>
+ <div id="message" role="alert" hidden></div>
+ <dialog id="week" aria-labelledby="weekTitle">
+  <div class="row">
+   <div><h2 id="weekTitle">Weekly schedule</h2><div id="weekZone"></div></div>
+   <div class="group">
+    <button id="weekRefresh" aria-label="Refresh" title="Refresh"><ha-icon icon="mdi:refresh"></ha-icon></button>
+    <button id="weekClose" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button>
+   </div>
+  </div>
+  <div id="weekStatus" role="status"></div>
+  <div id="weekControls" hidden>
+   <button id="weekHeat">Heat</button><button id="weekCool">Cool</button>
+   <div id="weekKey"></div>
+  </div>
+  <div id="weekChart"></div>
+  <div id="weekDetails" aria-live="polite"></div>
+ </dialog>
+</ha-card>`;
+
+class VimarClimateCard extends HTMLElement {
+  static getConfigElement() { return document.createElement(TAG + "-editor"); }
+  static getStubConfig(hass) {
+    const entity = Object.keys(hass.states).find(id =>
+      id.startsWith("climate.") && hass.entities?.[id]?.platform === "vimar_byme_plus");
+    return {entity: entity || ""};
+  }
+  getCardSize() { return 11; }
+
+  constructor() {
+    super();
+    this.attachShadow({mode:"open"}).append(template.content.cloneNode(true));
+    this.applyLabels = staticLabels(this.shadowRoot);
+    const ui = this.ui = Object.fromEntries([...this.shadowRoot.querySelectorAll("[id]")].map(el => [el.id, el]));
+    ui.calendar.onclick = () => {
+      this.weekSeason = this.season;
+      this.weekDay = 0;
+      ui.week.showModal();
+      this.loadWeek();
+    };
+    ui.weekClose.onclick = () => ui.week.close();
+    ui.weekRefresh.onclick = () => this.loadWeek();
+    ui.weekHeat.onclick = () => this.drawWeek("heat");
+    ui.weekCool.onclick = () => this.drawWeek("cool");
+    ui.reading.onclick = () => this.openNative("history");
+    ui.air.onclick = () => this.openNative("history", this.links.air.entity_id);
+    ui.humidity.onclick = () => {
+      if (!ui.humidity.disabled) this.openNative("history", this.links.humidity.entity_id);
+    };
+    ui.close.onclick = () => this.closest("dialog[data-vimar-climate]")?.close();
+    ui.title.onclick = ui.native.onclick = () => this.openNative();
+    for (const view of ["history", "settings", "related"]) {
+      ui[view].onclick = () => this.openNative(view);
+    }
+    const showMenu = visible => {
+      ui.menu.hidden = !visible;
+      ui.menuToggle.setAttribute("aria-expanded", String(visible));
+    };
+    ui.menuToggle.onclick = () => showMenu(ui.menu.hidden);
+    ui.heading.onfocusout = event => {
+      if (!ui.heading.contains(event.relatedTarget)) showMenu(false);
+    };
+    this.shadowRoot.addEventListener("pointerdown", event => {
+      if (!ui.heading.contains(event.target)) showMenu(false);
+    });
+    ui.heading.onkeydown = event => {
+      if (event.key === "Escape" && !ui.menu.hidden) {
+        event.preventDefault();
+        showMenu(false);
+        ui.menuToggle.focus();
+      }
+    };
+    ui.power.onclick = () => this.send(this.zone, this.zone.state === "off" ? "turn_on" : "turn_off");
+    for (const mode of ["heat", "cool"]) {
+      ui[mode].onclick = () => this.send(this.zone, "set_season", {season:mode}, "vimar_byme_plus");
+    }
+    ui.preset.onchange = () => this.send(this.zone, "set_preset_mode", {preset_mode:ui.preset.value});
+    ui.down.onclick = () => this.setTarget(this.target - this.step);
+    ui.up.onclick = () => this.setTarget(this.target + this.step);
+    ui.face.onkeydown = event => {
+      const values = {ArrowDown:this.target-this.step, ArrowLeft:this.target-this.step,
+        ArrowUp:this.target+this.step, ArrowRight:this.target+this.step, Home:this.min, End:this.max};
+      if (!Object.hasOwn(values,event.key)) return;
+      event.preventDefault();
+      this.setTarget(values[event.key]);
+    };
+    ui.face.onpointerdown = event => {
+      if (event.isPrimary && event.button === 0) event.preventDefault();
+      if (!this.adjustable || !event.isPrimary || event.button !== 0) return;
+      const point = this.dialPoint(event);
+      if (Math.abs(point.radius - 104) > 24 || Math.abs(point.angle) > 140) return;
+      ui.face.setPointerCapture(event.pointerId);
+      this.setting = true;
+      this.preview(point.angle);
+    };
+    ui.face.onpointermove = event => {
+      if (this.setting && ui.face.hasPointerCapture(event.pointerId)) this.preview(this.dialPoint(event).angle);
+    };
+    ui.face.onpointerup = event => {
+      if (!this.setting || !ui.face.hasPointerCapture(event.pointerId)) return;
+      this.setting = false;
+      this.setTarget(this.pendingTarget);
+    };
+    ui.face.onlostpointercapture = ui.face.onpointercancel = () => {
+      if (this.setting) { this.setting = false; this.render(); }
+    };
+    for (const [id, sign] of [["less",-1],["more",1]]) {
+      ui[id].onclick = () => this.send(this.links.duration,"set_value", {
+        value: Number(this.links.duration.state) + sign * this.links.duration.attributes.step
+      });
+    }
+    for (const mode of ["auto","manual"]) {
+      ui[mode].onclick = () => this.send(this.links.fan,"set_preset_mode",{preset_mode:mode});
+    }
+    ui.speed.oninput = () => {
+      this.dragging = true;
+      ui.percent.textContent = ui.speed.value + "%";
+    };
+    ui.speed.onchange = () => {
+      this.dragging = false;
+      if (!ui.speed.disabled) this.send(this.links.fan,"set_percentage",{percentage:Number(ui.speed.value)});
+    };
+    ui.speed.onpointercancel = () => {this.dragging = false; this.render();};
+  }
+
+  dialPoint(event) {
+    const rect = this.ui.face.getBoundingClientRect();
+    const scale = 260 / rect.width;
+    const x = (event.clientX - rect.left) * scale - 130;
+    const y = (event.clientY - rect.top) * scale - 119;
+    return {angle:Math.atan2(x, -y) * 180 / Math.PI, radius:Math.hypot(x, y)};
+  }
+
+  preview(angle) {
+    const ratio = Math.max(0, Math.min(1, (angle + 132) / 264));
+    this.pendingTarget = Math.min(this.max, this.min +
+      Math.round(ratio * (this.max - this.min) / this.step) * this.step);
+    this.drawDial(this.pendingTarget);
+  }
+
+  setTarget(value) {
+    if (!this.adjustable) return;
+    const temperature = +Math.min(this.max, Math.max(this.min, value)).toFixed(2);
+    // M2 sends Timed manual before the setpoint when the zone is in Auto.
+    if (temperature !== this.target) this.send(this.zone, "set_temperature", {temperature});
+    else this.render();
+  }
+
+  drawDial(value) {
+    const u = this.ui;
+    const current = this.zone?.attributes.current_temperature;
+    const valid = this.max > this.min && numeric(value);
+    u.delta.hidden = !valid || !numeric(current);
+    if (!u.delta.hidden) {
+      // Subtract in tenths to match the displayed temperatures.
+      const delta = (Math.round(current * 10) - Math.round(value * 10)) / 10;
+      u.delta.dataset.sign = Math.sign(delta);
+      const t = this.translateLabel;
+      u.delta.textContent = delta === 0 ? t("At target") :
+        this.signedDegrees.format(delta) + "\u00a0" + this._hass.config.unit_system.temperature +
+        " " + t(delta > 0 ? "above target" : "below target");
+    }
+    const angle = n => Math.max(-132, Math.min(132, 264 * (n - this.min) / (this.max - this.min) - 132));
+    const point = deg => {
+      const rad = deg * Math.PI / 180;
+      return [130 + 104 * Math.sin(rad), 119 - 104 * Math.cos(rad)];
+    };
+    const position = (circle, deg) => {
+      const [x,y] = point(deg);
+      circle.setAttribute("cx", x);
+      circle.setAttribute("cy", y);
+    };
+    const cool = this.season === "cool";
+    const start = cool ? 132 : -132;
+    const end = valid ? angle(value) : start;
+    u.fill.setAttribute("d", valid && end !== start ?
+      "M " + point(start).join(" ") + " A 104 104 0 " + Number(Math.abs(end-start)>180) +
+      " " + Number(!cool) + " " + point(end).join(" ") : "");
+    u.knob.style.display = valid ? "" : "none";
+    u.ambient.style.display = valid && numeric(current) ? "" : "none";
+    if (valid) {
+      position(u.knob, end);
+      if (numeric(current)) position(u.ambient, angle(current));
+      u.face.setAttribute("aria-valuenow", Number(value).toFixed(1));
+    } else u.face.removeAttribute("aria-valuenow");
+    u.target.textContent = valid ? this.degrees.format(value) + this._hass.config.unit_system.temperature :
+      this.zone?.state === "off" ? "Off" : "—";
+    u.face.setAttribute("aria-valuetext", u.target.textContent);
+  }
+
+  async loadWeek() {
+    const u = this.ui, entity = this.weekEntity = this.config.entity;
+    const request = this.weekRequest = Symbol();
+    u.weekZone.textContent = this.zone.attributes.friendly_name || entity;
+    u.weekControls.hidden = true;
+    u.weekChart.replaceChildren();
+    u.weekDetails.replaceChildren();
+    u.weekStatus.textContent = this.translateLabel("Loading schedule…");
+    try {
+      const result = await this._hass.callWS({
+        type:"call_service", domain:"vimar_byme_plus", service:"get_weekly_schedule",
+        target:{entity_id:entity}, return_response:true
+      });
+      if (request !== this.weekRequest || !u.week.open) return;
+      this.programs = result.response?.[entity] || {};
+      const {heat, cool} = this.programs;
+      if (!heat && !cool) {
+        u.weekStatus.textContent = this.translateLabel("No schedule available");
+        return;
+      }
+      u.weekStatus.textContent = "";
+      u.weekHeat.hidden = !heat;
+      u.weekCool.hidden = !cool;
+      this.drawWeek(this.programs[this.weekSeason] ? this.weekSeason : heat ? "heat" : "cool");
+      u.weekControls.hidden = false;
+    } catch {
+      if (request === this.weekRequest) u.weekStatus.textContent = this.translateLabel("Unable to load schedule");
+    }
+  }
+
+  drawWeek(season) {
+    this.weekSeason = season;
+    const u = this.ui, {days, setpoints} = this.programs[season];
+    const colors = ["#317040", "#627918", "#b6510e"];
+    const locale = this._hass.language || "en";
+    const degrees = new Intl.NumberFormat(locale, {minimumFractionDigits:1, maximumFractionDigits:1});
+    const temp = value => degrees.format(value) + " °C";
+    const weekday = new Intl.DateTimeFormat(locale, {weekday:"long"});
+    const short = new Intl.DateTimeFormat(locale, {weekday:"short"});
+    const add = (parent, tag, text = "") => {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      parent.append(el);
+      return el;
+    };
+    u.week.style.setProperty("--week-color", season === "heat" ? "#b6510e" : "#2869b7");
+    u.weekHeat.setAttribute("aria-pressed", season === "heat");
+    u.weekCool.setAttribute("aria-pressed", season === "cool");
+    u.weekKey.replaceChildren();
+    setpoints.forEach((value, i) => {
+      const label = add(u.weekKey, "span");
+      add(label, "i").style.background = colors[i];
+      label.append(temp(value));
+    });
+    u.weekChart.replaceChildren();
+    const scale = add(u.weekChart, "div");
+    scale.id = "weekScale";
+    for (const hour of ["00", "06", "12", "18", "24"]) add(scale, "span", hour);
+    const minutes = time => Number(time.slice(0,2)) * 60 + Number(time.slice(3));
+    days.forEach((periods, i) => {
+      const date = new Date(2024, 0, 1 + i); // Monday through Sunday
+      const row = add(u.weekChart, "button");
+      add(row, "strong", short.format(date));
+      const track = add(row, "span");
+      track.className = "track";
+      const intervals = periods.map(({start, level, temperature}, j) => {
+        const end = periods[j + 1]?.start || "24:00";
+        const text = start + "–" + end + " · " + temp(temperature);
+        const block = add(track, "span");
+        block.style.width = (minutes(end) - minutes(start)) * 100 / 1440 + "%";
+        block.style.background = colors[level];
+        block.title = text;
+        add(block, "b", temp(temperature));
+        return {text, level};
+      });
+      row.setAttribute("aria-label", [weekday.format(date), ...intervals.map(p => p.text)].join(", "));
+      row.setAttribute("aria-pressed", i === this.weekDay);
+      row.onclick = () => {
+        this.weekDay = i;
+        for (const button of u.weekChart.querySelectorAll("button")) button.setAttribute("aria-pressed", button === row);
+        u.weekDetails.replaceChildren();
+        add(u.weekDetails, "b", weekday.format(date));
+        for (const {text, level} of intervals) add(u.weekDetails, "span", text).style.borderLeftColor = colors[level];
+      };
+      if (i === this.weekDay) row.onclick();
+    });
+  }
+
+  openNative(view = "info", entityId = this.config.entity) {
+    this.ui.menu.hidden = true;
+    this.ui.menuToggle.setAttribute("aria-expanded", "false");
+    const root = document.querySelector("home-assistant") || this;
+    this.closest("dialog[data-vimar-climate]")?.close();
+    openingNative = true;
+    try {
+      root.dispatchEvent(new CustomEvent("hass-more-info", {
+        bubbles:true, composed:true, detail:{entityId, view, vimarNative:true}
+      }));
+    } finally {
+      openingNative = false;
+    }
+  }
+
+  setConfig(config) {
+    if (!config.entity?.startsWith("climate.")) throw Error(translator(this._hass)("Select a climate entity"));
+    for (const [key,[domain]] of Object.entries(fields)) {
+      if (config[key] && !config[key].startsWith(domain + ".")) throw Error(translator(this._hass)("Invalid field") + ": " + translator(this._hass)(fields[key][1]));
+    }
+    this.config = {...config};
+    this.setting = false;
+    this.dragging = false;
+    this.render();
+  }
+
+  set hass(value) { this._hass = value; this.render(); }
+
+  async send(entity, service, data = {}, domain = entity?.entity_id.split(".")[0]) {
+    if (this.busy || !live(entity)) return;
+    this.busy = true;
+    this.ui.message.hidden = true;
+    this.render();
+    try {
+      await this._hass.callService(domain,service,{entity_id:entity.entity_id,...data});
+    } catch (error) {
+      this.ui.message.textContent = error.message || String(error);
+      this.ui.message.hidden = false;
+    } finally {
+      this.busy = false;
+      this.render();
+    }
+  }
+
+  render() {
+    const hass = this._hass, config = this.config, u = this.ui;
+    if (!hass || !config) return;
+    const t = translator(hass);
+    if (this.translateLabel !== t) {
+      this.translateLabel = t;
+      this.shadowRoot.querySelector("ha-card").lang = t === translateItalian ? "it" : "en";
+      this.applyLabels(t);
+      u.delta.title = t("Current temperature minus target");
+      u.presetLabel.parentElement.dataset.longest = t("Timed manual");
+      delete u.preset.dataset.modes;
+    }
+    const locale = hass.language || hass.locale?.language || "en";
+    if (this.numberLocale !== locale) {
+      this.numberLocale = locale;
+      this.degrees = new Intl.NumberFormat(locale, {minimumFractionDigits:1, maximumFractionDigits:1});
+      this.signedDegrees = new Intl.NumberFormat(locale, {minimumFractionDigits:1, maximumFractionDigits:1, signDisplay:"exceptZero"});
+    }
+    const zone = this.zone = hass.states[config.entity];
+    const a = zone?.attributes || {};
+    const {fan, duration, remaining, humidity, air} = this.links = related(hass, config);
+    u.calendar.hidden = !a.vimar_weekly_schedule;
+    u.calendar.disabled = !live(zone);
+    if (u.week.open && (u.calendar.hidden || u.calendar.disabled || this.weekEntity !== config.entity)) u.week.close();
+    const online = !!live(zone), off = zone?.state === "off";
+    const locked = !online || this.busy === true;
+    const unit = hass.config.unit_system.temperature;
+    const temp = n => numeric(n) ? this.degrees.format(n) + unit : "—";
+    const action = off ? a.vimar_output || "off" : a.hvac_action || zone?.state;
+    this.toggleAttribute("standby", off);
+    const protectedZone = off && ["Protection", "Absence"].includes(a.preset_mode);
+    const active = online && ["heating","cooling"].includes(action);
+    const season = this.season = off ? a.vimar_season : online ? zone.state : null;
+    this.style.setProperty("--accent", season === "heat" ? "#e66922" : season === "cool" ? "#327dda" : "#6c7279");
+    u.name.textContent = config.name || a.friendly_name || config.entity;
+    const registry = hass.entities?.[config.entity];
+    const area = registry?.area_id || hass.devices?.[registry?.device_id]?.area_id;
+    u.area.textContent = hass.areas?.[area]?.name || "";
+    u.area.hidden = !u.area.textContent;
+    u.title.disabled = u.history.disabled = u.menuToggle.disabled = !zone;
+    u.settings.hidden = !registry || !hass.user?.is_admin;
+    u.power.disabled = locked || !(a.supported_features & (off ? 256 : 128));
+    u.power.setAttribute("aria-pressed", String(online && !off));
+    u.powerState.textContent = online ? (off ? "Off" : "On") : "—";
+    u.power.title = t(off ? "Turn on" : "Turn off");
+    u.status.hidden = online;
+    u.status.textContent = t("Unavailable");
+    const label = action ? action.charAt(0).toUpperCase() + action.slice(1) : "";
+    u.activity.textContent = online && action !== "off" ? t(label) : "";
+    u.output.hidden = !active;
+    u.output.style.color = action === "heating" ? "#ff792e" : "#409cff";
+    u.output.setAttribute("icon", action === "heating" ? "mdi:fire" : "mdi:snowflake");
+    u.fill.classList.toggle("active", active);
+    for (const mode of ["heat", "cool"]) {
+      u[mode].hidden = online && !a.hvac_modes?.includes(mode);
+      u[mode].disabled = locked || mode === season || a.hvac_modes?.length < 3;
+      u[mode].setAttribute("aria-pressed", String(online && mode === season));
+    }
+    u.reading.textContent = online ? temp(a.current_temperature) : "—";
+    u.reading.disabled = !online || !numeric(a.current_temperature);
+    const hasSensor = numeric(humidity?.state);
+    const rh = hasSensor ? humidity.state : !config.humidity && online ? a.current_humidity : null;
+    u.humidity.hidden = !numeric(rh);
+    u.humidity.disabled = !hasSensor;
+    u.humidity.title = t(hasSensor ? "Humidity history" : "Humidity");
+    u.rh.textContent = u.humidity.hidden ? "" : Number(rh).toLocaleString(locale) + "%";
+    u.air.hidden = !airColors.has(air?.state);
+    u.probes.hidden = u.humidity.hidden && u.air.hidden;
+    if (!u.air.hidden) {
+      u.air.style.color = airColors.get(air.state);
+      u.air.title = t("Air quality history") + " (" + air.state + ")";
+      u.air.setAttribute("aria-label", u.air.title);
+    }
+    const modes = a.preset_modes || [];
+    u.mode.hidden = !online || (off ? !protectedZone : !modes.length);
+    if (u.preset.dataset.modes !== JSON.stringify(modes)) {
+      u.preset.replaceChildren(...modes.map(m => new Option(t(m),m)));
+      u.preset.dataset.modes = JSON.stringify(modes);
+    }
+    u.preset.value = a.preset_mode || "";
+    u.presetLabel.textContent = t(a.preset_mode) || "—";
+    u.preset.disabled = locked || off;
+    this.target = Number(a.temperature);
+    this.step = Number(a.target_temp_step) || 0.5;
+
+    this.min = Number(a.min_temp);
+    this.max = Number(a.max_temp);
+    this.adjustable = !locked && !off && numeric(a.temperature) && this.max > this.min && !!(a.supported_features & 1);
+    if (!this.adjustable) this.setting = false;
+    u.face.setAttribute("aria-disabled", String(!this.adjustable));
+    u.face.tabIndex = this.adjustable ? 0 : -1;
+    if (this.max > this.min) {
+      u.face.setAttribute("aria-valuemin", this.min);
+      u.face.setAttribute("aria-valuemax", this.max);
+    }
+    u.buttons.hidden = !online || off;
+    u.down.disabled = !this.adjustable || this.target - this.step < this.min - 1e-6;
+    u.up.disabled = !this.adjustable || this.target + this.step > this.max + 1e-6;
+    const showTarget = online && (!off || (protectedZone && numeric(a.temperature)));
+    this.drawDial(!showTarget ? null : this.setting ? this.pendingTarget : a.temperature);
+
+    const timed = online && !off && a.preset_mode === "Timed manual";
+    u.durationRow.hidden = !duration;
+    u.remainingRow.hidden = !remaining;
+    u.remainingRow.setAttribute("aria-disabled", String(!timed));
+    u.timer.hidden = !duration && !remaining;
+    u.duration.textContent = time(duration?.state);
+    const limits = duration?.attributes;
+    const fixed = locked || off || !live(duration) || !numeric(duration.state) || !limits.step;
+    u.less.disabled = fixed || Number(duration.state) - limits.step < limits.min;
+    u.more.disabled = fixed || Number(duration.state) + limits.step > limits.max;
+    u.remaining.textContent = timed ? time(remaining?.state) : "—";
+    const deadline = remaining?.attributes.estimated_end;
+    const end = deadline ? new Date(deadline) : null;
+    u.end.textContent = !timed ? t("Inactive") : end && !isNaN(end) ? t("Until") + " " + end.toLocaleTimeString(locale, {
+      hour:"2-digit", minute:"2-digit", timeZone:hass.config.time_zone
+    }) : t("No estimate available");
+
+    u.fan.hidden = !fan;
+    if (!fan) { this.dragging = false; return; }
+    const f = fan.attributes;
+    const inactive = locked || off || !active || !live(fan) || f.speed_control_available !== true;
+    u.fan.setAttribute("aria-disabled", String(inactive));
+    if (inactive) this.dragging = false;
+    for (const mode of ["auto","manual"]) {
+      u[mode].disabled = inactive || f.preset_mode === mode;
+      u[mode].setAttribute("aria-pressed", String(f.preset_mode === mode));
+    }
+    u.speed.disabled = inactive;
+    if (!this.dragging) {
+      u.percent.textContent = !live(fan) ? t("Unavailable") : fan.state === "off" ? "0% · Off" :
+        numeric(f.percentage) ? f.percentage + "%" : "—";
+      u.speed.value = fan.state === "off" ? 1 : f.percentage || 1;
+    }
+    // Only remember confirmed manual feedback, never a requested slider value.
+    const key = TAG + ":" + (hass.entities?.[fan.entity_id]?.device_id || "") + ":" + fan.entity_id;
+    let last;
+    try {
+      if (live(fan) && fan.state === "on" && f.preset_mode === "manual" && f.percentage > 0) {
+        if (localStorage.getItem(key) !== String(f.percentage)) localStorage.setItem(key, f.percentage);
+      }
+      last = Number(localStorage.getItem(key));
+    } catch { /* Storage may be disabled in an embedded browser. */ }
+    const hint = !online || !live(fan) ? "Fan unavailable" :
+      protectedZone ? "Fan control unavailable in " + a.preset_mode + " mode" :
+      off || !active || !f.speed_control_available ? "Fan control inactive until the output is active" : f.preset_mode === "manual" ? "Manual speed" : "Adjusting speed selects Manual";
+    u.fanHint.textContent = t(hint) + (last > 0 && last <= 100 && (inactive || f.preset_mode !== "manual")
+      ? " · " + t("Last manual") + ": " + last + "%" : "");
+  }
+}
+
+class VimarClimateEditor extends HTMLElement {
+  setConfig(config) {this.config = config; this.update();}
+  set hass(value) {this._hass = value; this.update();}
+  update() {
+    if (!this.config || !this._hass) return;
+    if (!this.form) {
+      this.form = document.createElement("ha-form");
+      this.form.schema = Object.entries(fields).map(([name,[domain]]) => ({
+        name, required:name === "entity", selector:{entity:{domain}}
+      }));
+      this.form.addEventListener("value-changed", event => {
+        event.stopPropagation();
+        const config = {...this.config};
+        for (const key of Object.keys(fields)) {
+          if (event.detail.value[key]) config[key] = event.detail.value[key];
+          else delete config[key];
+        }
+        this.dispatchEvent(new CustomEvent("config-changed", {bubbles:true,composed:true,detail:{config}}));
+      });
+      this.append(this.form);
+    }
+    const t = translator(this._hass);
+    if (this.translateLabel !== t) {
+      this.translateLabel = t;
+      this.form.computeLabel = field => t(fields[field.name][1]) +
+        (field.name === "entity" ? "" : " (" + t("optional") + ")");
+    }
+    this.form.hass = this._hass;
+    this.form.data = this.config;
+  }
+}
+
+if (!customElements.get(TAG)) {
+  customElements.define(TAG + "-editor", VimarClimateEditor);
+  customElements.define(TAG, VimarClimateCard);
+  (window.customCards ||= []).push({
+    type:TAG, name:"Vimar Climate", preview:true,
+    get description() { return translator()("Thermostat, timed override and fan controls"); }
+  });
+}
+
+// Intercept only the normal info view for opted-in Vimar thermostats.
+let currentDialog;
+let openingNative = false;
+
+function openClimateDialog(root, entityId) {
+  const dialog = document.createElement("dialog");
+  dialog.dataset.vimarClimate = "";
+  dialog.setAttribute("aria-label", "Vimar Climate");
+  dialog.style.cssText = "width:min(420px,94vw);max-height:90dvh;overflow:auto;padding:0;border:0;border-radius:20px;background:var(--card-background-color,#fff);color:var(--primary-text-color);box-shadow:0 12px 70px #0005";
+  const card = document.createElement(TAG);
+  card.setConfig({entity: entityId});
+  card.setAttribute("popup", "");
+  card.ui.close.hidden = false;
+  let last = root.hass;
+  card.hass = last;
+  dialog.append(card);
+  dialog.onclick = event => {
+    if (event.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right ||
+        event.clientY < r.top || event.clientY > r.bottom) dialog.close();
+  };
+  let timer;
+  function cleanup() {
+    clearInterval(timer);
+    dialog.remove();
+    if (currentDialog === dialog) currentDialog = null;
+  }
+  dialog.onclose = cleanup;
+  try {
+    document.body.append(dialog);
+    dialog.showModal();
+    timer = setInterval(() => {
+      if (!dialog.open || !dialog.isConnected || !root.isConnected) return cleanup();
+      if (root.hass === last) return;
+      last = root.hass;
+      if (!last?.states[entityId]?.attributes.vimar_climate_popup) return dialog.close();
+      card.hass = last;
+    }, 300);
+  } catch (error) {
+    cleanup();
+    throw error;
+  }
+  currentDialog?.close();
+  currentDialog = dialog;
+}
+
+function handleClimateInfo(event) {
+  const detail = event.detail;
+  if (openingNative || event.defaultPrevented || !detail || detail.vimarNative) return;
+  const direct = event.type === "show-dialog";
+  if (direct && detail.dialogTag !== "ha-more-info-dialog") return;
+  const params = direct ? detail.dialogParams : detail;
+  if (params?.fromUrl || params?.vimarNative || (params?.view ?? params?.tab ?? "info") !== "info") return;
+  const id = params?.entityId;
+  if (typeof id !== "string" || !id.startsWith("climate.")) return;
+  const root = document.querySelector("home-assistant");
+  const hass = root?.hass;
+  if (hass?.states[id]?.attributes.vimar_climate_popup !== true) return;
+  const platform = hass.entities?.[id]?.platform;
+  if (platform && platform !== "vimar_byme_plus") return;
+  try {
+    openClimateDialog(root, id);
+    event.stopImmediatePropagation();
+    event.preventDefault();
+  } catch (error) {
+    console.warn("Vimar Climate unavailable, using Home Assistant details", error);
+  }
+}
+
+const handlerKey = Symbol.for("vimar_byme_plus.climateInfo");
+for (const type of ["hass-more-info", "show-dialog"]) {
+  if (window[handlerKey]) window.removeEventListener(type, window[handlerKey], true);
+  window.addEventListener(type, handleClimateInfo, true);
+}
+window[handlerKey] = handleClimateInfo;
