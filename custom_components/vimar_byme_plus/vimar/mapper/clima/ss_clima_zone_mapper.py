@@ -1,3 +1,4 @@
+from ...model.component.climate_settings import read_settings
 from ...model.component.vimar_climate import (
     ChangeOverMode,
     ClimateEntityFeature,
@@ -42,7 +43,10 @@ class SsClimaZoneMapper:
         return programs
 
     def _from_obj(self, component: UserComponent, *args) -> VimarClimate:
+        settings, writable = read_settings(component)
         return VimarClimate(
+            settings=settings,
+            writable_settings=writable,
             id=component.idsf,
             name=component.name,
             device_group=component.sftype,
