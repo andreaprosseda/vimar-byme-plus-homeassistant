@@ -342,6 +342,11 @@ type: custom:vimar-climate-card
 entity: climate.studio
 ```
 
+For zones with weekly schedules enabled on the gateway, use the calendar
+button to view the week. Select a day for exact times and temperatures (°C).
+Switching between Heat and Cool here only changes the preview. Use Refresh
+to reload the latest schedule received by Home Assistant.
+
 The card looks for one matching fan, duration, remaining time and humidity
 entity on the thermostat device. For separate devices or ambiguous matches,
 set the optional `fan`, `duration`, `remaining` or `humidity` entity IDs in the

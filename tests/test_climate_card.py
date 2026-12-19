@@ -50,7 +50,20 @@ async def test_shared_module(hass, monkeypatch):
     http.async_register_static_paths.assert_awaited_once()
 
 
-async def test_popup_is_opt_in(hass, entry_caricata, eid):
+async def test_weekly_schedule_capability(hass, entry_caricata, eid, monkeypatch):
+    entity_id = eid("clima_caldo", "climate")
+    entity = hass.data["entity_components"]["climate"].get_entity(entity_id)
+    programs = {}
+    monkeypatch.setattr(entity._component, "weekly_programs", programs, raising=False)
+    entity.async_write_ha_state()
+    assert "vimar_weekly_schedule" not in hass.states.get(entity_id).attributes
+
+    programs["cool"] = ("[]", "[23, 24, 25]")
+    entity.async_write_ha_state()
+    assert hass.states.get(entity_id).attributes["vimar_weekly_schedule"] is True
+
+
+async def test_popup_is_opt_in(hass, entry_caricata, eid, monkeypatch):
     from custom_components.vimar_byme_plus import climate
 
     entity_id = eid("clima_caldo", "climate")
@@ -60,6 +73,10 @@ async def test_popup_is_opt_in(hass, entry_caricata, eid):
         options={"climate_card": {"enabled": True}},
     )
     add_entities = Mock()
+    # The direct setup call runs outside the HA platform setup context.
+    monkeypatch.setattr(
+        "homeassistant.helpers.entity_platform.async_get_current_platform", Mock()
+    )
     await climate.async_setup_entry(hass, entry, add_entities)
     entities = add_entities.call_args.args[0]
     assert entities

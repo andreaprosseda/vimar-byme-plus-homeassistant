@@ -176,6 +176,8 @@ class Climate(BaseEntity, ClimateEntity):
         """Keep HA off semantics while reporting the actual Vimar zone state."""
         attrs = dict(super().extra_state_attributes or {})
         zone = self._component
+        if getattr(zone, "weekly_programs", None):
+            attrs["vimar_weekly_schedule"] = True
         if self.hvac_mode == HVACMode.OFF:
             attrs["vimar_season"] = {
                 ChangeOverMode.HEAT: "heat",
