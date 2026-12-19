@@ -310,6 +310,7 @@ ha-card{gap:12px}
 #week .weekHeader>.group:has(#weekClose[hidden]){display:none}
 #weekNotice{height:54px;display:flex;align-items:center;justify-content:flex-end;min-width:0}
 #weekNotice>:empty,#weekNotice:has(#weekStatus:not(:empty)) :is(#weekHint,#weekError){display:none}
+#weekError{color:var(--error-color,#dc4545);font-weight:600}
 #weekNotice>div{padding:10px 12px;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:8px;font-size:13px;line-height:17px;max-height:100%;overflow:auto}
 @container(max-width:600px){
   #week .weekHeader{grid-template-columns:minmax(0,1fr) auto;min-height:40px}
