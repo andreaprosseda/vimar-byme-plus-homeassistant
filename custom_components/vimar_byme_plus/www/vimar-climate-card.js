@@ -18,7 +18,7 @@ const italian = new Map(Object.entries({
   "Saved": "Salvato",
   "Saving…": "Salvataggio…",
   "Unsaved changes": "Modifiche non salvate",
-  "Unsaved temperatures apply to every matching period this season.": "Temperature non salvate. La modifica vale per tutte le fasce associate della stagione.",
+  "All periods using this level will change.": "Cambia ogni fascia con questa T.",
   "Use 4 to 40 °C in 0.1 °C steps.": "Inserisci da 4 a 40 °C a passi di 0,1 °C.",
   "must be lower than": "deve essere inferiore a",
   "Remove and extend the previous period": "Elimina ed estendi la fascia precedente",
@@ -300,7 +300,17 @@ ha-card{gap:12px}
 @container(max-width:255px){#durationRow{flex-direction:column;align-items:stretch}#hero{flex-wrap:wrap}#seasonRow{flex-wrap:wrap}#season{min-width:135px}#mode{margin-left:auto}}
 #week{width:min(940px,96vw);max-width:96vw;max-height:92dvh;overflow:auto;background:var(--card-background-color,#fff);color:var(--ink);border:0;border-radius:18px;padding:clamp(12px,3vw,26px);font:inherit;font-variant-numeric:tabular-nums}
 #week::backdrop{background:#0007}
-#week h2{margin:0;font-size:18px}
+#week h2{margin:0;font-size:18px;display:flex;align-items:center;gap:6px}
+#weekDirty{color:var(--week-color);font-size:14px}
+#weekDirty[hidden]{display:inline!important;visibility:hidden}
+#weekHint{font-size:13px;line-height:18px;color:var(--sub);margin-left:auto;max-width:52%}
+#weekHint:empty{display:none}
+#week .weekHeader{min-height:40px}
+@container(max-width:600px){
+  #week .weekHeader{position:relative}
+  #week .weekHeader:has(#weekHint:not(:empty)) #weekZone{visibility:hidden}
+  #weekHint{position:absolute;bottom:0;left:0;max-width:100%;font-size:12px;line-height:16px}
+}
 #weekZone{color:var(--sub);overflow-wrap:anywhere}
 #week{container-type:inline-size;overscroll-behavior:contain}
 #weekStatus:not(:empty){padding:10px 12px;margin:12px 0;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:8px}
@@ -409,8 +419,9 @@ ha-card{gap:12px}
  </section>
  <div id="message" role="alert" hidden></div>
  <dialog id="week" aria-labelledby="weekTitle">
-  <div class="row">
-   <div><h2 id="weekTitle">Weekly schedule</h2><div id="weekZone"></div></div>
+  <div class="row weekHeader">
+   <div><h2 id="weekTitle">Weekly schedule<span id="weekDirty" role="img" aria-label="Unsaved changes" title="Unsaved changes" hidden>&#9679;</span></h2><div id="weekZone"></div></div>
+   <div id="weekHint" role="status"></div>
    <div class="group">
     <button id="weekEdit" hidden title="Edit" aria-label="Edit"><ha-icon icon="mdi:pencil-outline"></ha-icon></button>
     <button id="weekRetry" hidden aria-label="Retry" title="Retry"><ha-icon icon="mdi:refresh"></ha-icon></button>
@@ -475,6 +486,9 @@ class WeeklySchedule {
       this.draft = structuredClone(this.programs[this.season]);
       this.draw(this.season);
     };
+    const clearHint = () => { u.weekHint.textContent = ""; };
+    u.week.addEventListener("pointerdown",clearHint,true);
+    u.week.addEventListener("focusin",clearHint);
     u.weekSave.onclick = () => this.save();
     this.request = 0;
   }
@@ -506,6 +520,7 @@ class WeeklySchedule {
   block(message) {
     const u = this.ui;
     u.weekStatus.textContent = this.t(message);
+    u.weekHint.textContent = "";
     u.weekError.textContent = "";
     u.weekBody.inert = true;
     u.weekSave.disabled = true;
@@ -528,6 +543,8 @@ class WeeklySchedule {
     const u = this.ui, request = ++this.request;
     clearTimeout(this.timer);
     this.draft = null;
+    u.weekDirty.hidden = true;
+    u.weekHint.textContent = "";
     u.weekBody.inert = false;
     u.weekBody.hidden = u.weekFooter.hidden = u.weekEdit.hidden = true;
     u.weekClose.hidden = false;
@@ -557,13 +574,14 @@ class WeeklySchedule {
     const base = this.programs[this.season];
     const days = {};
     this.draft.days.forEach((periods,i) => {
-      const simple = list => list.map(({start,level}) => ({start,level}));
+      // The gateway stores a level per slot, so equal neighbours share one period.
+      const simple = list => list.filter((p,j) => !j || p.level !== list[j-1].level).map(({start,level}) => ({start,level}));
       if (!same(simple(periods),simple(base.days[i]))) days[weekDays[i]] = simple(periods);
     });
     return {days, levels:!same(base.setpoints,this.draft.setpoints)};
   }
 
-  validate() {
+  validate(temperatureChanged = false) {
     const u = this.ui;
     const inputs = [...u.weekKey.querySelectorAll("input")];
     const values = this.draft.setpoints;
@@ -582,8 +600,10 @@ class WeeklySchedule {
     const {days,levels} = this.changes();
     const dirty = levels || Object.keys(days).length;
     u.weekSave.disabled = !dirty || !valid;
-    u.weekStatus.textContent = !valid ? "" : this.t(
-      levels ? "Unsaved temperatures apply to every matching period this season." : dirty ? "Unsaved changes" : "");
+    u.weekDirty.hidden = !dirty;
+    u.weekStatus.textContent = "";
+    u.weekHint.textContent = valid && levels && temperatureChanged ?
+      this.t("All periods using this level will change.") : "";
   }
 
   async save() {
@@ -663,7 +683,7 @@ class WeeklySchedule {
         input.oninput = () => {
           this.draft.setpoints[i] = input.valueAsNumber;
           this.timeline();
-          this.validate();
+          this.validate(true);
         };
       } else {
         addWeekElement(label,"span",this.card.degrees.format(v));
@@ -795,12 +815,12 @@ class WeeklySchedule {
       };
       const mid = Math.floor((timeSlot(start)+timeSlot(end))/2);
       const short = mid === timeSlot(start);
+      control("content-cut","Split period",
+        short ? this.t("Minimum period: 20 min") : this.t("Split period at")+" "+slotTime(mid),
+        short,()=>periods.splice(i+1,0,{start:slotTime(mid),level}));
       control("delete-outline","Remove period",
         this.t(i ? "Remove and extend the previous period" : "The day must start at midnight"),
         !i,()=>periods.splice(i,1));
-      control("content-cut","Split period",
-        short ? this.t("Minimum period: 20 min") : this.t("Split period at")+" "+slotTime(mid),
-        short,()=>periods.splice(i+1,0,{start:slotTime(mid),level:(level+1)%3}));
     });
   }
 }
