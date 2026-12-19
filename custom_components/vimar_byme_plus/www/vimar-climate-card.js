@@ -300,7 +300,7 @@ ha-card{gap:12px}
   <button id="calendar" hidden aria-label="Weekly schedule" title="Weekly schedule"><ha-icon icon="mdi:calendar-week"></ha-icon></button>
   <button id="history" aria-label="History" title="History"><ha-icon icon="mdi:chart-box-outline"></ha-icon></button>
   <button id="settings" aria-label="Settings" title="Settings"><ha-icon icon="mdi:cog-outline"></ha-icon></button>
-  <button id="more" aria-label="More options" aria-expanded="false" aria-controls="menu"><ha-icon icon="mdi:dots-vertical"></ha-icon></button>
+  <button id="menuToggle" aria-label="More options" aria-expanded="false" aria-controls="menu"><ha-icon icon="mdi:dots-vertical"></ha-icon></button>
   <div id="menu" hidden>
    <button id="related">Related</button>
    <button id="native">Open native panel</button>
@@ -405,9 +405,9 @@ class VimarClimateCard extends HTMLElement {
     }
     const showMenu = visible => {
       ui.menu.hidden = !visible;
-      ui.more.setAttribute("aria-expanded", String(visible));
+      ui.menuToggle.setAttribute("aria-expanded", String(visible));
     };
-    ui.more.onclick = () => showMenu(ui.menu.hidden);
+    ui.menuToggle.onclick = () => showMenu(ui.menu.hidden);
     ui.heading.onfocusout = event => {
       if (!ui.heading.contains(event.relatedTarget)) showMenu(false);
     };
@@ -418,7 +418,7 @@ class VimarClimateCard extends HTMLElement {
       if (event.key === "Escape" && !ui.menu.hidden) {
         event.preventDefault();
         showMenu(false);
-        ui.more.focus();
+        ui.menuToggle.focus();
       }
     };
     ui.power.onclick = () => this.send(this.zone, this.zone.state === "off" ? "turn_on" : "turn_off");
@@ -629,7 +629,7 @@ class VimarClimateCard extends HTMLElement {
 
   openNative(view = "info", entityId = this.config.entity) {
     this.ui.menu.hidden = true;
-    this.ui.more.setAttribute("aria-expanded", "false");
+    this.ui.menuToggle.setAttribute("aria-expanded", "false");
     const root = document.querySelector("home-assistant") || this;
     this.closest("dialog[data-vimar-climate]")?.close();
     openingNative = true;
@@ -710,7 +710,7 @@ class VimarClimateCard extends HTMLElement {
     const area = registry?.area_id || hass.devices?.[registry?.device_id]?.area_id;
     u.area.textContent = hass.areas?.[area]?.name || "";
     u.area.hidden = !u.area.textContent;
-    u.title.disabled = u.history.disabled = u.more.disabled = !zone;
+    u.title.disabled = u.history.disabled = u.menuToggle.disabled = !zone;
     u.settings.hidden = !registry || !hass.user?.is_admin;
     u.power.disabled = locked || !(a.supported_features & (off ? 256 : 128));
     u.power.setAttribute("aria-pressed", String(online && !off));
