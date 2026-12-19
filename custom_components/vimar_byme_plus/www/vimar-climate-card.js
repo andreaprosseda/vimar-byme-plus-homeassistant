@@ -305,8 +305,8 @@ ha-card{gap:12px}
 #week .weekHeader,#weekFooter{flex:none}
 #weekBody{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 2px 6px}
 #week::backdrop{background:#0007;touch-action:none}
-#week h2{margin:0;font-size:18px;display:flex;align-items:center;gap:6px}
-#weekDirty{color:var(--week-color);font-size:14px}
+#week h2{margin:0;font-size:18px;overflow-wrap:break-word}
+#weekDirty{color:var(--week-color);font-size:14px;white-space:nowrap}
 #weekDirty[hidden]{display:inline!important;visibility:hidden}
 #weekZone{color:var(--sub);overflow-wrap:anywhere}
 #week{container-type:inline-size;overscroll-behavior:contain}
@@ -319,8 +319,9 @@ ha-card{gap:12px}
 #weekNotice>div{padding:10px 12px;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:8px;font-size:13px;line-height:17px;max-height:100%;overflow:auto}
 @container(max-width:600px){
   #week .weekHeader{grid-template-columns:minmax(0,1fr) auto;gap:6px;min-height:40px}
-  #week .weekHeader:has(#weekClose[hidden]){grid-template-columns:fit-content(34%) minmax(0,1fr)}
-  #week .weekHeader>div:first-child{min-width:0;overflow-wrap:anywhere}
+  #week .weekHeader:has(#weekClose[hidden]){grid-template-columns:min-content minmax(0,1fr)}
+  #week .weekHeader>div:first-child{min-width:0}
+  #week .weekHeader:has(#weekClose[hidden]) #weekZone{max-width:34cqw;overflow-wrap:break-word}
   #weekNotice{height:60px}
   #weekNotice>div{padding:5px 7px;line-height:16px;min-width:0;overflow-wrap:anywhere}
   #week .weekHeader>.group{grid-area:1/2}
@@ -446,7 +447,7 @@ ha-card{gap:12px}
  <div id="message" role="alert" hidden></div>
  <dialog id="week" aria-labelledby="weekTitle">
   <div class="row weekHeader">
-   <div><h2 id="weekTitle">Weekly schedule<span id="weekDirty" role="img" aria-label="Unsaved changes" title="Unsaved changes" hidden>&#9679;</span></h2><div id="weekZone"></div></div>
+   <div><h2 id="weekTitle">Weekly schedule<span id="weekDirty" role="img" aria-label="Unsaved changes" title="Unsaved changes" hidden>&nbsp;&#9679;</span></h2><div id="weekZone"></div></div>
    <div id="weekNotice">
     <div id="weekStatus" role="status"></div>
     <div id="weekHint" role="status"></div>
