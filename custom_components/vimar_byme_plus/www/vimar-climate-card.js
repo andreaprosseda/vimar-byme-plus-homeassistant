@@ -336,8 +336,8 @@ ha-card{gap:12px}
 #zoneSave{background:var(--primary-color,#147aa1);color:var(--text-primary-color,#fff)}
 #zonePanel::backdrop,#week::backdrop{background:#0007;touch-action:none}
 #week h2{margin:0;font-size:18px;overflow-wrap:break-word}
-#weekDirty{color:var(--week-color);font-size:14px;white-space:nowrap}
-#weekDirty[hidden]{display:inline!important;visibility:hidden}
+#weekDirty,#zoneDirty{color:var(--week-color,var(--accent));font-size:14px;white-space:nowrap}
+#weekDirty[hidden],#zoneDirty[hidden]{display:inline!important;visibility:hidden}
 #weekZone{color:var(--sub);overflow-wrap:anywhere}
 #week{container-type:inline-size;overscroll-behavior:contain}
 #week .weekHeader{display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr) auto;min-height:54px}
@@ -477,7 +477,7 @@ ha-card{gap:12px}
  </section>
  <div id="message" role="alert" hidden></div>
  <dialog id="zonePanel" aria-labelledby="zoneTitle">
-  <div class="row"><div><h2 id="zoneTitle">Thermostat settings</h2><div id="zoneName"></div></div>
+  <div class="row"><div><h2 id="zoneTitle">Thermostat settings<span id="zoneDirty" role="img" aria-label="Unsaved changes" title="Unsaved changes" hidden>&nbsp;&#9679;</span></h2><div id="zoneName"></div></div>
    <button id="zoneClose" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button></div>
   <div id="zoneFields"></div>
   <div id="zoneStatus" role="status"></div>
@@ -1044,6 +1044,7 @@ class ThermostatSettings {
     const u = this.ui, request = ++this.request;
     this.revision = this.card.zone.attributes.vimar_settings_revision;
     this.dirty = false;
+    u.zoneDirty.hidden = true;
     u.zoneFields.replaceChildren();
     u.zoneFields.inert = u.zoneSave.disabled = u.zoneReload.hidden = true;
     this.status(this.t("Loading settings"));
@@ -1133,6 +1134,7 @@ class ThermostatSettings {
       if (!input.validity.valid) valid = false;
     }
     this.dirty = Object.keys(this.changes).length > 0;
+    this.ui.zoneDirty.hidden = !this.dirty;
     const reason = !editable ? this.t("Read only") : !valid ?
       this.t("Use 0.1 °C steps within this range") + " " + this.min + "–" + this.max + " °C" :
       !this.dirty ? this.t("No changes to save.") : "";
