@@ -3,6 +3,18 @@ const TAG = "vimar-climate-card";
 
 // Keep protocol values in English. Only the displayed labels are translated.
 const italian = new Map(Object.entries({
+  "Thermostat settings": "Impostazioni termostato",
+  "Preset temperatures": "Temperature dei preset",
+  "Economy": "Assenza",
+  "Power behaviour": "Comportamento ON/OFF",
+  "Applies to future commands in both seasons.": "Vale per i prossimi comandi in entrambe le stagioni.",
+  "Read only": "Sola lettura",
+  "Loading settings": "Caricamento impostazioni",
+  "Unable to load settings": "Impossibile caricare le impostazioni",
+  "Settings changed elsewhere. Reload before editing.": "Impostazioni cambiate altrove. Ricarica prima di modificare.",
+  "Save not confirmed. Reload to verify.": "Salvataggio non confermato. Ricarica per verificare.",
+  "Some settings were saved. Reload to check the rest.": "Alcune impostazioni sono state salvate. Ricarica per verificare le altre.",
+  "Use 0.1 °C steps within this range": "Usa passi di 0,1 °C in questo intervallo",
   "Thermostat": "Termostato",
   "Fan": "Ventola",
   "Timed Manual Duration": "Durata manuale a tempo",
@@ -304,7 +316,25 @@ ha-card{gap:12px}
 #week[open]{display:flex;flex-direction:column}
 #week .weekHeader,#weekFooter{flex:none}
 #weekBody{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 2px 6px}
-#week::backdrop{background:#0007;touch-action:none}
+#zonePanel{width:min(440px,96vw);max-width:96vw;max-height:92dvh;background:var(--card-background-color,#fff);color:var(--ink);border:0;border-radius:18px;padding:16px;font:inherit;overscroll-behavior:contain}
+#zonePanel[open]{display:flex;flex-direction:column;gap:12px}
+#zonePanel h2{margin:0;font-size:18px}
+#zoneName,#zonePanel p{color:var(--sub);margin:3px 0;font-size:13px}
+#zoneFields{overflow:auto;overscroll-behavior:contain}
+#zoneFields h3{margin:10px 0;font-size:15px}
+#zoneFields section{display:grid;align-items:center;gap:8px;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+#zoneFields strong{font-size:14px;--mdc-icon-size:16px;flex-wrap:wrap;display:flex;justify-content:center;align-items:center;gap:4px}
+#zoneFields .heat{color:#d67034}
+#zoneFields .cool{color:#477bd5}
+#zoneFields input,#zoneFields select{width:100%;min-width:0;font:inherit;font-size:16px;padding:6px;border:1px solid var(--divider-color,#8886);color:inherit;background:var(--card-background-color,#fff);border-radius:8px;min-height:40px}
+#zoneFields input:invalid,#zoneStatus[data-error]{color:var(--error-color,#dc4545)}
+#zoneFields input:invalid{border-color:currentColor}
+#zoneFields span,#zoneFields label{font-size:14px;overflow-wrap:anywhere}
+#zoneFields [data-changed]:valid{border-color:var(--accent)}
+#zoneStatus{font-size:13px;min-height:18px}
+#zoneFooter{flex-wrap:wrap;justify-content:flex-end;border-top:1px solid var(--divider-color,#8886);padding-top:10px}
+#zoneSave{background:var(--primary-color,#147aa1);color:var(--text-primary-color,#fff)}
+#zonePanel::backdrop,#week::backdrop{background:#0007;touch-action:none}
 #week h2{margin:0;font-size:18px;overflow-wrap:break-word}
 #weekDirty{color:var(--week-color);font-size:14px;white-space:nowrap}
 #weekDirty[hidden]{display:inline!important;visibility:hidden}
@@ -393,6 +423,7 @@ ha-card{gap:12px}
   <button id="settings" aria-label="Settings" title="Settings"><ha-icon icon="mdi:cog-outline"></ha-icon></button>
   <button id="menuToggle" aria-label="More options" aria-expanded="false" aria-controls="menu"><ha-icon icon="mdi:dots-vertical"></ha-icon></button>
   <div id="menu" hidden>
+   <button id="configureZone" hidden><ha-icon icon="mdi:tune-variant"></ha-icon>Thermostat settings</button>
    <button id="addTo"><ha-icon icon="mdi:plus-box-multiple-outline"></ha-icon>Add to…</button>
    <button id="deviceInfo"><ha-icon icon="mdi:devices"></ha-icon>Device info</button>
    <button id="related"><ha-icon icon="mdi:link-variant"></ha-icon>Related</button>
@@ -445,6 +476,14 @@ ha-card{gap:12px}
   <small id="fanHint"></small>
  </section>
  <div id="message" role="alert" hidden></div>
+ <dialog id="zonePanel" aria-labelledby="zoneTitle">
+  <div class="row"><div><h2 id="zoneTitle">Thermostat settings</h2><div id="zoneName"></div></div>
+   <button id="zoneClose" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button></div>
+  <div id="zoneFields"></div>
+  <div id="zoneStatus" role="status"></div>
+  <div id="zoneFooter" class="group"><button id="zoneCancel">Cancel</button>
+   <button id="zoneReload" hidden>Retry</button><button id="zoneSave" disabled>Save</button></div>
+ </dialog>
  <dialog id="week" aria-labelledby="weekTitle">
   <div class="row weekHeader">
    <div><h2 id="weekTitle">Weekly schedule<span id="weekDirty" role="img" aria-label="Unsaved changes" title="Unsaved changes" hidden>&nbsp;&#9679;</span></h2><div id="weekZone"></div></div>
@@ -493,7 +532,7 @@ function addWeekElement(parent, tag, text = "") {
 function lockBackground(dialog) {
   const style = document.createElement("style");
   style.textContent = "html,body{overflow:hidden!important;overscroll-behavior:none!important}";
-  if (dialog.id === "week") style.textContent += "dialog[data-vimar-climate]{overflow:hidden!important}";
+  if (dialog.id === "week" || dialog.id === "zonePanel") style.textContent += "dialog[data-vimar-climate]{overflow:hidden!important}";
   document.head.append(style);
   const controller = new AbortController();
   const guard = event => {
@@ -940,8 +979,204 @@ class WeeklySchedule {
   }
 }
 
+class ThermostatSettings {
+  constructor(card) {
+    this.card = card;
+    this.request = 0;
+    const u = this.ui = card.ui;
+    u.zoneCancel.onclick = u.zoneClose.onclick = () => this.dispose();
+    u.zonePanel.oncancel = event => { if (this.saving) event.preventDefault(); };
+    u.zonePanel.onclose = () => { if (!u.zonePanel.open && this.unlock) this.dispose(); };
+    u.zoneReload.onclick = () => this.load();
+    u.zoneSave.onclick = () => this.save();
+    u.zoneFields.oninput = () => this.validate();
+  }
+
+  t(key) { return this.card.translateLabel(key); }
+
+  dispose() {
+    this.request++;
+    this.unlock?.();
+    this.unlock = null;
+    this.saving = this.ui.zoneClose.disabled = this.ui.zoneCancel.disabled = false;
+    if (this.ui.zonePanel.open) this.ui.zonePanel.close();
+  }
+
+  update(zone) {
+    const u = this.ui, revision = zone?.attributes.vimar_settings_revision;
+    u.configureZone.hidden = revision == null || !this.card._hass.user?.is_admin;
+    u.configureZone.disabled = !live(zone);
+    if (!u.zonePanel.open) return;
+    if (u.configureZone.hidden || !live(zone) || zone.entity_id !== this.entity) {
+      this.dispose();
+      return;
+    }
+    if (this.saving || revision === this.revision || !u.zoneReload.hidden) return;
+    if (this.dirty) this.block("Settings changed elsewhere. Reload before editing.");
+    else this.load();
+  }
+
+  open() {
+    const u = this.ui;
+    if (u.configureZone.hidden || u.configureZone.disabled || u.zonePanel.open) return;
+    this.entity = this.card.config.entity;
+    u.zoneName.textContent = this.card.zone.attributes.friendly_name || this.entity;
+    u.zonePanel.showModal();
+    this.unlock = lockBackground(u.zonePanel);
+    this.load();
+  }
+
+  status(text, error = false) {
+    this.ui.zoneStatus.textContent = text;
+    this.ui.zoneStatus.toggleAttribute("data-error", error);
+  }
+
+  block(message) {
+    const u = this.ui;
+    u.zoneFields.inert = u.zoneSave.disabled = true;
+    u.zoneReload.hidden = false;
+    u.zoneReload.textContent = this.t(this.dirty ? "Discard and reload" : "Retry");
+    u.zoneSave.title = this.t(message);
+    this.status(this.t(message), true);
+  }
+
+  async load(message = "") {
+    const u = this.ui, request = ++this.request;
+    this.revision = this.card.zone.attributes.vimar_settings_revision;
+    this.dirty = false;
+    u.zoneFields.replaceChildren();
+    u.zoneFields.inert = u.zoneSave.disabled = u.zoneReload.hidden = true;
+    this.status(this.t("Loading settings"));
+    try {
+      const result = await this.card._hass.callWS({
+        type:"call_service", domain:"vimar_byme_plus", service:"get_climate_settings",
+        target:{entity_id:this.entity}, return_response:true
+      });
+      if (request !== this.request || !u.zonePanel.open) return;
+      this.base = result.response[this.entity];
+      this.draw();
+      u.zoneFields.inert = false;
+      this.validate();
+      if (message) this.status(this.t(message));
+    } catch {
+      if (request === this.request) this.block("Unable to load settings");
+    }
+  }
+
+  draw() {
+    const {values, writable} = this.base, box = this.ui.zoneFields;
+    const attrs = this.card.zone.attributes, celsius = this.card._hass.config.unit_system.temperature === "°C";
+    this.min = celsius ? attrs.min_temp ?? 4 : 4;
+    this.max = celsius ? attrs.max_temp ?? 40 : 40;
+    const add = addWeekElement, title = key => this.t(key[0].toUpperCase() + key.slice(1));
+    this.controls = new Map();
+    const register = (field, key) => {
+      field.id = "zone_" + key;
+      field.disabled = !writable.includes(key);
+      if (field.disabled) field.title = this.t("Read only");
+      field.value = values[key];
+      this.controls.set(key, field);
+    };
+    const presets = ["reduction", "economy", "protection"];
+    const seasons = ["heat", "cool"].filter(s => presets.some(p => values[s + "_" + p] != null));
+    if (seasons.length) {
+      add(box,"h3",this.t("Preset temperatures"));
+      const grid = add(box,"section");
+      grid.style.gridTemplateColumns = "minmax(0,1.35fr) repeat(" + seasons.length + ",minmax(0,1fr))";
+      add(grid,"b","°C");
+      for (const season of seasons) {
+        const heading = add(grid,"strong");
+        heading.className = season;
+        add(heading,"ha-icon").setAttribute("icon", season === "heat" ? "mdi:fire" : "mdi:snowflake");
+        heading.append(title(season));
+      }
+      for (const preset of presets) {
+        if (!seasons.some(s => values[s + "_" + preset] != null)) continue;
+        add(grid,"span",title(preset));
+        for (const season of seasons) {
+          const key = season + "_" + preset;
+          if (values[key] == null) { add(grid,"span"); continue; }
+          const input = add(grid,"input");
+          Object.assign(input,{type:"number",inputMode:"decimal",required:true,min:this.min,max:this.max,step:"0.1"});
+          input.setAttribute("aria-label", title(season) + " · " + title(preset) + " °C");
+          register(input,key);
+        }
+      }
+    }
+    const modes = {on_behaviour:["auto","manual","reduction"], off_behaviour:["off","economy","protection"]};
+    if (Object.keys(modes).some(key => values[key] != null)) {
+      add(box,"h3",this.t("Power behaviour"));
+      const grid = add(box,"section");
+      grid.style.gridTemplateColumns = "1fr 2fr";
+      for (const [key, choices] of Object.entries(modes)) {
+        if (values[key] == null) continue;
+        add(grid,"label",key === "on_behaviour" ? "On" : "Off").htmlFor = "zone_" + key;
+        const select = add(grid,"select");
+        for (const mode of choices) add(select,"option",title(mode)).value = mode;
+        register(select,key);
+      }
+      add(box,"p",this.t("Applies to future commands in both seasons."));
+    }
+  }
+
+  validate() {
+    if (this.ui.zoneFields.inert) return;
+    this.changes = {};
+    let valid = true, editable = false;
+    for (const [key, input] of this.controls) {
+      if (input.disabled) continue;
+      editable = true;
+      const value = input.type === "number" ? input.valueAsNumber : input.value;
+      const changed = value !== this.base.values[key];
+      input.toggleAttribute("data-changed", changed);
+      if (changed) this.changes[key] = value;
+      if (!input.validity.valid) valid = false;
+    }
+    this.dirty = Object.keys(this.changes).length > 0;
+    const reason = !editable ? this.t("Read only") : !valid ?
+      this.t("Use 0.1 °C steps within this range") + " " + this.min + "–" + this.max + " °C" :
+      !this.dirty ? this.t("No changes to save.") : "";
+    this.ui.zoneSave.disabled = !!reason;
+    this.ui.zoneSave.title = reason;
+    this.status(!editable || !valid ? reason : this.dirty ? this.t("Unsaved changes") : "", !valid);
+  }
+
+  async save() {
+    const u = this.ui, request = this.request;
+    if (u.zoneSave.disabled || u.zoneFields.inert || this.saving) return;
+    this.saving = u.zoneFields.inert = u.zoneSave.disabled = u.zoneClose.disabled = u.zoneCancel.disabled = true;
+    u.zoneSave.title = this.t("Saving.");
+    this.status(u.zoneSave.title);
+    let expected = this.base.values, written = false;
+    try {
+      // Each service compares the complete snapshot, including weekly levels.
+      for (const season of ["heat", "cool", null]) {
+        const prefix = season ? season + "_" : "";
+        const entries = Object.entries(this.changes).filter(([key]) =>
+          season ? key.startsWith(prefix) : key.endsWith("_behaviour"));
+        if (!entries.length) continue;
+        const data = Object.fromEntries(entries.map(([key,value]) => [key.slice(prefix.length),value]));
+        if (season) data.season = season;
+        await this.card._hass.callService("vimar_byme_plus",
+          season ? "set_auxiliary_setpoints" : "set_climate_behaviour", {entity_id:this.entity,expected,...data});
+        if (request !== this.request || !u.zonePanel.open) return;
+        written = true;
+        expected = {...expected,...Object.fromEntries(entries)};
+      }
+    } catch {
+      if (request === this.request) this.block(written ?
+        "Some settings were saved. Reload to check the rest." : "Save not confirmed. Reload to verify.");
+      return;
+    } finally {
+      if (request === this.request) this.saving = u.zoneClose.disabled = u.zoneCancel.disabled = false;
+    }
+    this.load("Saved");
+  }
+}
+
 class VimarClimateCard extends HTMLElement {
   disconnectedCallback() {
+    this.preferences?.dispose();
     this.weekly?.unlock?.();
     if (this.ui?.week.open) this.ui.week.close();
   }
@@ -960,6 +1195,7 @@ class VimarClimateCard extends HTMLElement {
     this.applyLabels = staticLabels(this.shadowRoot);
     const ui = this.ui = Object.fromEntries([...this.shadowRoot.querySelectorAll("[id]")].map(el => [el.id, el]));
     this.weekly = new WeeklySchedule(this);
+    this.preferences = new ThermostatSettings(this);
     ui.reading.onclick = () => this.openNative("history");
     ui.air.onclick = () => this.openNative("history", this.links.air.entity_id);
     ui.humidity.onclick = () => {
@@ -973,6 +1209,10 @@ class VimarClimateCard extends HTMLElement {
     const showMenu = visible => {
       ui.menu.hidden = !visible;
       ui.menuToggle.setAttribute("aria-expanded", String(visible));
+    };
+    ui.configureZone.onclick = () => {
+      showMenu(false);
+      this.preferences.open();
     };
     ui.deviceInfo.onclick = () => {
       const device = this._hass.entities?.[this.config.entity]?.device_id;
@@ -1208,6 +1448,7 @@ class VimarClimateCard extends HTMLElement {
     u.calendar.hidden = !a.vimar_weekly_schedule;
     u.calendar.disabled = !live(zone);
     this.weekly.update(zone);
+    this.preferences.update(zone);
     const online = !!live(zone), off = zone?.state === "off";
     const locked = !online || this.busy === true;
     const unit = hass.config.unit_system.temperature;

@@ -360,6 +360,14 @@ The calendar refreshes when Home Assistant receives schedule changes.
 If the program changes during editing, choose **Discard and reload** to
 start again with the latest version.
 
+Administrators can open **⋮ → Thermostat settings** on supported zones.
+Set Reduction, Economy and Protection temperatures separately for heating and
+cooling. Choose what future On and Off commands do in both seasons. The gear
+still opens Home Assistant's entity settings. Read-only values are disabled.
+Save sends only changed values, one season at a time, then the On/Off choices.
+If VIEW changes the settings during editing, discard the draft and reload.
+After an interrupted save, reload to check which changes reached the gateway.
+
 The card looks for one matching fan, duration, remaining time and humidity
 entity on the thermostat device. For separate devices or ambiguous matches,
 set the optional `fan`, `duration`, `remaining` or `humidity` entity IDs in the

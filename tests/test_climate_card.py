@@ -50,6 +50,25 @@ async def test_shared_module(hass, monkeypatch):
     http.async_register_static_paths.assert_awaited_once()
 
 
+async def test_settings_revision_without_schedule(
+    hass, entry_caricata, eid, monkeypatch
+):
+    entity_id = eid("clima_caldo", "climate")
+    entity = hass.data["entity_components"]["climate"].get_entity(entity_id)
+    zone = entity._component
+    settings = {"heat_setpoints": [18, 19, 20]}
+    monkeypatch.setattr(zone, "settings", settings, raising=False)
+    monkeypatch.setattr(zone, "writable_settings", (), raising=False)
+    assert "vimar_settings_revision" not in (entity.extra_state_attributes or {})
+    settings["heat_protection"] = 16
+    revision = entity.extra_state_attributes["vimar_settings_revision"]
+    settings["heat_protection"] = 17
+    assert entity.extra_state_attributes["vimar_settings_revision"] != revision
+    settings["heat_protection"] = 16
+    monkeypatch.setattr(zone, "writable_settings", ("heat_protection",))
+    assert entity.extra_state_attributes["vimar_settings_revision"] != revision
+
+
 async def test_weekly_schedule_capability(hass, entry_caricata, eid, monkeypatch):
     entity_id = eid("clima_caldo", "climate")
     entity = hass.data["entity_components"]["climate"].get_entity(entity_id)

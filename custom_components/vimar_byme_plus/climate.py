@@ -177,6 +177,12 @@ class Climate(BaseEntity, ClimateEntity):
         """Keep HA off semantics while reporting the actual Vimar zone state."""
         attrs = dict(super().extra_state_attributes or {})
         zone = self._component
+        settings = getattr(zone, "settings", None) or {}
+        if any(not key.endswith("_setpoints") for key in settings):
+            # Notify open editors of changes without duplicating settings in history.
+            writable = getattr(zone, "writable_settings", ())
+            snapshot = (sorted(settings.items()), writable)
+            attrs["vimar_settings_revision"] = crc32(repr(snapshot).encode())
         if getattr(zone, "weekly_programs", None):
             attrs["vimar_weekly_schedule"] = True
             # Trigger state updates without recording hundreds of slots in HA.
