@@ -249,6 +249,12 @@ ha-card{gap:12px}
 #delta{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--sub)}
 #delta[data-sign="1"]{color:color-mix(in srgb,#ff792e 75%,var(--ink))}
 #delta[data-sign="-1"]{color:color-mix(in srgb,#409cff 75%,var(--ink))}
+.dialArea{position:relative;width:min(100%,360px);margin:auto}
+.dialArea:has(>button:not([hidden])){padding-top:clamp(0px,72px - 25cqw,44px)}
+.dialArea>button{position:absolute;top:0;width:40px;height:40px;padding:0;color:var(--sub)}
+.dialArea>button:is(:hover,:focus-visible):enabled{color:var(--ink)}
+#calendar{left:0}
+#configureZone{right:0}
 #dial{position:relative;width:min(100%,264px);margin:auto;aspect-ratio:260/208}
 #face{width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
 #face[aria-disabled=true]{cursor:default;touch-action:auto}
@@ -262,7 +268,8 @@ ha-card{gap:12px}
 #center{position:absolute;inset:30% 0 auto;text-align:center;pointer-events:none}
 #target{font-size:clamp(32px,13cqw,42px);font-weight:450;letter-spacing:-1px}
 #buttons{position:absolute;bottom:1%;width:100%;justify-content:center;pointer-events:none}
-#buttons button{pointer-events:auto;font-size:22px;border:1px solid var(--divider-color,#8886)}
+#buttons button,.dialArea>button{border:1px solid var(--divider-color,#8886)}
+#buttons button{pointer-events:auto;font-size:22px}
 #remainingRow[aria-disabled=true]{opacity:.5}
 #percent{font-size:20px}
 #heading{gap:2px;position:relative}
@@ -418,12 +425,10 @@ ha-card{gap:12px}
  <div id="heading" class="row">
   <button id="close" aria-label="Close" hidden><ha-icon icon="mdi:close"></ha-icon></button>
   <button id="title" title="Open native panel"><span id="area"></span><span id="name"></span></button>
-  <button id="calendar" hidden aria-label="Weekly schedule" title="Weekly schedule"><ha-icon icon="mdi:calendar-week"></ha-icon></button>
   <button id="history" aria-label="History" title="History"><ha-icon icon="mdi:chart-box-outline"></ha-icon></button>
   <button id="settings" aria-label="Settings" title="Settings"><ha-icon icon="mdi:cog-outline"></ha-icon></button>
   <button id="menuToggle" aria-label="More options" aria-expanded="false" aria-controls="menu"><ha-icon icon="mdi:dots-vertical"></ha-icon></button>
   <div id="menu" hidden>
-   <button id="configureZone" hidden><ha-icon icon="mdi:tune-variant"></ha-icon>Thermostat settings</button>
    <button id="addTo"><ha-icon icon="mdi:plus-box-multiple-outline"></ha-icon>Add to…</button>
    <button id="deviceInfo"><ha-icon icon="mdi:devices"></ha-icon>Device info</button>
    <button id="related"><ha-icon icon="mdi:link-variant"></ha-icon>Related</button>
@@ -446,16 +451,20 @@ ha-card{gap:12px}
   </div></div>
  <button class="pill" id="power" aria-label="Power"><ha-icon icon="mdi:power"></ha-icon><span id="powerState"></span></button>
  </div>
- <div id="dial">
-  <svg id="face" viewBox="0 0 260 208" role="slider" aria-label="Target temperature" tabindex="0">
-   <g fill="none" stroke-width="16" stroke-linecap="round">
-    <path id="track" d="M 52.705 188.597 A 104 104 0 1 1 207.295 188.597"/>
-    <path id="fill"/>
-   </g>
-   <circle id="knob" r="9"/><circle id="ambient" r="4"/>
-  </svg>
-  <div id="center"><small id="activity"></small><b id="target"></b></div>
-  <div id="buttons" class="group"><button id="down" aria-label="Lower temperature">&minus;</button><button id="up" aria-label="Raise temperature">+</button></div>
+ <div class="dialArea">
+  <div id="dial">
+   <svg id="face" viewBox="0 0 260 208" role="slider" aria-label="Target temperature" tabindex="0">
+    <g fill="none" stroke-width="16" stroke-linecap="round">
+     <path id="track" d="M 52.705 188.597 A 104 104 0 1 1 207.295 188.597"/>
+     <path id="fill"/>
+    </g>
+    <circle id="knob" r="9"/><circle id="ambient" r="4"/>
+   </svg>
+   <div id="center"><small id="activity"></small><b id="target"></b></div>
+   <div id="buttons" class="group"><button id="down" aria-label="Lower temperature">&minus;</button><button id="up" aria-label="Raise temperature">+</button></div>
+  </div>
+  <button id="calendar" hidden aria-label="Weekly schedule" title="Weekly schedule" aria-haspopup="dialog" aria-controls="week"><ha-icon icon="mdi:calendar-clock"></ha-icon></button>
+  <button id="configureZone" hidden aria-label="Thermostat settings" title="Thermostat settings" aria-haspopup="dialog" aria-controls="zonePanel"><ha-icon icon="mdi:tune-variant"></ha-icon></button>
  </div>
  <div class="row" id="seasonRow">
  <div id="season" role="group" aria-label="Season">
@@ -1212,10 +1221,7 @@ class VimarClimateCard extends HTMLElement {
       ui.menu.hidden = !visible;
       ui.menuToggle.setAttribute("aria-expanded", String(visible));
     };
-    ui.configureZone.onclick = () => {
-      showMenu(false);
-      this.preferences.open();
-    };
+    ui.configureZone.onclick = () => this.preferences.open();
     ui.deviceInfo.onclick = () => {
       const device = this._hass.entities?.[this.config.entity]?.device_id;
       if (!device) return;

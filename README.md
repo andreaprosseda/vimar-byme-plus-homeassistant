@@ -342,7 +342,8 @@ type: custom:vimar-climate-card
 entity: climate.studio
 ```
 
-Open the calendar to see the weekly schedule for a supported zone. Select
+Use the calendar at the top left of the temperature dial to open the weekly
+schedule for a supported zone. Select
 a day to see the exact times and temperatures. Switching between Heat and
 Cool in this window only selects the program to view or edit.
 
@@ -360,7 +361,8 @@ The calendar refreshes when Home Assistant receives schedule changes.
 If the program changes during editing, choose **Discard and reload** to
 start again with the latest version.
 
-Administrators can open **⋮ → Thermostat settings** on supported zones.
+On supported zones, administrators can open **Thermostat settings** using
+the sliders icon at the top right of the temperature dial.
 Set Reduction, Economy and Protection temperatures separately for heating and
 cooling. Choose what future On and Off commands do in both seasons. The gear
 still opens Home Assistant's entity settings. Read-only values are disabled.
