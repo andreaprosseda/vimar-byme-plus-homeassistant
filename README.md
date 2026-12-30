@@ -298,6 +298,160 @@ logger:
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
+## Read a zone's weekly schedule
+
+In Developer Tools → Actions, select a Vimar zone thermostat and run
+
+```yaml
+action: vimar_byme_plus.get_weekly_schedule
+target:
+  entity_id: climate.studio
+```
+
+The response is keyed by entity ID. Each available season (`heat` or `cool`)
+contains three Celsius `setpoints` and seven `days` from Monday to Sunday. Each day
+starts at midnight and lists changes as `start` (HH:MM), `level` (zero-based)
+and `temperature` (°C). Monday is `days[0]`.
+
+The action reads the last program received from the gateway. It omits missing,
+disabled or invalid programs and returns an empty object for a zone without
+a supported program. A temporary override does not change the stored schedule.
+
+## Update a weekly schedule
+
+Use `vimar_byme_plus.get_weekly_schedule` first and keep a copy of the original
+program. This example replaces **all of Monday** in the cooling schedule.
+The other six days, active mode and temperature levels stay unchanged.
+
+```yaml
+action: vimar_byme_plus.set_weekly_schedule
+target:
+  entity_id: climate.studio
+data:
+  season: cool
+  days:
+    mon:
+      - {start: "00:00", level: 2}
+      - {start: "07:00", level: 0}
+      - {start: "19:40", level: 1}
+```
+
+Choose `heat` or `cool` and supply one or more days (`mon` through `sun`).
+Each day starts at midnight. Use increasing 20-minute boundaries and the
+existing levels 0 (T1), 1 (T2) or 2 (T3). The last period runs to midnight.
+
+The gateway accepts a whole week per write. For interactive edits, pass the
+original season object (both `days` and `setpoints`) as `data.expected`.
+Home Assistant rejects the edit if its latest schedule differs from that copy.
+Avoid editing the same zone in VIEW during a save. If confirmation times out,
+check the schedule before retrying. A timeout does not imply a rollback.
+
+## Copy a weekly schedule
+
+Use `vimar_byme_plus.copy_weekly_schedule` to copy periods between zones
+on the same gateway. The targets are the destinations. For example, preview
+the weekday heating schedule on two zones:
+
+```yaml
+action: vimar_byme_plus.copy_weekly_schedule
+target:
+  entity_id:
+    - climate.living_room
+    - climate.bedroom
+data:
+  source_entity_id: climate.studio
+  season: heat
+  days: [mon, tue, wed, thu, fri]
+  copy_setpoints: false
+  preview: true
+```
+
+With `preview: true`, each destination reports only changed days and
+temperature levels under `changes`, grouped by season. Each entry shows
+the destination's current value (`from`) and proposed value (`to`).
+For example, `changes.heat.setpoints.T2` might show `{"from": 19.9, "to": 20.8}`.
+Days compare lists of start times and zero-based levels (0 = T1).
+Identical schedules and selected temperatures return `status: unchanged`.
+
+Set `preview: false` to apply the copy using the latest values. Omit `days`
+for the entire week. Choose `heat`, `cool` or `both`. A target missing a
+requested season fails before any writes to that target. The source is
+skipped if included among the targets. Only changed days are replaced.
+The active season and preset stay unchanged.
+
+By default, T1/T2/T3 refer to each destination's own temperatures.
+**Setting `copy_setpoints: true` replaces all three temperatures for the
+entire selected season, including days you did not copy.** Set
+`copy_auxiliary: true` to also copy Reduction, Economy and Protection for
+the entire selected season independently of T1/T2/T3. It defaults to false.
+The preview lists only changed presets under `auxiliary` and only those
+fields are written. When requesting a response, check each
+target's `status` and any `confirmed` fields. Destinations are independent.
+A failure does not roll back earlier writes. Check the affected programs
+before retrying a failed or partial copy.
+
+## Climate zone settings
+
+Call `vimar_byme_plus.get_climate_settings` with a climate entity target to
+read its `values` and the list of `writable` keys. For example, `cool_setpoints`
+contains the three summer temperatures in °C. Before saving, optionally pass
+the complete original `values` object as `expected` to detect conflicting edits.
+
+| Action in `vimar_byme_plus` | Fields |
+| --- | --- |
+| `set_program_setpoints` | `season` (heat/cool) and one or more of `t1`, `t2`, `t3` |
+| `set_auxiliary_setpoints` | `season` and one or more of `reduction`, `economy`, `protection` |
+| `set_climate_behaviour` | `on_behaviour` (auto/manual/reduction), `off_behaviour` (off/economy/protection), or both |
+| `set_climate_device_settings` | One or more supported thermostat settings listed below |
+
+Use `get_climate_settings` to check which fields appear in `writable`.
+Only send the settings you want to change.
+When targeting several zones, omit fields that should stay unchanged.
+For example, sending only `season: heat` and `reduction: 18` preserves
+each zone's Economy and Protection temperatures. Zones already at 18 °C
+for Reduction receive no write. For T1/T2/T3 the gateway expects a full
+triple, so the integration fills omitted levels from each zone's own values.
+
+- `device_display_mode` selects the standby display. Choose `ambient_temperature`,
+  `actual_setpoint` or `delta_setpoint`.
+- `heat_limited_setpoint_range` and `cool_limited_setpoint_range` limit adjustment
+  around the setpoint in each season. Use 0 for no limit or choose 0.5, 1, 2,
+  3, 4 or 5 °C. For example, 2 allows adjustment by ±2 °C.
+- `device_ui_lock` locks or unlocks the physical controls (`true` or `false`).
+- `start_stop_optimization` enables or disables automatic anticipation
+  (`true` or `false`).
+
+To change only the standby display:
+
+```yaml
+action: vimar_byme_plus.set_climate_device_settings
+target:
+  entity_id: climate.studio
+data:
+  device_display_mode: actual_setpoint
+```
+
+For example, to change only the upper summer level for every period using T3:
+
+```yaml
+action: vimar_byme_plus.set_program_setpoints
+target:
+  entity_id: climate.studio
+data:
+  season: cool
+  t3: 25.0
+```
+
+Temperatures use 0.1 °C steps. The gateway receives all three program levels
+together. Omitted levels keep their current values. Invalid ordering
+(T1 ≥ T2 or T2 ≥ T3) rejects the request. Auxiliary temperatures may be equal.
+Changing On/Off behaviour does not send a power or preset command.
+
+The gateway can briefly report intermediate targets such as 4.1 °C during
+a program temperature update. Consider this when triggering automations.
+Actions wait for all requested settings to match. If confirmation times out,
+read the values again before retrying. Some changes may already have applied.
+
 <!-- ROADMAP -->
 ## Roadmap
 

@@ -1,4 +1,27 @@
 {
+    "exceptions": {
+        "schedule_busy": {
+            "message": "A climate configuration update is in progress."
+        },
+        "schedule_changed": {
+            "message": "The configuration changed. Reload it before editing."
+        },
+        "schedule_timeout": {
+            "message": "The gateway did not confirm all changes. Check the current values before retrying."
+        },
+        "schedule_unavailable": {
+            "message": "This setting is unavailable or read-only."
+        },
+        "schedule_invalid": {
+            "message": "Use mon to sun with increasing start times from 00:00 in 20-minute steps and levels 0, 1 or 2."
+        },
+        "settings_empty": {
+            "message": "Select at least one setting."
+        },
+        "settings_invalid": {
+            "message": "Use temperatures within the zone limits in 0.1 °C steps. Program levels must satisfy T1 < T2 < T3."
+        }
+    },
     "config": {
         "abort": {
             "already_configured": "Device is already configured",
@@ -64,6 +87,62 @@
                 "water": "Water",
                 "gas": "Gas"
             }
+        },
+        "climate_copy_season": {
+            "options": {
+                "heat": "Heat",
+                "cool": "Cool",
+                "both": "Both seasons"
+            }
+        },
+        "climate_copy_days": {
+            "options": {
+                "mon": "Monday",
+                "tue": "Tuesday",
+                "wed": "Wednesday",
+                "thu": "Thursday",
+                "fri": "Friday",
+                "sat": "Saturday",
+                "sun": "Sunday"
+            }
+        },
+        "climate_device_display_mode": {
+            "options": {
+                "ambient_temperature": "Room temperature",
+                "actual_setpoint": "Target temperature",
+                "delta_setpoint": "Setpoint offset"
+            }
+        },
+        "climate_adjustment_limit": {
+            "options": {
+                "0": "No limit",
+                "0.5": "±0.5 °C",
+                "1": "±1 °C",
+                "2": "±2 °C",
+                "3": "±3 °C",
+                "4": "±4 °C",
+                "5": "±5 °C"
+            }
+        },
+        "climate_on_behaviour": {
+            "options": {
+                "auto": "Automatic",
+                "manual": "Manual",
+                "reduction": "Reduction"
+            }
+        },
+        "climate_off_behaviour": {
+            "options": {
+                "off": "Off",
+                "economy": "Economy",
+                "protection": "Protection"
+            }
+        },
+        "climate_season": {
+            "options": {
+                "heat": "Heat",
+                "cool": "Cool"
+            }
         }
     },
     "services": {
@@ -74,6 +153,149 @@
                 "entry_id": {
                     "name": "Gateway",
                     "description": "Optional config entry to reload. Leave empty to reload every configured Vimar gateway."
+                }
+            }
+        },
+        "set_weekly_schedule": {
+            "name": "Set weekly schedule",
+            "description": "Replace selected days using existing temperature levels.",
+            "fields": {
+                "season": {
+                    "name": "Season",
+                    "description": "Select the heating or cooling program."
+                },
+                "days": {
+                    "name": "Days",
+                    "description": "Map mon through sun to periods starting at 00:00, in 20-minute steps. Levels 0, 1 and 2 correspond to T1, T2 and T3."
+                },
+                "expected": {
+                    "name": "Original schedule",
+                    "description": "Provide the entire original season returned by get_weekly_schedule to reject stale edits."
+                }
+            }
+        },
+        "get_weekly_schedule": {
+            "name": "Get weekly schedule",
+            "description": "Return heating and cooling periods in degrees Celsius, from Monday to Sunday."
+        },
+        "get_climate_settings": {
+            "name": "Get climate settings",
+            "description": "Read temperatures, On/Off behaviour, thermostat settings and writable fields for this zone."
+        },
+        "set_program_setpoints": {
+            "name": "Set program temperatures",
+            "description": "Change one or more levels. T1 must be lower than T2 and T2 lower than T3. Other levels stay unchanged.",
+            "fields": {
+                "season": {
+                    "name": "Season",
+                    "description": "Select the heating or cooling program."
+                },
+                "t1": {
+                    "name": "T1"
+                },
+                "t2": {
+                    "name": "T2"
+                },
+                "t3": {
+                    "name": "T3"
+                },
+                "expected": {
+                    "name": "Original settings",
+                    "description": "Supply the values object from get_climate_settings to reject stale edits."
+                }
+            }
+        },
+        "set_auxiliary_setpoints": {
+            "name": "Set auxiliary temperatures",
+            "description": "Change one or more auxiliary temperatures for the selected season.",
+            "fields": {
+                "season": {
+                    "name": "Season",
+                    "description": "Select the heating or cooling program."
+                },
+                "reduction": {
+                    "name": "Reduction"
+                },
+                "economy": {
+                    "name": "Economy"
+                },
+                "protection": {
+                    "name": "Protection"
+                },
+                "expected": {
+                    "name": "Original settings",
+                    "description": "Supply the values object from get_climate_settings to reject stale edits."
+                }
+            }
+        },
+        "copy_weekly_schedule": {
+            "name": "Copy weekly schedule",
+            "description": "Copy selected days to one or more zones on the same gateway. Select destination zones as targets.",
+            "fields": {
+                "source_entity_id": {
+                    "name": "Source thermostat"
+                },
+                "season": {
+                    "name": "Season"
+                },
+                "days": {
+                    "name": "Days",
+                    "description": "Omit to copy the entire week."
+                },
+                "copy_auxiliary": {
+                    "name": "Copy Reduction, Economy and Protection",
+                    "description": "Apply only changed preset temperatures for the entire selected season, including unselected days."
+                },
+                "copy_setpoints": {
+                    "name": "Copy T1, T2 and T3",
+                    "description": "Replaces temperatures for the entire season, including unselected days."
+                },
+                "preview": {
+                    "name": "Preview only",
+                    "description": "Show changes in the action response without writing to the gateway."
+                }
+            }
+        },
+        "set_climate_device_settings": {
+            "name": "Configure thermostat",
+            "description": "Change only the specified settings on the thermostat.",
+            "fields": {
+                "device_display_mode": {
+                    "name": "Standby display"
+                },
+                "heat_limited_setpoint_range": {
+                    "name": "Heating adjustment limit",
+                    "description": "Maximum adjustment in either direction. Use 0 for no limit."
+                },
+                "cool_limited_setpoint_range": {
+                    "name": "Cooling adjustment limit",
+                    "description": "Maximum adjustment in either direction. Use 0 for no limit."
+                },
+                "device_ui_lock": {
+                    "name": "Lock thermostat controls"
+                },
+                "start_stop_optimization": {
+                    "name": "Automatic start/stop optimization"
+                },
+                "expected": {
+                    "name": "Original settings",
+                    "description": "Supply the values object from get_climate_settings to reject stale edits."
+                }
+            }
+        },
+        "set_climate_behaviour": {
+            "name": "Set On/Off behaviour",
+            "description": "Choose the presets used when turning the zone on or off. The current preset stays unchanged.",
+            "fields": {
+                "on_behaviour": {
+                    "name": "On preset"
+                },
+                "off_behaviour": {
+                    "name": "Off preset"
+                },
+                "expected": {
+                    "name": "Original settings",
+                    "description": "Supply the values object from get_climate_settings to reject stale edits."
                 }
             }
         }
