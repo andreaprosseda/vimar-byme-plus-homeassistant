@@ -542,7 +542,17 @@ ha-card{gap:12px}
 #weekDetails{margin:14px 0 0;font-size:13px}
 #weekDetails>b{text-transform:capitalize}
 #weekDetails div:has(select){width:100%;padding:5px 8px}
-#weekDetails select:last-of-type{margin-left:auto}
+#weekDetails select.level{margin-left:auto;border-left:4px solid var(--level-color);padding-inline-start:8px;align-items:center}
+#weekDetails select.level option{background:var(--level-color);color:white}
+@supports (appearance:base-select) and selector(::picker(select)){
+ #weekDetails select.level,#weekDetails select.level::picker(select){appearance:base-select}
+ #weekDetails select.level::picker(select){background:var(--card-background-color,#fff);border:1px solid var(--divider-color,#8886);border-radius:8px;padding:4px;box-shadow:0 4px 16px #0004}
+ #weekDetails select.level option{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;min-height:36px;border-radius:4px;background:transparent;color:var(--ink)}
+ #weekDetails select.level option::before{content:"";width:4px;height:1.2em;border-radius:2px;background:var(--level-color)}
+ #weekDetails select.level option::checkmark{display:none}
+ #weekDetails select.level option:checked{background:color-mix(in srgb,var(--level-color) 20%,transparent);font-weight:600}
+ #weekDetails select.level option:is(:hover,:focus-visible){background:color-mix(in srgb,var(--level-color) 35%,transparent)}
+}
 #weekDetails button{padding:0;font-size:20px}
 #weekSaveWrap{position:relative;display:flex;border-radius:12px}
 #weekSave:disabled{pointer-events:none}
@@ -1154,6 +1164,7 @@ class WeeklySchedule {
         for (const [key,label] of options) add(field,"option",label).value = key;
         field.value = value;
         field.onchange = () => {apply(field.value); changed();};
+        return field;
       };
       if (i) {
         const options = [];
@@ -1161,7 +1172,10 @@ class WeeklySchedule {
         select("Start",options,start,time => periods[i].start=time);
       } else add(line,"b",start);
       add(line,"span","– "+end);
-      select("Level",[0,1,2].map(n=>[n,"T"+(n+1)+" · "+this.temp(n)]),level,v=>periods[i].level=Number(v));
+      const levels = select("Level",weekColors.map((_,n)=>[n,"T"+(n+1)+" · "+this.temp(n)]),level,v=>periods[i].level=Number(v));
+      levels.className = "level";
+      levels.style.setProperty("--level-color",weekColors[level]);
+      for (const option of levels.options) option.style.setProperty("--level-color",weekColors[option.value]);
       const control = (icon,title,hint,disabled,fn) => {
         const button = add(line,"button");
         add(button,"ha-icon").setAttribute("icon","mdi:"+icon);
