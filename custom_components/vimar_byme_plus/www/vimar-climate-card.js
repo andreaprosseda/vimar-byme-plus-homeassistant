@@ -3,6 +3,23 @@ const TAG = "vimar-climate-card";
 
 // Keep protocol values in English. Only the displayed labels are translated.
 const italian = new Map(Object.entries({
+  "Group settings": "Impostazioni di gruppo",
+  "Group": "Gruppo",
+  "Group action": "Comando di gruppo",
+  "Active season": "Stagione attiva",
+  "Program temperatures · T1 / T2 / T3": "Programma · T1 / T2 / T3",
+  "Thermostats": "Termostati",
+  "Keep": "Invariato",
+  "Blank fields keep each thermostat’s current value.": "I campi vuoti mantengono il valore di ogni termostato.",
+  "Applies to all periods using these levels this season.": "Vale per tutte le fasce che usano questi livelli nella stagione scelta.",
+  "Change the active season without changing power or preset.": "Cambia la stagione attiva mantenendo accensione e modalità.",
+  "Finish editing this thermostat first.": "Concludi prima le modifiche a questo termostato.",
+  "Apply": "Applica",
+  "Applying changes…": "Applicazione in corso…",
+  "Settings changed. Preview again.": "Impostazioni cambiate. Ripeti l’anteprima.",
+  "Check the highlighted thermostats.": "Controlla i termostati evidenziati.",
+  "Not confirmed. Check this thermostat.": "Modifica non confermata. Controlla questo termostato.",
+  "No change": "Nessuna modifica",
   "Copy schedule": "Replica programmazione",
   "From": "Da",
   "To": "A",
@@ -16,6 +33,7 @@ const italian = new Map(Object.entries({
   "Clear selection": "Deseleziona tutti",
   "Destinations": "Destinazioni",
   "Copy T1, T2 and T3": "Copia T1, T2 e T3",
+  "Copy Reduction, Economy and Protection": "Copia Riduzione, Assenza e Protezione",
   "Each thermostat keeps its own temperatures.": "Ogni termostato mantiene le proprie temperature.",
   "Temperatures will change for the entire season, including unselected days.": "Le temperature cambieranno per tutta la stagione, anche nei giorni esclusi.",
   "No compatible thermostats available.": "Nessun termostato compatibile disponibile.",
@@ -376,7 +394,7 @@ ha-card{gap:12px}
 #zoneFields strong{font-size:14px;--mdc-icon-size:16px;flex-wrap:wrap;display:flex;justify-content:center;align-items:center;gap:4px}
 #zoneFields .heat{color:#d67034}
 #zoneFields .cool{color:#477bd5}
-#zoneFields input,#zoneFields select{width:100%;min-width:0;font:inherit;font-size:16px;padding:6px;border:1px solid var(--divider-color,#8886);color:inherit;background:var(--card-background-color,#fff);border-radius:8px;min-height:40px}
+#zoneFields input,#zoneFields select,#groupValues input,#groupAction{width:100%;min-width:0;font:inherit;font-size:16px;padding:6px;border:1px solid var(--divider-color,#8886);color:inherit;background:var(--card-background-color,#fff);border-radius:8px;min-height:40px}
 #zoneFields input:invalid,#zoneStatus[data-error]{color:var(--error-color,#dc4545)}
 #zoneFields input:invalid{border-color:currentColor}
 #zoneFields span,#zoneFields label{font-size:14px;overflow-wrap:anywhere}
@@ -396,45 +414,59 @@ ha-card{gap:12px}
 #zoneStatus{font-size:13px;min-height:18px}
 #zoneFooter{flex-wrap:wrap;justify-content:flex-end;border-top:1px solid var(--divider-color,#8886);padding-top:10px}
 #zoneSave{background:var(--primary-color,#147aa1);color:var(--text-primary-color,#fff)}
-#zonePanel::backdrop,#week::backdrop,#copyPanel::backdrop{background:#0007;touch-action:none}
-#copyPanel{width:min(540px,96vw);max-width:96vw;height:min(740px,92dvh);max-height:92dvh;border:0;border-radius:18px;padding:16px;background:var(--card-background-color,#fff);color:var(--ink);font:inherit;overscroll-behavior:contain;overflow:hidden}
-#copyPanel[open]{display:flex;flex-direction:column;gap:12px}
-#copyPanel h2,#copyPanel h3{margin:0;font-size:18px;overflow-wrap:anywhere}
-#copyPanel h3{font-size:15px}
-#copyPanel small,#copySource,#copySummary{color:var(--sub);font-size:13px;overflow-wrap:anywhere}
-#copyBody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--divider-color,#8886) transparent;padding:2px}
-#copyDirection{margin-bottom:10px}
-#copyPanel #copyDirection button[aria-pressed=true]{background:color-mix(in srgb,var(--copy-color) 14%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1px var(--copy-color)}
+#zonePanel::backdrop,#week::backdrop,:is(#copyPanel,#groupPanel)::backdrop{background:#0007;touch-action:none}
+:is(#copyPanel,#groupPanel){width:min(540px,96vw);max-width:96vw;height:min(740px,92dvh);max-height:92dvh;border:0;border-radius:18px;padding:16px;background:var(--card-background-color,#fff);color:var(--ink);font:inherit;overscroll-behavior:contain;overflow:hidden}
+:is(#copyPanel,#groupPanel)[open]{display:flex;flex-direction:column;gap:12px}
+:is(#copyPanel,#groupPanel) h2,:is(#copyPanel,#groupPanel) h3{margin:0;font-size:18px;overflow-wrap:anywhere}
+:is(#copyPanel,#groupPanel) h3{font-size:15px}
+:is(#copyPanel,#groupPanel) small,#copySource,#copySummary{color:var(--sub);font-size:13px;overflow-wrap:anywhere}
+:is(#copyBody,#groupBody){flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--divider-color,#8886) transparent;padding:2px}
+#copyDirection,#groupAction{margin-bottom:10px}
+#zoneGroup{color:var(--primary-color,#147aa1);gap:5px;--mdc-icon-size:19px;font-size:14px;white-space:nowrap}
+#groupPanel #groupValues{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;padding:10px}
+#groupPanel #groupValues label{display:grid;gap:6px;min-width:0;font-size:14px}
+#groupValues input:invalid{border-color:var(--error-color,#dc4545);color:var(--error-color,#dc4545)}
+#groupHint{margin-top:8px;line-height:1.4}
+#groupPanel #groupHeat[aria-pressed=true]{background:#c66129}
+#groupPanel #groupCool[aria-pressed=true]{background:#3971c7}
+#groupTargets label span{margin-left:auto;color:var(--sub);font-size:13px;white-space:nowrap}
+#groupResults p{margin:6px 0}
+#groupResults>strong{margin-top:0}
+#groupPanel #groupProgress{font-size:13px;color:var(--sub)}
+@media(max-width:420px){#groupPanel #groupValues{gap:5px;padding:7px}#groupPanel #groupValues label{font-size:13px}#groupValues input::placeholder{font-size:13px}}
+@media(max-width:390px){#zoneGroup span{display:none}}
+:is(#copyPanel,#groupPanel) #copyDirection button[aria-pressed=true]{background:color-mix(in srgb,var(--copy-color) 14%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1px var(--copy-color)}
 #copyDirection [aria-pressed=true] ha-icon{color:var(--copy-color)}
 #copyForm>.row{min-height:40px}
-#copyStatus:empty{display:none}
-#copyPanel .choices{display:flex;gap:3px;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:12px;padding:3px}
-#copyPanel .choices button{flex:1;min-width:0;padding:0 2px;font-size:13px;border-radius:9px;gap:4px;--mdc-icon-size:16px}
-#copyPanel [aria-pressed=true],#copyNext{background:var(--copy-color);color:white}
-#copyPanel #copyHeat[aria-pressed=true]{background:#c66129}
-#copyPanel #copyCool[aria-pressed=true]{background:#3971c7}
-#copyPanel .row>button:not(#copyClose){color:var(--copy-color);font-size:13px}
-#copyPanel label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;overflow-wrap:anywhere}
-#copyPanel input{width:19px;height:19px;margin:0;flex:none;accent-color:var(--copy-color)}
-#copyPanel section{display:block;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent);padding:2px 12px}
-#copyTargets label+label{border-top:1px solid var(--divider-color,#8886)}
+:is(#copyStatus,#groupStatus):empty{display:none}
+:is(#copyPanel,#groupPanel) .choices{display:flex;gap:3px;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:12px;padding:3px}
+:is(#copyPanel,#groupPanel) .choices button{flex:1;min-width:0;padding:0 2px;font-size:13px;border-radius:9px;gap:4px;--mdc-icon-size:16px}
+:is(#copyPanel,#groupPanel) [aria-pressed=true],:is(#copyNext,#groupNext){background:var(--copy-color);color:white}
+:is(#copyPanel,#groupPanel) #copyHeat[aria-pressed=true]{background:#c66129}
+:is(#copyPanel,#groupPanel) #copyCool[aria-pressed=true]{background:#3971c7}
+:is(#copyPanel,#groupPanel) .row>button:not(#copyClose,#groupClose){color:var(--copy-color);font-size:13px}
+:is(#copyPanel,#groupPanel) label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;overflow-wrap:anywhere}
+#copyPanel input,#groupTargets input{width:19px;height:19px;margin:0;flex:none;accent-color:var(--copy-color)}
+:is(#copyPanel,#groupPanel) section{display:block;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent);padding:2px 12px}
+:is(#copyTargets,#groupTargets) label+label{border-top:1px solid var(--divider-color,#8886)}
 #copyOptions>section{margin-top:12px;padding-bottom:10px}
+#copyOptions label+label{border-top:1px solid var(--divider-color,#8886)}
 #copyOptions small{display:block;line-height:1.4}
 #copyOptions:has(:checked) small{color:var(--ink);font-weight:600}
-#copyResults section{margin-top:10px;padding:12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-#copyResults h3+div,#copyResults .day{margin-top:8px}
-#copyResults strong{display:block;margin:10px 0 4px;color:var(--sub)}
-#copyResults .diff{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0;font-size:14px}
-#copyResults .diff b{border-left:4px solid;padding-left:6px}
-#copyResults .periods{display:flex;gap:4px;flex-wrap:wrap;margin:5px 0}
-#copyResults .periods span{padding:4px 6px;border-radius:5px;color:white;font-size:13px}
-#copyResults .periods small{align-self:center;min-width:42px}
-#copyResults .periods:first-of-type span{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
-#copyPanel .error{color:var(--error-color,#dc4545)}
-#copyFooter{flex:none;justify-content:flex-end;border-top:1px solid var(--divider-color,#8886);padding-top:10px}
-#copyFooter button{min-width:72px}
-#copyPanel #copyDays{gap:2px}
-@media(max-width:380px){#copyPanel{padding:12px}#copyPanel #copyDays button{font-size:12px}}
+:is(#copyResults,#groupResults) section{margin-top:10px;padding:12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+:is(#copyResults,#groupResults) h3+div,:is(#copyResults,#groupResults) .day{margin-top:8px}
+:is(#copyResults,#groupResults) strong{display:block;margin:10px 0 4px;color:var(--sub)}
+:is(#copyResults,#groupResults) .diff{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0;font-size:14px}
+:is(#copyResults,#groupResults) .diff b{border-left:4px solid;padding-left:6px}
+:is(#copyResults,#groupResults) .periods{display:flex;gap:4px;flex-wrap:wrap;margin:5px 0}
+:is(#copyResults,#groupResults) .periods span{padding:4px 6px;border-radius:5px;color:white;font-size:13px}
+:is(#copyResults,#groupResults) .periods small{align-self:center;min-width:42px}
+:is(#copyResults,#groupResults) .periods:first-of-type span{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
+:is(#copyPanel,#groupPanel) .error{color:var(--error-color,#dc4545)}
+:is(#copyFooter,#groupFooter){flex:none;justify-content:flex-end;border-top:1px solid var(--divider-color,#8886);padding-top:10px}
+:is(#copyFooter,#groupFooter) button{min-width:72px}
+:is(#copyPanel,#groupPanel) #copyDays{gap:2px}
+@media(max-width:380px){:is(#copyPanel,#groupPanel){padding:12px}:is(#copyPanel,#groupPanel) #copyDays button{font-size:12px}}
 #week h2{margin:0;font-size:18px;overflow-wrap:break-word}
 #weekDirty,#zoneDirty{color:var(--week-color,var(--accent));font-size:14px;white-space:nowrap}
 #weekDirty[hidden],#zoneDirty[hidden]{display:inline!important;visibility:hidden}
@@ -580,7 +612,8 @@ ha-card{gap:12px}
  <div id="message" role="alert" hidden></div>
  <dialog id="zonePanel" aria-labelledby="zoneTitle">
   <div class="row"><div><h2 id="zoneTitle">Thermostat settings<span id="zoneDirty" role="img" aria-label="Unsaved changes" title="Unsaved changes" hidden>&nbsp;&#9679;</span></h2><div id="zoneName"></div></div>
-   <button id="zoneClose" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button></div>
+   <div class="group"><button id="zoneGroup" hidden title="Group settings" aria-label="Group settings"><ha-icon icon="mdi:home-group"></ha-icon><span>Group</span></button>
+    <button id="zoneClose" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button></div></div>
   <div id="zoneFields"></div>
   <div id="zoneStatus" role="status"></div>
   <div id="zoneFooter" class="group"><button id="zoneCancel">Cancel</button>
@@ -616,6 +649,30 @@ ha-card{gap:12px}
     <button id="weekSave">Save</button><span id="weekSaveTip" role="tooltip" hidden></span>
    </span></div>
  </dialog>
+ <dialog id="groupPanel" aria-labelledby="groupTitle">
+  <div class="row"><h2 id="groupTitle">Group settings</h2>
+   <button id="groupClose" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button></div>
+  <div id="groupBody">
+   <div id="groupForm">
+    <select id="groupAction" aria-label="Group action">
+     <option value="set_program_setpoints">Program temperatures · T1 / T2 / T3</option>
+     <option value="set_auxiliary_setpoints">Preset temperatures</option>
+     <option value="set_season">Active season</option>
+    </select>
+    <div class="choices" role="group" aria-label="Season">
+     <button id="groupHeat"><ha-icon icon="mdi:fire"></ha-icon>Heat</button>
+     <button id="groupCool"><ha-icon icon="mdi:snowflake"></ha-icon>Cool</button>
+    </div>
+    <section id="groupValues"></section>
+    <small id="groupHint"></small>
+    <div class="row"><h3>Thermostats</h3><button id="groupAll"></button></div>
+    <section id="groupTargets"></section>
+   </div>
+   <div id="groupResults" hidden></div>
+  </div>
+  <div id="groupStatus" role="status"></div>
+  <div id="groupFooter" class="group"><span id="groupProgress"></span><button id="groupBack">Cancel</button><button id="groupNext">Preview</button></div>
+ </dialog>
  <dialog id="copyPanel" aria-labelledby="copyTitle">
   <div class="row"><div><h2 id="copyTitle">Copy schedule</h2><div id="copySource"></div></div>
    <button id="copyClose" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button></div>
@@ -634,6 +691,7 @@ ha-card{gap:12px}
     <div class="choices" id="copyDays" role="group" aria-label="Days"></div>
     <div id="copyOptions"><section>
      <label><input id="copyLevels" type="checkbox">Copy T1, T2 and T3</label>
+     <label id="copyExtraRow"><input id="copyExtra" type="checkbox">Copy Reduction, Economy and Protection</label>
      <small id="copyHint"></small>
     </section></div>
     <div class="row"><h3 id="copyListTitle"></h3><button id="copyAllTargets"></button></div>
@@ -1142,7 +1200,7 @@ class ScheduleCopy {
     for (const [season, button] of Object.entries(this.modes)) {
       button.onclick = () => { this.season = season; this.targets(); };
     }
-    u.copyLevels.onchange = () => this.targets();
+    u.copyLevels.onchange = u.copyExtra.onchange = () => this.targets();
     u.copyTargets.onchange = () => this.validate();
     u.copyAllTargets.onclick = () => {
       const all = this.inputs.every(input => input.checked);
@@ -1179,7 +1237,8 @@ class ScheduleCopy {
     this.season = this.week.season;
     this.days = new Set(weekDays);
     this.inputs = [];
-    u.copyLevels.checked = false;
+    u.copyExtraRow.hidden = !this.card._hass.services.vimar_byme_plus.copy_weekly_schedule.fields?.copy_auxiliary;
+    u.copyLevels.checked = u.copyExtra.checked = false;
     u.copyDays.replaceChildren();
     for (const day of weekDays) {
       const button = addWeekElement(u.copyDays,"button",this.dayName(day));
@@ -1241,7 +1300,7 @@ class ScheduleCopy {
     for (const [mode, button] of Object.entries(this.modes)) button.setAttribute("aria-pressed",mode === this.season);
     u.copyPanel.style.setProperty("--copy-color",this.season === "heat" ? "#c66129" :
       this.season === "cool" ? "#3971c7" : "var(--primary-color,#147aa1)");
-    u.copyHint.textContent = this.t(u.copyLevels.checked ?
+    u.copyHint.textContent = this.t(u.copyLevels.checked || u.copyExtra.checked ?
       "Temperatures will change for the entire season, including unselected days." :
       "Each thermostat keeps its own temperatures.");
     u.copyTargets.replaceChildren();
@@ -1273,7 +1332,10 @@ class ScheduleCopy {
   revisions() {
     return [this.local,...this.selected()].map(id => {
       const zone = this.card._hass.states[id];
-      return live(zone) ? zone.attributes.vimar_schedule_revision : null;
+      if (!live(zone)) return null;
+      return this.ui.copyExtra.checked ?
+        [zone.attributes.vimar_schedule_revision,zone.attributes.vimar_settings_revision] :
+        zone.attributes.vimar_schedule_revision;
     });
   }
 
@@ -1295,6 +1357,7 @@ class ScheduleCopy {
     const data = {source_entity_id:this.importing ? selected[0] : this.local,
       season:this.season, copy_setpoints:u.copyLevels.checked,
       days:weekDays.filter(day => this.days.has(day))};
+    if (u.copyExtra.checked) data.copy_auxiliary = true;
     const call = async (targets, preview) => {
       const result = await this.card._hass.callWS({
         type:"call_service",domain:"vimar_byme_plus",service:"copy_weekly_schedule",
@@ -1357,7 +1420,7 @@ class ScheduleCopy {
     const mode = this.modes[this.season].textContent;
     const days = weekDays.filter(d => this.days.has(d)).map(d => this.dayName(d)).join(", ");
     add(box,"div",mode + " · " + days).id = "copySummary";
-    if (u.copyLevels.checked && !done) add(box,"p",u.copyHint.textContent);
+    if ((u.copyLevels.checked || u.copyExtra.checked) && !done) add(box,"p",u.copyHint.textContent);
     for (const id of ids) {
       const section = add(box,"section"), item = response[id];
       add(section,"h3",this.names.get(id));
@@ -1369,10 +1432,11 @@ class ScheduleCopy {
       }
       for (const [season, change] of Object.entries(item.changes)) {
         add(section,"strong",this.t(season === "heat" ? "Heat" : "Cool"));
-        for (const [level, diff] of Object.entries(change.setpoints || {})) {
+        for (const [level, diff] of Object.entries({...change.setpoints,...change.auxiliary})) {
           const row = add(section,"div");
           row.className = "diff";
-          add(row,"b",level).style.borderColor = weekColors[Number(level[1])-1];
+          const label = this.t(level[0].toUpperCase()+level.slice(1));
+          add(row,"b",label).style.borderColor = weekColors[Number(level[1])-1] || "var(--copy-color)";
           const temp = n => this.card.degrees.format(n) + " °C";
           add(row,"span",temp(diff.from) + " → " + temp(diff.to));
         }
@@ -1450,7 +1514,7 @@ class ThermostatSettings {
 
   block(message) {
     const u = this.ui;
-    u.zoneFields.inert = u.zoneSave.disabled = true;
+    u.zoneGroup.disabled = u.zoneFields.inert = u.zoneSave.disabled = true;
     u.zoneReload.hidden = false;
     u.zoneReload.textContent = this.t(this.dirty ? "Discard and reload" : "Retry");
     u.zoneSave.title = this.t(message);
@@ -1463,7 +1527,7 @@ class ThermostatSettings {
     this.dirty = false;
     u.zoneDirty.hidden = true;
     u.zoneFields.replaceChildren();
-    u.zoneFields.inert = u.zoneSave.disabled = u.zoneReload.hidden = true;
+    u.zoneGroup.disabled = u.zoneFields.inert = u.zoneSave.disabled = u.zoneReload.hidden = true;
     this.status(this.t("Loading settings"));
     try {
       const result = await this.card._hass.callWS({
@@ -1596,6 +1660,8 @@ class ThermostatSettings {
     }
     this.dirty = Object.keys(this.changes).length > 0;
     this.ui.zoneDirty.hidden = !this.dirty;
+    this.ui.zoneGroup.disabled = this.dirty;
+    this.ui.zoneGroup.title = this.t(this.dirty ? "Finish editing this thermostat first." : "Group settings");
     const reason = !editable ? this.t("Read only") : !valid ?
       this.t("Use 0.1 °C steps within this range") + " " + this.min + "–" + this.max + " °C" :
       !this.dirty ? this.t("No changes to save.") : "";
@@ -1642,8 +1708,290 @@ class ThermostatSettings {
   }
 }
 
+// Preview each zone against its own settings. Never use another room's defaults.
+class ClimateGroup {
+  constructor(card) {
+    this.card = card;
+    this.request = 0;
+    const u = this.ui = card.ui;
+    u.zoneGroup.onclick = () => this.open();
+    u.groupClose.onclick = () => this.close();
+    u.groupPanel.oncancel = event => {
+      event.preventDefault();
+      if (!this.busy) this.close();
+    };
+    u.groupBack.onclick = () => this.plan ? this.form() : this.close();
+    u.groupAction.onchange = () => this.form(true);
+    for (const [season, button] of [["heat",u.groupHeat],["cool",u.groupCool]]) {
+      button.onclick = () => {
+        if (season === this.season) return;
+        this.season = season;
+        this.form(true);
+      };
+    }
+    u.groupValues.oninput = u.groupTargets.onchange = () => this.validate();
+    u.groupAll.onclick = () => {
+      const all = this.targets.every(row => row.input.checked);
+      for (const row of this.targets) row.input.checked = !all;
+      this.validate();
+    };
+    u.groupNext.onclick = () => this.submit();
+  }
+
+  t(key) { return this.card.translateLabel(key); }
+  get hass() { return this.card._hass; }
+  get action() { return this.ui.groupAction.value; }
+  get switching() { return this.action === "set_season"; }
+  get program() { return this.action === "set_program_setpoints"; }
+  get selected() { return this.targets.filter(row => row.input.checked); }
+
+  currentSeason(zone) {
+    return zone?.state === "off" ? zone.attributes.vimar_season : zone?.state;
+  }
+
+  stamp(id) {
+    const zone = this.hass.states[id];
+    if (!live(zone)) return null;
+    return this.switching ? this.currentSeason(zone) : zone.attributes.vimar_settings_revision;
+  }
+
+  update() {
+    const u = this.ui;
+    const services = this.hass.services?.vimar_byme_plus;
+    u.zoneGroup.hidden = u.configureZone.hidden || !services?.get_climate_settings ||
+      ![...u.groupAction.options].some(option => services[option.value]);
+    if (!u.groupPanel.open) return;
+    if (!u.zonePanel.open || u.zoneGroup.hidden || this.entity !== this.card.config.entity) return this.close();
+    if (this.busy) return;
+    if (this.plan && this.stale()) this.form(false,"Settings changed. Preview again.");
+  }
+
+  open() {
+    const u = this.ui;
+    if (u.zoneGroup.hidden || u.zoneGroup.disabled || u.groupPanel.open) return;
+    this.entity = this.card.config.entity;
+    this.season = this.card.season === "cool" ? "cool" : "heat";
+    for (const option of u.groupAction.options) {
+      option.disabled = !this.hass.services.vimar_byme_plus[option.value];
+    }
+    u.groupAction.value = [...u.groupAction.options].find(option => !option.disabled).value;
+    this.form(true);
+    u.groupPanel.showModal();
+  }
+
+  close() {
+    this.request++;
+    if (this.ui.groupPanel.open) this.ui.groupPanel.close();
+  }
+
+  form(reset = false, message = "") {
+    const u = this.ui;
+    this.plan = null;
+    this.busy = u.groupClose.disabled = u.groupBack.disabled = u.groupForm.inert = false;
+    u.groupForm.hidden = u.groupNext.hidden = false;
+    u.groupResults.hidden = true;
+    u.groupProgress.textContent = "";
+    u.groupBack.textContent = this.t("Cancel");
+    u.groupNext.textContent = this.t("Preview");
+    u.groupBody.scrollTop = 0;
+    const heat = this.season === "heat";
+    u.groupHeat.setAttribute("aria-pressed",heat);
+    u.groupCool.setAttribute("aria-pressed",!heat);
+    u.groupPanel.style.setProperty("--copy-color",heat ? "#c66129" : "#3971c7");
+    u.groupHint.textContent = this.switching ? this.t("Change the active season without changing power or preset.") :
+      this.t("Blank fields keep each thermostat’s current value.") +
+      (this.program ? " " + this.t("Applies to all periods using these levels this season.") : "");
+    u.groupValues.hidden = this.switching;
+    if (reset) {
+      u.groupValues.replaceChildren();
+      const keys = this.switching ? [] : this.program ? ["t1","t2","t3"] : ["reduction","economy","protection"];
+      this.fields = keys.map((key,i) => {
+        const title = this.t(key[0].toUpperCase()+key.slice(1));
+        const label = addWeekElement(u.groupValues,"label");
+        const heading = addWeekElement(label,"span",title + " °C");
+        if (this.program) heading.style.borderBottom = "3px solid " + weekColors[i];
+        const input = addWeekElement(label,"input");
+        Object.assign(input,{type:"number",inputMode:"decimal",min:4,max:40,step:0.1,placeholder:this.t("Keep")});
+        return {key,title,input};
+      });
+    }
+    this.drawTargets(reset ? [] : this.selected.map(row => row.id));
+    this.validate();
+    if (message) this.status(message,true);
+  }
+
+  drawTargets(keep) {
+    const u = this.ui, hass = this.hass;
+    const entry = hass.entities?.[this.entity]?.config_entry_id;
+    const name = zone => zone.attributes.friendly_name || zone.entity_id;
+    const zones = Object.values(hass.states).filter(zone => {
+      const id = zone.entity_id, a = zone.attributes;
+      if (!id.startsWith("climate.") || !live(zone) || a.vimar_settings_revision == null) return false;
+      const other = hass.entities?.[id]?.config_entry_id;
+      if (entry && other && other !== entry) return false;
+      const modes = a.hvac_modes || [];
+      if (this.switching) return modes.includes("heat") && modes.includes("cool") &&
+        ["heat","cool"].includes(this.currentSeason(zone));
+      if (this.program) return a.vimar_levels_writable?.includes(this.season);
+      return modes.includes(this.season);
+    }).sort((a,b) => name(a).localeCompare(name(b)));
+    u.groupTargets.replaceChildren();
+    this.targets = zones.map(zone => {
+      const id = zone.entity_id;
+      const title = zones.some(z => z !== zone && name(z) === name(zone)) ? name(zone)+" · "+id : name(zone);
+      const label = addWeekElement(u.groupTargets,"label"), input = addWeekElement(label,"input");
+      Object.assign(input,{type:"checkbox",value:id,checked:keep.includes(id)});
+      label.append(title);
+      if (this.switching) addWeekElement(label,"span",this.t(this.currentSeason(zone) === "heat" ? "Heat" : "Cool"));
+      return {id,title,input};
+    });
+    u.groupAll.hidden = !zones.length;
+    if (!zones.length) addWeekElement(u.groupTargets,"p",this.t("No compatible thermostats available."));
+  }
+
+  status(text, error = false) {
+    this.ui.groupStatus.textContent = this.t(text);
+    this.ui.groupStatus.className = error ? "error" : "";
+  }
+
+  validate() {
+    const count = this.selected.length, u = this.ui;
+    const invalid = this.fields.some(({input}) => !input.validity.valid);
+    u.groupAll.textContent = this.t(count === this.targets.length ? "Clear selection" : "Select all");
+    u.groupNext.disabled = !count || invalid || (!this.switching && !this.fields.some(f => f.input.value !== ""));
+    this.status(invalid ? "Use 4 to 40 °C in 0.1 °C steps." : "",invalid);
+  }
+
+  changes(row, settings) {
+    const {id, title} = row, stamp = this.stamp(id);
+    const item = {id,title,stamp,data:{season:this.season},diff:[]};
+    if (stamp == null) return {...item,error:"Unavailable"};
+    if (this.switching) {
+      if (stamp !== this.season) item.diff.push(this.t(stamp === "heat" ? "Heat" : "Cool") +
+        " → " + this.t(this.season === "heat" ? "Heat" : "Cool"));
+      return item;
+    }
+    if (!settings) return {...item,error:"Unavailable"};
+    const {values,writable} = settings, attrs = this.hass.states[id].attributes;
+    item.data.expected = values;
+    const levels = values[this.season+"_setpoints"]?.slice();
+    const celsius = this.hass.config.unit_system.temperature === "°C";
+    const min = celsius ? attrs.min_temp ?? 4 : 4, max = celsius ? attrs.max_temp ?? 40 : 40;
+    const temp = v => this.card.degrees.format(v)+" °C";
+    for (const [index,field] of this.fields.entries()) {
+      if (field.input.value === "") continue;
+      const key = this.season+"_"+(this.program ? "setpoints" : field.key);
+      const before = this.program ? levels?.[index] : values[key], after = field.input.valueAsNumber;
+      if (!Number.isFinite(before)) return {...item,error:"Unavailable"};
+      if (before === after) continue;
+      if (!writable.includes(key)) return {...item,error:"Read only"};
+      if (after < min || after > max) return {...item,error:this.t("Use 0.1 °C steps within this range")+" "+min+"–"+max+" °C"};
+      if (this.program) levels[index] = after;
+      item.data[field.key] = after;
+      item.diff.push(field.title+" · "+temp(before)+" → "+temp(after));
+    }
+    if (this.program && (!levels || levels.length !== 3)) return {...item,error:"Unavailable"};
+    if (this.program && !(levels[0] < levels[1] && levels[1] < levels[2])) {
+      const i = levels[0] >= levels[1] ? 1 : 2;
+      item.error = "T"+i+" "+this.t("must be lower than")+" T"+(i+1)+".";
+      item.diff = [levels.map((v,i) => "T"+(i+1)+" "+temp(v)).join(" · ")];
+    }
+    return item;
+  }
+
+  stale() {
+    return this.plan.some(item => this.stamp(item.id) !== item.stamp);
+  }
+
+  async preview(request) {
+    const u = this.ui, rows = this.selected;
+    const stamps = rows.map(row => this.stamp(row.id));
+    this.status("Loading settings");
+    const result = this.switching ? {} : await this.hass.callWS({
+      type:"call_service",domain:"vimar_byme_plus",service:"get_climate_settings",
+      target:{entity_id:rows.map(row => row.id)},return_response:true
+    });
+    if (request !== this.request) return;
+    if (rows.some((row,i) => this.stamp(row.id) !== stamps[i])) {
+      return this.form(false,"Settings changed. Preview again.");
+    }
+    this.plan = rows.map(row => this.changes(row,result.response?.[row.id]));
+    const failed = this.plan.some(item => item.error);
+    const count = this.plan.filter(item => item.diff.length && !item.error).length;
+    u.groupResults.replaceChildren();
+    addWeekElement(u.groupResults,"strong",u.groupAction.selectedOptions[0].textContent +
+      " · " + this.t(this.season === "heat" ? "Heat" : "Cool"));
+    for (const item of this.plan) {
+      const section = addWeekElement(u.groupResults,"section");
+      addWeekElement(section,"h3",item.title);
+      for (const text of item.diff) addWeekElement(section,"p",text);
+      item.result = addWeekElement(section,"div",item.error ? this.t(item.error) :
+        item.diff.length ? "" : this.t("No change"));
+      if (item.error) item.result.className = "error";
+    }
+    u.groupForm.hidden = true;
+    u.groupResults.hidden = false;
+    u.groupBody.scrollTop = 0;
+    u.groupNext.disabled = failed || !count;
+    u.groupNext.textContent = this.t("Apply")+" ("+count+")";
+    u.groupBack.textContent = this.t("Back");
+    this.status(failed ? "Check the highlighted thermostats." :
+      count ? "Only the changes shown will be applied." : "No changes needed.",failed);
+  }
+
+  async apply(request) {
+    if (this.stale()) return this.form(false,"Settings changed. Preview again.");
+    const u = this.ui, pending = this.plan.filter(item => item.diff.length);
+    this.status("Applying changes…");
+    let failed = false;
+    for (const [i,item] of pending.entries()) {
+      if (request !== this.request) return;
+      u.groupProgress.textContent = (i+1)+" / "+pending.length;
+      try {
+        if (this.stamp(item.id) !== item.stamp) throw new Error();
+        await this.hass.callService("vimar_byme_plus",this.action,{entity_id:item.id,...item.data});
+        // set_season returns before the gateway reports its new season.
+        if (this.switching) {
+          for (let n=0; n<40 && this.stamp(item.id)!==this.season; n++) {
+            if (request !== this.request) return;
+            await new Promise(resolve => setTimeout(resolve,250));
+          }
+          if (this.stamp(item.id) !== this.season) throw new Error();
+        }
+        item.result.textContent = this.t("Saved");
+      } catch {
+        item.result.textContent = this.t("Not confirmed. Check this thermostat.");
+        item.result.className = "error";
+        failed = true;
+      }
+    }
+    if (request !== this.request) return;
+    this.plan = null;
+    u.groupNext.hidden = true;
+    u.groupProgress.textContent = "";
+    u.groupBack.textContent = this.t("Done");
+    this.status(failed ? "Check the highlighted thermostats." : "Saved",failed);
+  }
+
+  async submit() {
+    const u = this.ui;
+    if (this.busy || u.groupNext.disabled || !u.groupPanel.open) return;
+    const request = ++this.request;
+    this.busy = u.groupForm.inert = u.groupBack.disabled = u.groupNext.disabled = u.groupClose.disabled = true;
+    try {
+      if (this.plan) await this.apply(request);
+      else await this.preview(request);
+    } catch {
+      if (request === this.request) this.form(false,"Unable to preview. Check access and availability.");
+    } finally {
+      if (request === this.request) this.busy = u.groupBack.disabled = u.groupClose.disabled = false;
+    }
+  }
+}
+
 class VimarClimateCard extends HTMLElement {
   disconnectedCallback() {
+    this.groupSettings?.close();
     this.preferences?.dispose();
     this.weekly?.unlock?.();
     if (this.ui?.week.open) this.ui.week.close();
@@ -1664,6 +2012,7 @@ class VimarClimateCard extends HTMLElement {
     const ui = this.ui = Object.fromEntries([...this.shadowRoot.querySelectorAll("[id]")].map(el => [el.id, el]));
     this.weekly = new WeeklySchedule(this);
     this.preferences = new ThermostatSettings(this);
+    this.groupSettings = new ClimateGroup(this);
     ui.reading.onclick = () => this.openNative("history");
     ui.air.onclick = () => this.openNative("history", this.links.air.entity_id);
     ui.humidity.onclick = () => {
@@ -1914,6 +2263,7 @@ class VimarClimateCard extends HTMLElement {
     u.calendar.disabled = !live(zone);
     this.weekly.update(zone);
     this.preferences.update(zone);
+    this.groupSettings.update();
     const online = !!live(zone), off = zone?.state === "off";
     const locked = !online || this.busy === true;
     const unit = hass.config.unit_system.temperature;
