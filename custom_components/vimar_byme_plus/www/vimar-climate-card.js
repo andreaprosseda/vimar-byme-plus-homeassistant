@@ -25,6 +25,8 @@ const italian = new Map(Object.entries({
   "To": "A",
   "Copy direction": "Direzione di copia",
   "Copy to": "Copia verso",
+  "Copy day": "Copia giorno",
+  "Replace the selected days in this draft. Save the week to apply.": "Sostituisci i giorni selezionati nella bozza. Salva la settimana per applicare le modifiche.",
   "Copy from": "Copia da",
   "Source thermostat": "Termostato di origine",
   "Both": "Entrambe",
@@ -391,7 +393,21 @@ ha-card{gap:12px}
 #week[open]{display:flex;flex-direction:column}
 #week .weekHeader,#weekFooter{flex:none}
 #weekBody{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 2px 6px}
-#zonePanel{width:min(440px,96vw);max-width:96vw;max-height:92dvh;background:var(--card-background-color,#fff);color:var(--ink);border:0;border-radius:18px;padding:16px;font:inherit;overscroll-behavior:contain}
+#zonePanel,#dayCopy{width:min(440px,96vw);max-width:96vw;max-height:92dvh;background:var(--card-background-color,#fff);color:var(--ink);border:0;border-radius:18px;padding:16px;font:inherit;overscroll-behavior:contain}
+#dayCopy::backdrop{background:#0008}
+#dayCopy h2{margin:0;font-size:18px}
+#dayCopy p{font-size:13px;color:var(--sub)}
+#dayCopy label{display:grid;grid-template-columns:22px minmax(0,1fr) 45%;align-items:center;gap:8px;min-height:44px;padding:4px 8px;cursor:pointer;border-radius:8px}
+#dayCopy label:has(:checked){background:color-mix(in srgb,var(--week-color) 14%,transparent)}
+#dayCopy label:has(:disabled){opacity:.55;cursor:default}
+#dayCopy input{accent-color:var(--week-color);width:18px;height:18px;margin:0}
+#dayCopy .bars{display:flex;overflow:hidden;border-radius:5px;height:16px}
+#daySource .bars{margin-top:8px;height:22px}
+#daySource b,#dayCopy label span:first-letter{text-transform:capitalize}
+#dayCopy .group{justify-content:end;margin-top:12px}
+#dayApply{background:var(--week-color);color:white}
+#dayAll,#weekDetails .copyDay{color:var(--week-color);font-size:14px}
+#weekDetails .dayHeading{width:100%;text-transform:capitalize}
 #zonePanel[open]{display:flex;flex-direction:column;gap:12px}
 #zonePanel h2{margin:0;font-size:18px}
 #zoneName,#zonePanel p{color:var(--sub);margin:3px 0;font-size:13px}
@@ -678,6 +694,13 @@ ha-card{gap:12px}
   <div id="weekFooter" hidden><button id="weekCancel">Cancel</button><span id="weekSaveWrap">
     <button id="weekSave">Save</button><span id="weekSaveTip" role="tooltip" hidden></span>
    </span></div>
+  <dialog id="dayCopy" aria-labelledby="dayTitle">
+   <div class="row"><h2 id="dayTitle">Copy day</h2><button id="dayAll">Select all</button></div>
+   <div id="daySource"></div>
+   <p>Replace the selected days in this draft. Save the week to apply.</p>
+   <div id="dayTargets"></div>
+   <div class="group"><button id="dayCancel">Cancel</button><button id="dayApply">Copy</button></div>
+  </dialog>
  </dialog>
  <dialog id="groupPanel" aria-labelledby="groupTitle">
   <div class="row"><h2 id="groupTitle">Group settings</h2>
@@ -812,6 +835,7 @@ class WeeklySchedule {
     u.week.onclose = () => {
       if (u.week.open) return;
       this.copy.close();
+      u.dayCopy.close();
       notices.disconnect();
       resize?.disconnect();
       this.scaleResize?.disconnect();
@@ -897,6 +921,7 @@ class WeeklySchedule {
 
   block(message) {
     const u = this.ui;
+    u.dayCopy.close();
     u.weekStatus.textContent = this.t(message);
     u.weekHint.textContent = "";
     u.weekError.textContent = "";
@@ -1196,11 +1221,77 @@ class WeeklySchedule {
     };
   }
 
+  copyDay(name) {
+    const u = this.ui, add = addWeekElement, days = this.draft.days;
+    const source = days[this.day], inputs = [];
+    const bars = (parent,periods) => {
+      const strip = add(parent,"span");
+      strip.className = "bars";
+      periods.forEach(({start,level},i) => {
+        const end = periods[i+1]?.start || "24:00";
+        const segment = add(strip,"span");
+        segment.style.flex = timeSlot(end)-timeSlot(start);
+        segment.style.background = weekColors[level];
+        segment.title = start+"–"+end+" · T"+(level+1);
+      });
+    };
+    u.daySource.replaceChildren();
+    add(u.daySource,"b",name+" · "+this.t(this.season === "heat" ? "Heat" : "Cool"));
+    bars(u.daySource,source);
+    u.dayTargets.replaceChildren();
+    days.forEach((periods,i) => {
+      if (i === this.day) return;
+      const label = add(u.dayTargets,"label");
+      const input = add(label,"input");
+      input.type = "checkbox";
+      input.disabled = periods.length === source.length && periods.every(({start,level},j) =>
+        start === source[j].start && level === source[j].level);
+      if (input.disabled) label.title = this.t("Already identical");
+      else inputs.push({input,i});
+      add(label,"span",new Date(2024,0,1+i).toLocaleDateString(this.card.numberLocale,{weekday:"long"}));
+      bars(label,periods);
+    });
+    const selected = () => inputs.filter(({input}) => input.checked);
+    const update = () => {
+      const count = selected().length;
+      u.dayApply.disabled = !count;
+      u.dayApply.textContent = this.t("Copy")+" ("+count+")";
+      u.dayAll.disabled = !inputs.length;
+      u.dayAll.textContent = this.t(!inputs.length ? "Already identical" :
+        count === inputs.length ? "Clear selection" : "Select all");
+    };
+    u.dayTargets.onchange = update;
+    u.dayAll.onclick = () => {
+      const all = selected().length === inputs.length;
+      for (const {input} of inputs) input.checked = !all;
+      update();
+    };
+    u.dayCancel.onclick = () => u.dayCopy.close();
+    u.dayApply.onclick = () => {
+      for (const {i} of selected()) days[i] = structuredClone(source);
+      u.dayCopy.close();
+      this.timeline();
+      this.validate();
+      u.weekChart.querySelectorAll("button")[this.day].focus({preventScroll:true});
+    };
+    update();
+    u.dayCopy.showModal();
+  }
+
   details(name) {
     const box = this.ui.weekDetails, periods = this.data.days[this.day], add = addWeekElement;
     box.replaceChildren();
-    add(box,"b",name);
     const edit = this.draft && this.canEditDays;
+    if (edit) {
+      const heading = add(box,"header");
+      heading.className = "row dayHeading";
+      add(heading,"b",name);
+      const copy = add(heading,"button");
+      copy.className = "copyDay";
+      add(copy,"ha-icon").setAttribute("icon","mdi:content-copy");
+      copy.append(this.t("Copy day"));
+      copy.onclick = () => this.copyDay(name);
+    } else add(box,"b",name);
     const changed = () => {this.timeline(); this.validate();};
     periods.forEach(({start,level},i) => {
       const end = periods[i+1]?.start || "24:00";
