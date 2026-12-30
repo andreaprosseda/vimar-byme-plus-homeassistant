@@ -346,6 +346,40 @@ Home Assistant rejects the edit if its latest schedule differs from that copy.
 Avoid editing the same zone in VIEW during a save. If confirmation times out,
 check the schedule before retrying. A timeout does not imply a rollback.
 
+## Copy a weekly schedule
+
+Use `vimar_byme_plus.copy_weekly_schedule` to copy periods between zones
+on the same gateway. The targets are the destinations. For example, preview
+the weekday heating schedule on two zones:
+
+```yaml
+action: vimar_byme_plus.copy_weekly_schedule
+target:
+  entity_id:
+    - climate.living_room
+    - climate.bedroom
+data:
+  source_entity_id: climate.studio
+  season: heat
+  days: [mon, tue, wed, thu, fri]
+  copy_setpoints: false
+  preview: true
+```
+
+Set `preview: false` to apply the copy using the latest values. Omit `days`
+for the entire week. Choose `heat`, `cool` or `both`. A target missing a
+requested season fails before any writes to that target. The source is
+skipped if included among the targets. Only changed days are replaced.
+The active season and preset stay unchanged.
+
+By default, T1/T2/T3 refer to each destination's own temperatures.
+**Setting `copy_setpoints: true` replaces all three temperatures for the
+entire selected season, including days you did not copy.** Auxiliary
+temperatures are never copied. When requesting a response, check each
+target's `status` and any `confirmed` fields. Destinations are independent.
+A failure does not roll back earlier writes. Check the affected programs
+before retrying a failed or partial copy.
+
 ## Climate zone settings
 
 Call `vimar_byme_plus.get_climate_settings` with a climate entity target to
@@ -358,6 +392,34 @@ the complete original `values` object as `expected` to detect conflicting edits.
 | `set_program_setpoints` | `season` (heat/cool) and one or more of `t1`, `t2`, `t3` |
 | `set_auxiliary_setpoints` | `season` and one or more of `reduction`, `economy`, `protection` |
 | `set_climate_behaviour` | `on_behaviour` (auto/manual/reduction), `off_behaviour` (off/economy/protection), or both |
+| `set_climate_device_settings` | One or more supported thermostat settings listed below |
+
+Use `get_climate_settings` to check which fields appear in `writable`.
+Only send the settings you want to change.
+When targeting several zones, omit fields that should stay unchanged.
+For example, sending only `season: heat` and `reduction: 18` preserves
+each zone's Economy and Protection temperatures. Zones already at 18 °C
+for Reduction receive no write. For T1/T2/T3 the gateway expects a full
+triple, so the integration fills omitted levels from each zone's own values.
+
+- `device_display_mode` selects the standby display. Choose `ambient_temperature`,
+  `actual_setpoint` or `delta_setpoint`.
+- `heat_limited_setpoint_range` and `cool_limited_setpoint_range` limit adjustment
+  around the setpoint in each season. Use 0 for no limit or 0.5 to 5 in steps
+  of 0.5 °C. For example, 2 allows adjustment by ±2 °C.
+- `device_ui_lock` locks or unlocks the physical controls (`true` or `false`).
+- `start_stop_optimization` enables or disables automatic anticipation
+  (`true` or `false`).
+
+To change only the standby display:
+
+```yaml
+action: vimar_byme_plus.set_climate_device_settings
+target:
+  entity_id: climate.studio
+data:
+  device_display_mode: actual_setpoint
+```
 
 For example, to change only the upper summer level for every period using T3:
 

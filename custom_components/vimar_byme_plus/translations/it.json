@@ -88,6 +88,31 @@
                 "gas": "Gas"
             }
         },
+        "climate_copy_season": {
+            "options": {
+                "heat": "Inverno",
+                "cool": "Estate",
+                "both": "Entrambe le stagioni"
+            }
+        },
+        "climate_copy_days": {
+            "options": {
+                "mon": "Lunedì",
+                "tue": "Martedì",
+                "wed": "Mercoledì",
+                "thu": "Giovedì",
+                "fri": "Venerdì",
+                "sat": "Sabato",
+                "sun": "Domenica"
+            }
+        },
+        "climate_device_display_mode": {
+            "options": {
+                "ambient_temperature": "Temperatura ambiente",
+                "actual_setpoint": "Temperatura setpoint",
+                "delta_setpoint": "Delta setpoint"
+            }
+        },
         "climate_on_behaviour": {
             "options": {
                 "auto": "Automatico",
@@ -144,7 +169,7 @@
         },
         "get_climate_settings": {
             "name": "Leggi impostazioni clima",
-            "description": "Legge temperature, modalità On/Off e impostazioni modificabili della zona."
+            "description": "Legge temperature, modalità On/Off, impostazioni del termostato e campi modificabili della zona."
         },
         "set_program_setpoints": {
             "name": "Imposta temperature del programma",
@@ -185,6 +210,57 @@
                 },
                 "protection": {
                     "name": "Protezione"
+                },
+                "expected": {
+                    "name": "Impostazioni originali",
+                    "description": "Inserisci l’oggetto values di get_climate_settings per evitare di sovrascrivere modifiche successive."
+                }
+            }
+        },
+        "copy_weekly_schedule": {
+            "name": "Copia programmazione settimanale",
+            "description": "Copia i giorni selezionati su una o più zone dello stesso gateway. Seleziona le zone da aggiornare come destinazioni.",
+            "fields": {
+                "source_entity_id": {
+                    "name": "Termostato di origine"
+                },
+                "season": {
+                    "name": "Stagione"
+                },
+                "days": {
+                    "name": "Giorni",
+                    "description": "Ometti per copiare tutta la settimana."
+                },
+                "copy_setpoints": {
+                    "name": "Copia T1, T2 e T3",
+                    "description": "Sostituisce le temperature di tutta la stagione, anche per i giorni non selezionati."
+                },
+                "preview": {
+                    "name": "Solo anteprima",
+                    "description": "Mostra le modifiche nella risposta senza scrivere sul gateway."
+                }
+            }
+        },
+        "set_climate_device_settings": {
+            "name": "Configura termostato",
+            "description": "Modifica solo le impostazioni indicate sul termostato.",
+            "fields": {
+                "device_display_mode": {
+                    "name": "Valore mostrato in standby"
+                },
+                "heat_limited_setpoint_range": {
+                    "name": "Limite di regolazione in inverno",
+                    "description": "Variazione massima in più o in meno, a passi di 0,5 °C. Imposta 0 per nessun limite."
+                },
+                "cool_limited_setpoint_range": {
+                    "name": "Limite di regolazione in estate",
+                    "description": "Variazione massima in più o in meno, a passi di 0,5 °C. Imposta 0 per nessun limite."
+                },
+                "device_ui_lock": {
+                    "name": "Blocco comandi sul dispositivo"
+                },
+                "start_stop_optimization": {
+                    "name": "Modo automatico - Anticipazione"
                 },
                 "expected": {
                     "name": "Impostazioni originali",

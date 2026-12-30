@@ -88,6 +88,31 @@
                 "gas": "Gas"
             }
         },
+        "climate_copy_season": {
+            "options": {
+                "heat": "Heat",
+                "cool": "Cool",
+                "both": "Both seasons"
+            }
+        },
+        "climate_copy_days": {
+            "options": {
+                "mon": "Monday",
+                "tue": "Tuesday",
+                "wed": "Wednesday",
+                "thu": "Thursday",
+                "fri": "Friday",
+                "sat": "Saturday",
+                "sun": "Sunday"
+            }
+        },
+        "climate_device_display_mode": {
+            "options": {
+                "ambient_temperature": "Room temperature",
+                "actual_setpoint": "Target temperature",
+                "delta_setpoint": "Setpoint offset"
+            }
+        },
         "climate_on_behaviour": {
             "options": {
                 "auto": "Automatic",
@@ -144,7 +169,7 @@
         },
         "get_climate_settings": {
             "name": "Get climate settings",
-            "description": "Read temperatures, On/Off behaviour and writable settings for this zone."
+            "description": "Read temperatures, On/Off behaviour, thermostat settings and writable fields for this zone."
         },
         "set_program_setpoints": {
             "name": "Set program temperatures",
@@ -185,6 +210,57 @@
                 },
                 "protection": {
                     "name": "Protection"
+                },
+                "expected": {
+                    "name": "Original settings",
+                    "description": "Supply the values object from get_climate_settings to reject stale edits."
+                }
+            }
+        },
+        "copy_weekly_schedule": {
+            "name": "Copy weekly schedule",
+            "description": "Copy selected days to one or more zones on the same gateway. Select destination zones as targets.",
+            "fields": {
+                "source_entity_id": {
+                    "name": "Source thermostat"
+                },
+                "season": {
+                    "name": "Season"
+                },
+                "days": {
+                    "name": "Days",
+                    "description": "Omit to copy the entire week."
+                },
+                "copy_setpoints": {
+                    "name": "Copy T1, T2 and T3",
+                    "description": "Replaces temperatures for the entire season, including unselected days."
+                },
+                "preview": {
+                    "name": "Preview only",
+                    "description": "Show changes in the action response without writing to the gateway."
+                }
+            }
+        },
+        "set_climate_device_settings": {
+            "name": "Configure thermostat",
+            "description": "Change only the specified settings on the thermostat.",
+            "fields": {
+                "device_display_mode": {
+                    "name": "Standby display"
+                },
+                "heat_limited_setpoint_range": {
+                    "name": "Heating adjustment limit",
+                    "description": "Maximum adjustment in either direction, in 0.5 °C steps. Use 0 for no limit."
+                },
+                "cool_limited_setpoint_range": {
+                    "name": "Cooling adjustment limit",
+                    "description": "Maximum adjustment in either direction, in 0.5 °C steps. Use 0 for no limit."
+                },
+                "device_ui_lock": {
+                    "name": "Lock thermostat controls"
+                },
+                "start_stop_optimization": {
+                    "name": "Automatic start/stop optimization"
                 },
                 "expected": {
                     "name": "Original settings",

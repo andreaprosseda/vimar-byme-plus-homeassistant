@@ -27,9 +27,50 @@ VALUES = {
     "heat_reduction": 18.1,
     "heat_economy": 18.1,
     "heat_protection": 18.1,
+    "device_display_mode": "ambient_temperature",
+    "heat_limited_setpoint_range": 0,
+    "cool_limited_setpoint_range": 2,
+    "device_ui_lock": True,
+    "start_stop_optimization": False,
     "on_behaviour": "auto",
     "off_behaviour": "protection",
 }
+
+
+def test_device_settings():
+    component = UserComponent(None, None, 1, None, None, None)
+    for name, value in [
+        ("DeviceDisplayMode", "Ambient Temperature"),
+        ("HeatLimitedSetpointRange", "None"),
+        ("CoolLimitedSetpointRange", "None"),
+        ("DeviceUILock", "False"),
+        ("StartStopOptimization", "True"),
+    ]:
+        component.elements.append(
+            UserElement(True, 1, "SFE_State_" + name, value, None)
+        )
+        component.elements.append(
+            UserElement(name != "DeviceUILock", 1, "SFE_Cmd_" + name, "", None)
+        )
+    values, writable = read_settings(component)
+    assert values == {
+        "device_display_mode": "ambient_temperature",
+        "heat_limited_setpoint_range": 0,
+        "cool_limited_setpoint_range": 0,
+        "device_ui_lock": False,
+        "start_stop_optimization": True,
+    }
+    assert set(writable) == set(values) - {"device_ui_lock"}
+    with pytest.raises(ValueError):
+        setting_commands(
+            SimpleNamespace(writable_settings=writable), {"device_ui_lock": True}
+        )
+    component.elements[0].enable = False
+    component.elements[2].value = "0.25"
+    component.elements[4].value = "5.5"
+    component.elements[6].value = "unknown"
+    values, _ = read_settings(component)
+    assert values == {"start_stop_optimization": True}
 
 
 def test_enabled_settings():
@@ -62,6 +103,13 @@ def test_enabled_settings():
         {"cool_setpoints": [25, 24, 26]},
         {"heat_setpoints": [21, 22]},
         {"heat_setpoints": [20, 21, 22, 23]},
+        {"device_display_mode": "unknown"},
+        {"heat_limited_setpoint_range": -0.5},
+        {"cool_limited_setpoint_range": 5.5},
+        {"heat_limited_setpoint_range": 0.1},
+        {"cool_limited_setpoint_range": True},
+        {"device_ui_lock": 1},
+        {"start_stop_optimization": "False"},
         {"on_behaviour": "off"},
         {"off_behaviour": "manual"},
         {"heat_reduction": True},
@@ -110,6 +158,18 @@ async def entity(hass, entry_caricata):
         ),
         (
             "set_auxiliary_setpoints",
+            {"season": "heat", "reduction": 18},
+            {"HeatReductionSetpoint": "18.0"},
+            [{"heat_reduction": 18}],
+        ),
+        (
+            "set_auxiliary_setpoints",
+            {"season": "heat", "economy": 18, "protection": 18, "reduction": 18.1},
+            {"HeatAbsenceSetpoint": "18.0", "HeatProtectionSetpoint": "18.0"},
+            [{"heat_economy": 18}, {"heat_protection": 18}],
+        ),
+        (
+            "set_auxiliary_setpoints",
             {"season": "heat", "economy": 18, "protection": 18, "reduction": 18},
             {
                 "HeatReductionSetpoint": "18.0",
@@ -117,6 +177,40 @@ async def entity(hass, entry_caricata):
                 "HeatProtectionSetpoint": "18.0",
             },
             [{"heat_reduction": 18}, {"heat_protection": 18}, {"heat_economy": 18}],
+        ),
+        (
+            "set_climate_device_settings",
+            {
+                "device_display_mode": "delta_setpoint",
+                "device_ui_lock": False,
+                "start_stop_optimization": True,
+            },
+            {
+                "DeviceDisplayMode": "Delta Setpoint",
+                "DeviceUILock": "False",
+                "StartStopOptimization": "True",
+            },
+            [
+                {"device_display_mode": "delta_setpoint"},
+                {"device_ui_lock": False},
+                {"start_stop_optimization": True},
+            ],
+        ),
+        (
+            "set_climate_device_settings",
+            {"heat_limited_setpoint_range": 5, "cool_limited_setpoint_range": 0},
+            {"HeatLimitedSetpointRange": "5.0", "CoolLimitedSetpointRange": "None"},
+            [
+                {"heat_limited_setpoint_range": 0},
+                {"cool_limited_setpoint_range": 0},
+                {"heat_limited_setpoint_range": 5},
+            ],
+        ),
+        (
+            "set_climate_device_settings",
+            {"cool_limited_setpoint_range": 0.5},
+            {"CoolLimitedSetpointRange": "0.5"},
+            [{"cool_limited_setpoint_range": 0.5}],
         ),
         (
             "set_climate_behaviour",
@@ -184,4 +278,10 @@ async def test_reject_unsafe_edits(entity, client):
         await entity.async_set_auxiliary_setpoints("cool", economy=25)
     with pytest.raises(HomeAssistantError):
         await entity.async_set_climate_behaviour()
+    with pytest.raises(HomeAssistantError):
+        await entity.async_set_climate_device_settings(
+            device_ui_lock=False, expected={}
+        )
+    with pytest.raises(HomeAssistantError):
+        await entity.async_set_climate_device_settings(heat_limited_setpoint_range=1.1)
     assert not client.chiamate

@@ -42,11 +42,42 @@ SETTINGS = {
     ),
     "on_behaviour": (SfeType.STATE_ON_BEHAVIOUR, SfeType.CMD_ON_BEHAVIOUR),
     "off_behaviour": (SfeType.STATE_OFF_BEHAVIOUR, SfeType.CMD_OFF_BEHAVIOUR),
+    "device_display_mode": (
+        SfeType.STATE_DEVICE_DISPLAY_MODE,
+        SfeType.CMD_DEVICE_DISPLAY_MODE,
+    ),
+    "heat_limited_setpoint_range": (
+        SfeType.STATE_HEAT_LIMITED_SETPOINT_RANGE,
+        SfeType.CMD_HEAT_LIMITED_SETPOINT_RANGE,
+    ),
+    "cool_limited_setpoint_range": (
+        SfeType.STATE_COOL_LIMITED_SETPOINT_RANGE,
+        SfeType.CMD_COOL_LIMITED_SETPOINT_RANGE,
+    ),
+    "device_ui_lock": (SfeType.STATE_DEVICE_UI_LOCK, SfeType.CMD_DEVICE_UI_LOCK),
+    "start_stop_optimization": (
+        SfeType.STATE_START_STOP_OPTIMIZATION,
+        SfeType.CMD_START_STOP_OPTIMIZATION,
+    ),
 }
+DISPLAY_MODES = {
+    "ambient_temperature": "Ambient Temperature",
+    "actual_setpoint": "Actual Setpoint",
+    "delta_setpoint": "Delta Setpoint",
+}
+LIMIT_FIELDS = ("heat_limited_setpoint_range", "cool_limited_setpoint_range")
+SWITCH_FIELDS = ("device_ui_lock", "start_stop_optimization")
 BEHAVIOURS = {
     "on_behaviour": ("auto", "manual", "reduction"),
     "off_behaviour": ("off", "economy", "protection"),
 }
+
+
+def _limit(value: float) -> float:
+    """Zero means unlimited. Positive values are symmetric offsets in °C."""
+    if type(value) not in (int, float) or not 0 <= value <= 5 or value % 0.5:
+        raise ValueError("Invalid setpoint limit")
+    return float(value)
 
 
 def read_settings(component: UserComponent) -> tuple[dict, tuple[str, ...]]:
@@ -58,7 +89,20 @@ def read_settings(component: UserComponent) -> tuple[dict, tuple[str, ...]]:
             continue
         raw = component.get_value(state)
         try:
-            if key in BEHAVIOURS:
+            if key == "device_display_mode":
+                value = next(
+                    (name for name, label in DISPLAY_MODES.items() if label == raw),
+                    None,
+                )
+                if value is None:
+                    continue
+            elif key in SWITCH_FIELDS:
+                if raw not in ("True", "False"):
+                    continue
+                value = raw == "True"
+            elif key in LIMIT_FIELDS:
+                value = 0.0 if raw == "None" else _limit(float(raw))
+            elif key in BEHAVIOURS:
                 mode = PresetMode.get_preset_mode(raw)
                 if not mode or mode.name.lower() not in BEHAVIOURS[key]:
                     continue
@@ -82,6 +126,7 @@ def read_settings(component: UserComponent) -> tuple[dict, tuple[str, ...]]:
         values[key] = value
         if component.is_enabled(command) and component.get_value(command) is not None:
             writable.append(key)
+
     return values, tuple(writable)
 
 
@@ -101,7 +146,18 @@ def setting_commands(zone: VimarClimate, changes: dict) -> list[tuple[SfeType, s
         raise ValueError("Unknown or read-only setting")
     commands = []
     for key, value in changes.items():
-        if key in BEHAVIOURS:
+        if key == "device_display_mode":
+            if not isinstance(value, str) or value not in DISPLAY_MODES:
+                raise ValueError("Invalid display mode")
+            encoded = DISPLAY_MODES[value]
+        elif key in SWITCH_FIELDS:
+            if type(value) is not bool:
+                raise ValueError("Expected boolean")
+            encoded = str(value)
+        elif key in LIMIT_FIELDS:
+            limit = _limit(value)
+            encoded = str(limit) if limit else "None"
+        elif key in BEHAVIOURS:
             if value not in BEHAVIOURS[key]:
                 raise ValueError("Invalid behaviour")
             encoded = PresetMode[value.upper()].vimar_value

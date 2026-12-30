@@ -24,6 +24,8 @@ from . import CoordinatorConfigEntry
 from .base_entity import BaseEntity
 from .const import DOMAIN
 from .coordinator import Coordinator
+from .schedule_copy import COPY_SCHEMA, async_copy_weekly_schedule
+from .vimar.model.component import climate_settings
 from .vimar.model.component.climate_settings import BEHAVIOURS, setting_commands
 from .vimar.model.component.vimar_climate import ChangeOverMode, VimarClimate
 from .vimar.model.enum.action_type import ActionType
@@ -52,6 +54,12 @@ async def async_setup_entry(
         {},
         "async_get_weekly_schedule",
         supports_response=SupportsResponse.ONLY,
+    )
+    register(
+        "copy_weekly_schedule",
+        COPY_SCHEMA,
+        async_copy_weekly_schedule,
+        supports_response=SupportsResponse.OPTIONAL,
     )
     register(
         "set_weekly_schedule",
@@ -92,6 +100,21 @@ async def async_setup_entry(
             vol.Optional("expected"): dict,
         },
         "async_set_climate_behaviour",
+    )
+    register(
+        "set_climate_device_settings",
+        {
+            vol.Optional("device_display_mode"): vol.In(
+                tuple(climate_settings.DISPLAY_MODES)
+            ),
+            **{
+                vol.Optional(key): vol.Any(int, float)
+                for key in climate_settings.LIMIT_FIELDS
+            },
+            **{vol.Optional(key): bool for key in climate_settings.SWITCH_FIELDS},
+            vol.Optional("expected"): dict,
+        },
+        "async_set_climate_device_settings",
     )
 
 
@@ -206,6 +229,12 @@ class Climate(BaseEntity, ClimateEntity):
         self, expected: dict | None = None, **fields
     ) -> None:
         """Configure future On/Off actions without changing the current preset."""
+        await self._async_write_settings(fields, expected)
+
+    async def async_set_climate_device_settings(
+        self, expected: dict | None = None, **fields
+    ) -> None:
+        """Configure the thermostat display, adjustment limits, lock and anticipation."""
         await self._async_write_settings(fields, expected)
 
     async def _async_write_settings(self, changes: dict, expected: dict | None) -> None:
