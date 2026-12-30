@@ -73,6 +73,11 @@ async def test_selected_days_and_preview():
     result = await async_copy_weekly_schedule(target, call)
     assert result["status"] == "preview"
     assert list(result["changes"]["heat"]["days"]) == ["mon", "sun"]
+    assert result["changes"]["heat"]["days"]["mon"] == {
+        "from": [{"start": "00:00", "level": 0}],
+        "to": [{"start": "00:00", "level": 2}],
+    }
+    assert "setpoints" not in result["changes"]["heat"]
     target.async_set_weekly_schedule.assert_not_awaited()
     call.data["preview"] = False
     assert (await async_copy_weekly_schedule(target, call))["confirmed"] == [
@@ -93,6 +98,19 @@ async def test_selected_days_and_preview():
     target.async_set_weekly_schedule.assert_awaited_once()
     target.async_set_program_setpoints.assert_not_awaited()
     assert source.programs == original
+
+
+async def test_preview_only_changed_levels():
+    source, target, call = _setup(season="both", copy_setpoints=True, preview=True)
+    source.programs.update(target.programs)
+    assert await async_copy_weekly_schedule(target, call) == {"status": "unchanged"}
+    source.programs["heat"] = target.programs["heat"][0], "[16, 17.5, 18]"
+    assert await async_copy_weekly_schedule(target, call) == {
+        "status": "preview",
+        "changes": {"heat": {"setpoints": {"T2": {"from": 17, "to": 17.5}}}},
+    }
+    target.async_set_weekly_schedule.assert_not_awaited()
+    target.async_set_program_setpoints.assert_not_awaited()
 
 
 async def test_both_with_temperatures():

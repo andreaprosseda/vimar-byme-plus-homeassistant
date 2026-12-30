@@ -69,6 +69,32 @@ def _plan(zone, original, source, seasons, days, copy_setpoints):
     return plan
 
 
+def _preview(before, plan):
+    """Compare each destination with its plan without changing the write payload."""
+    changes = {}
+    for season, change in plan.items():
+        current = before[season]
+        diff = {}
+        if change["days"]:
+            diff["days"] = {
+                name: {
+                    "from": _periods(current["days"][WEEKDAYS.index(name)]),
+                    "to": periods,
+                }
+                for name, periods in change["days"].items()
+            }
+        if levels := change["setpoints"]:
+            diff["setpoints"] = {
+                f"T{i}": {"from": old, "to": new}
+                for i, (old, new) in enumerate(
+                    zip(current["setpoints"], levels, strict=True), start=1
+                )
+                if old != new
+            }
+        changes[season] = diff
+    return changes
+
+
 async def async_copy_weekly_schedule(target: Climate, call: ServiceCall) -> dict:
     """HA authorizes each target. Check read permission for the source too."""
     data = call.data
@@ -100,7 +126,7 @@ async def async_copy_weekly_schedule(target: Climate, call: ServiceCall) -> dict
         if not plan:
             return {"status": "unchanged"}
         if data["preview"]:
-            return {"status": "preview", "changes": plan}
+            return {"status": "preview", "changes": _preview(before, plan)}
 
         expected = deepcopy(before)
         for season, change in plan.items():

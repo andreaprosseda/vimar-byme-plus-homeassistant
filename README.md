@@ -366,6 +366,13 @@ data:
   preview: true
 ```
 
+With `preview: true`, each destination reports only changed days and
+temperature levels under `changes`, grouped by season. Each entry shows
+the destination's current value (`from`) and proposed value (`to`).
+For example, `changes.heat.setpoints.T2` might show `{"from": 19.9, "to": 20.8}`.
+Days compare lists of start times and zero-based levels (0 = T1).
+Identical schedules and selected temperatures return `status: unchanged`.
+
 Set `preview: false` to apply the copy using the latest values. Omit `days`
 for the entire week. Choose `heat`, `cool` or `both`. A target missing a
 requested season fails before any writes to that target. The source is
