@@ -1176,7 +1176,9 @@ class ThermostatSettings {
       add(label,"span",this.t(text));
       const select = add(device,"select");
       add(select,"option",this.t("No limit")).value = 0;
-      for (let n = 0.5; n <= 5; n += 0.5) add(select,"option","±" + format.format(n) + " °C").value = n;
+      for (const n of [0.5, 1, 2, 3, 4, 5]) {
+        add(select,"option","±" + format.format(n) + " °C").value = n;
+      }
       register(select,key);
     }
     for (const [key, text] of Object.entries(switches)) {
