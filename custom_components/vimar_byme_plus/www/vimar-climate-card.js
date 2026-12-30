@@ -539,6 +539,12 @@ ha-card{gap:12px}
 #weekScale{position:relative;height:25px;margin:0 var(--edge) 0 calc(var(--edge) + var(--day-width));font-size:12px;color:var(--sub)}
 #weekScale::after{filter:drop-shadow(0 0 1px #555);background-color:#8884;border-radius:2px}
 #weekScale span{position:absolute;transform:translateX(-50%)}
+#weekChart{position:relative}
+#weekNow{position:absolute;inset:0 var(--edge) 5px calc(var(--edge) + var(--day-width));pointer-events:none}
+#weekNow time{position:absolute;top:-2px;left:clamp(23px,var(--now),100% - 23px);transform:translateX(-50%);width:46px;text-align:center;border-radius:6px;background:var(--ink);color:var(--card-background-color,#fff);font-size:12px;font-weight:700;line-height:18px;font-variant-numeric:tabular-nums}
+#weekNow::before,#weekNow::after{content:"";position:absolute;left:var(--now);transform:translateX(-50%);border-radius:8px}
+#weekNow::before{top:22px;bottom:0;width:2px;background:#fffc;box-shadow:0 0 2px #0009;mask:var(--line-mask,none)}
+#weekNow::after{top:18px;width:6px;height:6px;background:var(--week-color);border:1px solid white;box-shadow:0 1px 3px #0007}
 #weekDetails{margin:14px 0 0;font-size:13px}
 #weekDetails>b{text-transform:capitalize}
 #weekDetails div:has(select){width:100%;padding:5px 8px}
@@ -732,6 +738,13 @@ const weekDays = ["mon","tue","wed","thu","fri","sat","sun"];
 const weekColors = ["#317040","#627918","#b6510e"];
 const slotTime = slot => String(Math.floor(slot / 3)).padStart(2,"0") + ":" + String(slot % 3 * 20).padStart(2,"0");
 const timeSlot = time => Number(time.slice(0,2)) * 3 + Number(time.slice(3)) / 20;
+function scheduleTime(timeZone) {
+  const parts = new Intl.DateTimeFormat("en-GB",{
+    timeZone,weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"
+  }).formatToParts(new Date());
+  const {weekday,hour,minute} = Object.fromEntries(parts.map(p => [p.type,p.value]));
+  return {day:weekDays.indexOf(weekday.toLowerCase()),minutes:Number(hour)*60+Number(minute),text:hour+":"+minute};
+}
 const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
 function addWeekElement(parent, tag, text = "") {
   const el = document.createElement(tag);
@@ -801,6 +814,8 @@ class WeeklySchedule {
       this.copy.close();
       notices.disconnect();
       resize?.disconnect();
+      this.scaleResize?.disconnect();
+      clearTimeout(this.nowTimer);
       this.unlock?.();
       clearTimeout(this.timer);
       this.request++;
@@ -1066,8 +1081,38 @@ class WeeklySchedule {
     return Number.isFinite(v) ? this.card.degrees.format(v)+" °C" : "—";
   }
 
+  updateNow() {
+    clearTimeout(this.nowTimer);
+    const {week,weekChart} = this.ui;
+    const marker = weekChart.querySelector("#weekNow");
+    if (!week.open || !marker || this.draft) return;
+    const {minutes,text} = scheduleTime(this.card._hass.config.time_zone);
+    const fraction = minutes / 1440;
+    marker.style.setProperty("--now",fraction*100+"%");
+    marker.firstChild.textContent = text;
+    const {width,left,top} = marker.getBoundingClientRect();
+    // Break the line only where it would run through a temperature label.
+    const x = left + width*fraction;
+    const gaps = [];
+    for (const label of weekChart.querySelectorAll(".track b")) {
+      const rect = label.getBoundingClientRect();
+      if (!rect.width || x < rect.left-3 || x > rect.right+3) continue;
+      gaps.push("black "+(rect.top-top-26)+"px,transparent "+(rect.top-top-24)+"px "+
+        (rect.bottom-top-20)+"px,black "+(rect.bottom-top-18)+"px");
+    }
+    marker.style.setProperty("--line-mask",gaps.length ? "linear-gradient("+gaps.join(",")+")" : "none");
+    const center = Math.max(23,Math.min(width-23,width*fraction));
+    weekChart.querySelectorAll("#weekScale span").forEach((tick,h) => {
+      tick.hidden = Math.abs(width*h/24-center) < 34;
+    });
+    this.nowTimer = setTimeout(() => this.updateNow(),60000 - Date.now()%60000);
+  }
+
   timeline() {
     const u = this.ui, add = addWeekElement;
+    clearTimeout(this.nowTimer);
+    this.scaleResize ??= new ResizeObserver(() => this.updateNow());
+    this.scaleResize.disconnect();
     const locale = this.card.numberLocale;
     const dayName = (day,weekday) => new Date(2024,0,1+day).toLocaleDateString(locale,{weekday});
     u.weekChart.replaceChildren();
@@ -1111,6 +1156,13 @@ class WeeklySchedule {
       };
       if (i===this.day) this.details(dayName(i,"long"));
     });
+    if (!this.draft) {
+      const marker = add(u.weekChart,"div");
+      marker.id = "weekNow";
+      add(marker,"time");
+      this.scaleResize.observe(marker);
+      this.updateNow();
+    }
   }
 
   boundary(track,periods,j) {
@@ -2354,17 +2406,12 @@ class VimarClimateCard extends HTMLElement {
     clock.season = this.season;
     clock.lang = this.numberLocale;
     clock.timeZone = this._hass.config.time_zone;
-    const now = new Date();
-    const parts = new Intl.DateTimeFormat("en-GB",{
-      timeZone:clock.timeZone,weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"
-    }).formatToParts(now);
-    const {weekday,hour,minute} = Object.fromEntries(parts.map(p => [p.type,p.value]));
-    const day = clock.day = weekDays.indexOf(weekday.toLowerCase());
+    const {day,minutes,text} = scheduleTime(clock.timeZone);
+    clock.day = day;
     const program = clock.programs?.[clock.season];
     const periods = program?.days?.[day];
     dayClock.hidden = !periods?.length;
     if (dayClock.hidden) return;
-    const minutes = Number(hour)*60 + Number(minute);
     const current = periods.findLast(p => timeSlot(p.start)*20 <= minutes);
     if (!current) return;
     const stops = periods.map(({start,level},i) => {
@@ -2374,7 +2421,7 @@ class VimarClimateCard extends HTMLElement {
     dayClock.style.setProperty("--periods","conic-gradient("+stops.join(",")+")");
     dayClock.style.setProperty("--now",minutes/4+"deg");
     dayClock.style.setProperty("--level",weekColors[current.level]);
-    dayTime.textContent = hour+":"+minute;
+    dayTime.textContent = text;
     dayClock.title = this.translateLabel("Weekly schedule")+" · "+dayTime.textContent+
       " · T"+(current.level+1)+" · "+this.degrees.format(program.setpoints[current.level])+" °C";
     dayClock.setAttribute("aria-label",dayClock.title);
