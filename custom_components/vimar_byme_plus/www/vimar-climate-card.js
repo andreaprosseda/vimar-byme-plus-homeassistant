@@ -467,7 +467,7 @@ ha-card{gap:12px}
 :is(#copyResults,#groupResults) h3+div,:is(#copyResults,#groupResults) .day{margin-top:8px}
 :is(#copyResults,#groupResults) strong{display:block;margin:10px 0 4px;color:var(--sub)}
 :is(#copyResults,#groupResults) .diff{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0;font-size:14px}
-:is(#copyResults,#groupResults) .diff b{border-left:4px solid;padding-left:6px}
+#copyResults .diff b,#groupResults .levelLabel{border-left:4px solid;padding-left:6px;white-space:nowrap}
 :is(#copyResults,#groupResults) .periods{display:flex;gap:4px;flex-wrap:wrap;margin:5px 0}
 :is(#copyResults,#groupResults) .periods span{padding:4px 6px;border-radius:5px;color:white;font-size:13px}
 :is(#copyResults,#groupResults) .periods small{align-self:center;min-width:42px}
@@ -1464,6 +1464,7 @@ class ScheduleCopy {
             for (const {start,level} of periods) {
               const chip = add(row,"span",start + " · T" + (level+1));
               if (periods === diff.to) chip.style.background = weekColors[level];
+              else chip.style.borderLeft = "4px solid " + weekColors[level];
             }
           }
         }
@@ -1938,6 +1939,16 @@ class ClimateGroup {
     const failed = this.plan.some(item => item.error);
     const count = this.plan.filter(item => item.diff.length && !item.error).length;
     u.groupResults.replaceChildren();
+    const previewText = (parent,text) => {
+      for (const [i,part] of text.split(/\b(T[123])\b/).entries()) {
+        if (i % 2 === 0) parent.append(part);
+        else {
+          const label = addWeekElement(parent,"b",part);
+          label.className = "levelLabel";
+          label.style.borderColor = weekColors[Number(part[1])-1];
+        }
+      }
+    };
     const seasonLabel = (parent,season) => {
       const label = addWeekElement(parent,"span");
       label.className = "seasonLabel";
@@ -1946,7 +1957,8 @@ class ClimateGroup {
       icon.setAttribute("aria-hidden","true");
       label.append(this.t(season === "heat" ? "Heat" : "Cool"));
     };
-    const heading = addWeekElement(u.groupResults,"strong",u.groupAction.selectedOptions[0].textContent + " · ");
+    const heading = addWeekElement(u.groupResults,"strong");
+    previewText(heading,u.groupAction.selectedOptions[0].textContent + " · ");
     seasonLabel(heading,this.season);
     for (const item of this.plan) {
       const section = addWeekElement(u.groupResults,"section");
@@ -1957,7 +1969,7 @@ class ClimateGroup {
           seasonLabel(row,change);
           row.append(" → ");
           seasonLabel(row,this.season);
-        } else row.textContent = change;
+        } else previewText(row,change);
       }
       item.result = addWeekElement(section,"div",item.error ? this.t(item.error) :
         item.diff.length ? "" : this.t("No change"));
