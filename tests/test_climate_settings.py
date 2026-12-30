@@ -73,6 +73,16 @@ def test_device_settings():
     assert values == {"start_stop_optimization": True}
 
 
+@pytest.mark.parametrize("season", ["heat", "cool"])
+@pytest.mark.parametrize("limit", [0, 0.5, 1, 2, 3, 4, 5])
+def test_adjustment_limits(season, limit):
+    key = f"{season}_limited_setpoint_range"
+    zone = SimpleNamespace(writable_settings=(key,))
+    expected = str(float(limit)) if limit else "None"
+    for value in (limit, str(limit)):
+        assert setting_commands(zone, {key: value})[0][1] == expected
+
+
 def test_enabled_settings():
     component = UserComponent(None, None, 1, None, None, None)
     for k, v, enabled in [
@@ -105,6 +115,10 @@ def test_enabled_settings():
         {"heat_setpoints": [20, 21, 22, 23]},
         {"device_display_mode": "unknown"},
         {"heat_limited_setpoint_range": -0.5},
+        {"heat_limited_setpoint_range": 1.5},
+        {"cool_limited_setpoint_range": 2.5},
+        {"heat_limited_setpoint_range": 3.5},
+        {"cool_limited_setpoint_range": 4.5},
         {"cool_limited_setpoint_range": 5.5},
         {"heat_limited_setpoint_range": 0.1},
         {"cool_limited_setpoint_range": True},
@@ -208,7 +222,7 @@ async def entity(hass, entry_caricata):
         ),
         (
             "set_climate_device_settings",
-            {"cool_limited_setpoint_range": 0.5},
+            {"cool_limited_setpoint_range": "0.5"},
             {"CoolLimitedSetpointRange": "0.5"},
             [{"cool_limited_setpoint_range": 0.5}],
         ),

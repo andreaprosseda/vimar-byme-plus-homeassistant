@@ -108,7 +108,13 @@ async def async_setup_entry(
                 tuple(climate_settings.DISPLAY_MODES)
             ),
             **{
-                vol.Optional(key): vol.Any(int, float)
+                vol.Optional(key): vol.All(
+                    vol.Any(int, float, str),
+                    vol.Msg(
+                        climate_settings.setpoint_limit,
+                        "Expected 0, 0.5, 1, 2, 3, 4 or 5",
+                    ),
+                )
                 for key in climate_settings.LIMIT_FIELDS
             },
             **{vol.Optional(key): bool for key in climate_settings.SWITCH_FIELDS},

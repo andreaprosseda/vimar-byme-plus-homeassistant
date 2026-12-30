@@ -73,9 +73,11 @@ BEHAVIOURS = {
 }
 
 
-def _limit(value: float) -> float:
+def setpoint_limit(value: float | str) -> float:
     """Zero means unlimited. Positive values are symmetric offsets in °C."""
-    if type(value) not in (int, float) or not 0 <= value <= 5 or value % 0.5:
+    if isinstance(value, str):
+        value = float(value)
+    if type(value) not in (int, float) or value not in (0, 0.5, 1, 2, 3, 4, 5):
         raise ValueError("Invalid setpoint limit")
     return float(value)
 
@@ -101,7 +103,7 @@ def read_settings(component: UserComponent) -> tuple[dict, tuple[str, ...]]:
                     continue
                 value = raw == "True"
             elif key in LIMIT_FIELDS:
-                value = 0.0 if raw == "None" else _limit(float(raw))
+                value = 0.0 if raw == "None" else setpoint_limit(raw)
             elif key in BEHAVIOURS:
                 mode = PresetMode.get_preset_mode(raw)
                 if not mode or mode.name.lower() not in BEHAVIOURS[key]:
@@ -155,7 +157,7 @@ def setting_commands(zone: VimarClimate, changes: dict) -> list[tuple[SfeType, s
                 raise ValueError("Expected boolean")
             encoded = str(value)
         elif key in LIMIT_FIELDS:
-            limit = _limit(value)
+            limit = setpoint_limit(value)
             encoded = str(limit) if limit else "None"
         elif key in BEHAVIOURS:
             if value not in BEHAVIOURS[key]:

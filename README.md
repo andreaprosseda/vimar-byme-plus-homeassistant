@@ -412,8 +412,8 @@ triple, so the integration fills omitted levels from each zone's own values.
 - `device_display_mode` selects the standby display. Choose `ambient_temperature`,
   `actual_setpoint` or `delta_setpoint`.
 - `heat_limited_setpoint_range` and `cool_limited_setpoint_range` limit adjustment
-  around the setpoint in each season. Use 0 for no limit or 0.5 to 5 in steps
-  of 0.5 °C. For example, 2 allows adjustment by ±2 °C.
+  around the setpoint in each season. Use 0 for no limit or choose 0.5, 1, 2,
+  3, 4 or 5 °C. For example, 2 allows adjustment by ±2 °C.
 - `device_ui_lock` locks or unlocks the physical controls (`true` or `false`).
 - `start_stop_optimization` enables or disables automatic anticipation
   (`true` or `false`).

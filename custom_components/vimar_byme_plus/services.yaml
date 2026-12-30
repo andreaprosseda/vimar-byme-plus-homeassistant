@@ -184,21 +184,15 @@ set_climate_device_settings:
     heat_limited_setpoint_range:
       required: false
       selector:
-        number:
-          min: 0
-          max: 5
-          step: 0.5
-          mode: box
-          unit_of_measurement: °C
+        select:
+          translation_key: climate_adjustment_limit
+          options: ["0", "0.5", "1", "2", "3", "4", "5"]
     cool_limited_setpoint_range:
       required: false
       selector:
-        number:
-          min: 0
-          max: 5
-          step: 0.5
-          mode: box
-          unit_of_measurement: °C
+        select:
+          translation_key: climate_adjustment_limit
+          options: ["0", "0.5", "1", "2", "3", "4", "5"]
     device_ui_lock:
       required: false
       selector:

@@ -113,6 +113,17 @@
                 "delta_setpoint": "Delta setpoint"
             }
         },
+        "climate_adjustment_limit": {
+            "options": {
+                "0": "Nessuno",
+                "0.5": "±0,5 °C",
+                "1": "±1 °C",
+                "2": "±2 °C",
+                "3": "±3 °C",
+                "4": "±4 °C",
+                "5": "±5 °C"
+            }
+        },
         "climate_on_behaviour": {
             "options": {
                 "auto": "Automatico",
@@ -250,11 +261,11 @@
                 },
                 "heat_limited_setpoint_range": {
                     "name": "Limite di regolazione in inverno",
-                    "description": "Variazione massima in più o in meno, a passi di 0,5 °C. Imposta 0 per nessun limite."
+                    "description": "Variazione massima in più o in meno. Imposta 0 per nessun limite."
                 },
                 "cool_limited_setpoint_range": {
                     "name": "Limite di regolazione in estate",
-                    "description": "Variazione massima in più o in meno, a passi di 0,5 °C. Imposta 0 per nessun limite."
+                    "description": "Variazione massima in più o in meno. Imposta 0 per nessun limite."
                 },
                 "device_ui_lock": {
                     "name": "Blocco comandi sul dispositivo"
