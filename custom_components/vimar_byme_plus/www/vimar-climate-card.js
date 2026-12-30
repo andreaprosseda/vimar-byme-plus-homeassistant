@@ -5,6 +5,11 @@ const TAG = "vimar-climate-card";
 const italian = new Map(Object.entries({
   "Copy schedule": "Replica programmazione",
   "From": "Da",
+  "To": "A",
+  "Copy direction": "Direzione di copia",
+  "Copy to": "Copia verso",
+  "Copy from": "Copia da",
+  "Source thermostat": "Termostato di origine",
   "Both": "Entrambe",
   "Days": "Giorni",
   "Select all": "Seleziona tutti",
@@ -392,12 +397,16 @@ ha-card{gap:12px}
 #zoneFooter{flex-wrap:wrap;justify-content:flex-end;border-top:1px solid var(--divider-color,#8886);padding-top:10px}
 #zoneSave{background:var(--primary-color,#147aa1);color:var(--text-primary-color,#fff)}
 #zonePanel::backdrop,#week::backdrop,#copyPanel::backdrop{background:#0007;touch-action:none}
-#copyPanel{width:min(540px,96vw);max-width:96vw;max-height:92dvh;border:0;border-radius:18px;padding:16px;background:var(--card-background-color,#fff);color:var(--ink);font:inherit;overscroll-behavior:contain;overflow:hidden}
+#copyPanel{width:min(540px,96vw);max-width:96vw;height:min(740px,92dvh);max-height:92dvh;border:0;border-radius:18px;padding:16px;background:var(--card-background-color,#fff);color:var(--ink);font:inherit;overscroll-behavior:contain;overflow:hidden}
 #copyPanel[open]{display:flex;flex-direction:column;gap:12px}
 #copyPanel h2,#copyPanel h3{margin:0;font-size:18px;overflow-wrap:anywhere}
 #copyPanel h3{font-size:15px}
 #copyPanel small,#copySource,#copySummary{color:var(--sub);font-size:13px;overflow-wrap:anywhere}
-#copyBody{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--divider-color,#8886) transparent;padding:2px}
+#copyBody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--divider-color,#8886) transparent;padding:2px}
+#copyDirection{margin-bottom:10px}
+#copyPanel #copyDirection button[aria-pressed=true]{background:color-mix(in srgb,var(--copy-color) 14%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1px var(--copy-color)}
+#copyDirection [aria-pressed=true] ha-icon{color:var(--copy-color)}
+#copyForm>.row{min-height:40px}
 #copyStatus:empty{display:none}
 #copyPanel .choices{display:flex;gap:3px;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:12px;padding:3px}
 #copyPanel .choices button{flex:1;min-width:0;padding:0 2px;font-size:13px;border-radius:9px;gap:4px;--mdc-icon-size:16px}
@@ -612,6 +621,10 @@ ha-card{gap:12px}
    <button id="copyClose" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button></div>
   <div id="copyBody">
    <div id="copyForm">
+    <div class="choices" id="copyDirection" role="group" aria-label="Copy direction">
+     <button id="copyTo"><ha-icon icon="mdi:export-variant"></ha-icon>Copy to</button>
+     <button id="copyFrom"><ha-icon icon="mdi:import"></ha-icon>Copy from</button>
+    </div>
     <div class="choices" role="group" aria-label="Season">
      <button id="copyHeat"><ha-icon icon="mdi:fire"></ha-icon>Heat</button>
      <button id="copyCool"><ha-icon icon="mdi:snowflake"></ha-icon>Cool</button>
@@ -623,7 +636,7 @@ ha-card{gap:12px}
      <label><input id="copyLevels" type="checkbox">Copy T1, T2 and T3</label>
      <small id="copyHint"></small>
     </section></div>
-    <div class="row"><h3>Destinations</h3><button id="copyAllTargets"></button></div>
+    <div class="row"><h3 id="copyListTitle"></h3><button id="copyAllTargets"></button></div>
     <section id="copyTargets"></section>
    </div>
    <div id="copyResults" hidden></div>
@@ -1110,6 +1123,15 @@ class ScheduleCopy {
     this.request = 0;
     this.modes = {heat:u.copyHeat, cool:u.copyCool, both:u.copyBoth};
     u.weekCopy.onclick = () => this.open();
+    for (const button of [u.copyTo,u.copyFrom]) {
+      button.onclick = () => {
+        const importing = button === u.copyFrom;
+        if (this.importing === importing) return;
+        this.importing = importing;
+        this.inputs = [];
+        this.targets();
+      };
+    }
     u.copyClose.onclick = () => this.close();
     u.copyPanel.oncancel = event => {
       event.preventDefault();
@@ -1152,11 +1174,11 @@ class ScheduleCopy {
   open() {
     const u = this.ui;
     if (!this.available() || this.week.draft || u.weekCopy.hidden) return;
-    this.source = this.week.entity;
+    this.local = this.week.entity;
+    this.importing = false;
     this.season = this.week.season;
     this.days = new Set(weekDays);
     this.inputs = [];
-    u.copySource.textContent = this.t("From") + " · " + u.weekZone.textContent;
     u.copyLevels.checked = false;
     u.copyDays.replaceChildren();
     for (const day of weekDays) {
@@ -1198,15 +1220,23 @@ class ScheduleCopy {
   targets() {
     const u = this.ui, hass = this.card._hass;
     const keep = this.selected(), seasons = this.season === "both" ? ["heat","cool"] : [this.season];
-    const entry = hass.entities?.[this.source]?.config_entry_id;
+    const entry = hass.entities?.[this.local]?.config_entry_id;
+    const writable = attrs => seasons.every(s => attrs.vimar_schedule_writable?.includes(s) &&
+      (!u.copyLevels.checked || attrs.vimar_levels_writable?.includes(s)));
+    u.copyTo.setAttribute("aria-pressed",!this.importing);
+    u.copyFrom.setAttribute("aria-pressed",this.importing);
+    u.copySource.textContent = this.t(this.importing ? "To" : "From") + " · " + u.weekZone.textContent;
+    u.copyListTitle.textContent = this.t(this.importing ? "Source thermostat" : "Destinations");
     const name = zone => zone.attributes.friendly_name || zone.entity_id;
     const zones = Object.values(hass.states).filter(zone => {
       const id = zone.entity_id, a = zone.attributes;
-      if (id === this.source || !id.startsWith("climate.") || !live(zone) || !a.vimar_weekly_schedule) return false;
+      if (id === this.local || !id.startsWith("climate.") || !live(zone) || !a.vimar_weekly_schedule) return false;
       const other = hass.entities?.[id]?.config_entry_id;
       if (entry && other && entry !== other) return false;
-      return seasons.every(s => a.vimar_schedule_writable?.includes(s) &&
-        (!u.copyLevels.checked || a.vimar_levels_writable?.includes(s)));
+      if (!this.importing) return writable(a);
+      // The source only needs read access. The service verifies the actual programs.
+      return writable(this.card.zone.attributes) && seasons.every(s =>
+        a.vimar_schedule_writable?.includes(s) || a.hvac_modes?.includes(s));
     }).sort((a,b) => name(a).localeCompare(name(b)));
     for (const [mode, button] of Object.entries(this.modes)) button.setAttribute("aria-pressed",mode === this.season);
     u.copyPanel.style.setProperty("--copy-color",this.season === "heat" ? "#c66129" :
@@ -1215,18 +1245,19 @@ class ScheduleCopy {
       "Temperatures will change for the entire season, including unselected days." :
       "Each thermostat keeps its own temperatures.");
     u.copyTargets.replaceChildren();
-    this.names = new Map();
+    this.names = new Map([[this.local,u.weekZone.textContent]]);
     this.inputs = zones.map(zone => {
       const label = addWeekElement(u.copyTargets,"label"), input = addWeekElement(label,"input");
       const id = zone.entity_id;
-      Object.assign(input,{type:"checkbox", value:id, checked:keep.includes(id)});
+      Object.assign(input,{type:this.importing ? "radio" : "checkbox", name:"copyZone",
+        value:id, checked:keep.includes(id)});
       const text = zones.some(other => other !== zone && name(other) === name(zone)) ?
         name(zone) + " · " + id : name(zone);
       this.names.set(id,text);
       label.append(text);
       return input;
     });
-    u.copyAllTargets.hidden = !zones.length;
+    u.copyAllTargets.hidden = this.importing || !zones.length;
     if (!zones.length) addWeekElement(u.copyTargets,"p",this.t("No compatible thermostats available."));
     this.validate();
   }
@@ -1240,7 +1271,7 @@ class ScheduleCopy {
   }
 
   revisions() {
-    return [this.source,...this.selected()].map(id => {
+    return [this.local,...this.selected()].map(id => {
       const zone = this.card._hass.states[id];
       return live(zone) ? zone.attributes.vimar_schedule_revision : null;
     });
@@ -1258,8 +1289,11 @@ class ScheduleCopy {
     const u = this.ui;
     if (this.busy || u.copyNext.disabled || !this.available()) return;
     const request = ++this.request;
-    const ids = this.selected(), applying = !!this.preview;
-    const data = {source_entity_id:this.source, season:this.season, copy_setpoints:u.copyLevels.checked,
+    const selected = this.selected(), applying = !!this.preview;
+    if (!selected.length || (this.importing && selected.length !== 1)) return;
+    const ids = this.importing ? [this.local] : selected;
+    const data = {source_entity_id:this.importing ? selected[0] : this.local,
+      season:this.season, copy_setpoints:u.copyLevels.checked,
       days:weekDays.filter(day => this.days.has(day))};
     const call = async (targets, preview) => {
       const result = await this.card._hass.callWS({
@@ -1317,6 +1351,9 @@ class ScheduleCopy {
     u.copyForm.hidden = true;
     box.hidden = false;
     box.replaceChildren();
+    if (this.importing) {
+      add(box,"h3",this.t("From") + " · " + this.names.get(this.selected()[0]));
+    }
     const mode = this.modes[this.season].textContent;
     const days = weekDays.filter(d => this.days.has(d)).map(d => this.dayName(d)).join(", ");
     add(box,"div",mode + " · " + days).id = "copySummary";
