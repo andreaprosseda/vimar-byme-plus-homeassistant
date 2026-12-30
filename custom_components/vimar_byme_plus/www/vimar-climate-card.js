@@ -3,6 +3,35 @@ const TAG = "vimar-climate-card";
 
 // Keep protocol values in English. Only the displayed labels are translated.
 const italian = new Map(Object.entries({
+  "Copy schedule": "Replica programmazione",
+  "From": "Da",
+  "Both": "Entrambe",
+  "Days": "Giorni",
+  "Select all": "Seleziona tutti",
+  "Clear selection": "Deseleziona tutti",
+  "Destinations": "Destinazioni",
+  "Copy T1, T2 and T3": "Copia T1, T2 e T3",
+  "Each thermostat keeps its own temperatures.": "Ogni termostato mantiene le proprie temperature.",
+  "Temperatures will change for the entire season, including unselected days.": "Le temperature cambieranno per tutta la stagione, anche nei giorni esclusi.",
+  "No compatible thermostats available.": "Nessun termostato compatibile disponibile.",
+  "Preview": "Anteprima",
+  "Back": "Indietro",
+  "Copy": "Copia",
+  "Done": "Fine",
+  "Checking schedules…": "Verifica delle programmazioni…",
+  "Copying…": "Copia in corso…",
+  "Already identical": "Già identica",
+  "Copied": "Copiata",
+  "Copy failed": "Copia non riuscita",
+  "Partially copied. Check this thermostat.": "Copia parziale. Controlla questo termostato.",
+  "Unable to preview. Check access and availability.": "Anteprima non disponibile. Verifica permessi e disponibilità.",
+  "Copy not confirmed. Check the destinations before retrying.": "Copia non confermata. Controlla le destinazioni prima di riprovare.",
+  "Schedules changed. Preview again.": "Programmazioni cambiate. Ripeti l’anteprima.",
+  "Only the changes shown will be applied.": "Verranno applicate solo le modifiche indicate.",
+  "Before": "Prima",
+  "After": "Dopo",
+  "No changes needed.": "Nessuna modifica necessaria.",
+  "Check the selected destinations.": "Controlla le destinazioni selezionate.",
   "Thermostat settings": "Impostazioni termostato",
   "Preset temperatures": "Temperature dei preset",
   "Economy": "Assenza",
@@ -362,7 +391,41 @@ ha-card{gap:12px}
 #zoneStatus{font-size:13px;min-height:18px}
 #zoneFooter{flex-wrap:wrap;justify-content:flex-end;border-top:1px solid var(--divider-color,#8886);padding-top:10px}
 #zoneSave{background:var(--primary-color,#147aa1);color:var(--text-primary-color,#fff)}
-#zonePanel::backdrop,#week::backdrop{background:#0007;touch-action:none}
+#zonePanel::backdrop,#week::backdrop,#copyPanel::backdrop{background:#0007;touch-action:none}
+#copyPanel{width:min(540px,96vw);max-width:96vw;max-height:92dvh;border:0;border-radius:18px;padding:16px;background:var(--card-background-color,#fff);color:var(--ink);font:inherit;overscroll-behavior:contain;overflow:hidden}
+#copyPanel[open]{display:flex;flex-direction:column;gap:12px}
+#copyPanel h2,#copyPanel h3{margin:0;font-size:18px;overflow-wrap:anywhere}
+#copyPanel h3{font-size:15px}
+#copyPanel small,#copySource,#copySummary{color:var(--sub);font-size:13px;overflow-wrap:anywhere}
+#copyBody{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--divider-color,#8886) transparent;padding:2px}
+#copyStatus:empty{display:none}
+#copyPanel .choices{display:flex;gap:3px;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:12px;padding:3px}
+#copyPanel .choices button{flex:1;min-width:0;padding:0 2px;font-size:13px;border-radius:9px;gap:4px;--mdc-icon-size:16px}
+#copyPanel [aria-pressed=true],#copyNext{background:var(--copy-color);color:white}
+#copyPanel #copyHeat[aria-pressed=true]{background:#c66129}
+#copyPanel #copyCool[aria-pressed=true]{background:#3971c7}
+#copyPanel .row>button:not(#copyClose){color:var(--copy-color);font-size:13px}
+#copyPanel label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;overflow-wrap:anywhere}
+#copyPanel input{width:19px;height:19px;margin:0;flex:none;accent-color:var(--copy-color)}
+#copyPanel section{display:block;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent);padding:2px 12px}
+#copyTargets label+label{border-top:1px solid var(--divider-color,#8886)}
+#copyOptions>section{margin-top:12px;padding-bottom:10px}
+#copyOptions small{display:block;line-height:1.4}
+#copyOptions:has(:checked) small{color:var(--ink);font-weight:600}
+#copyResults section{margin-top:10px;padding:12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#copyResults h3+div,#copyResults .day{margin-top:8px}
+#copyResults strong{display:block;margin:10px 0 4px;color:var(--sub)}
+#copyResults .diff{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0;font-size:14px}
+#copyResults .diff b{border-left:4px solid;padding-left:6px}
+#copyResults .periods{display:flex;gap:4px;flex-wrap:wrap;margin:5px 0}
+#copyResults .periods span{padding:4px 6px;border-radius:5px;color:white;font-size:13px}
+#copyResults .periods small{align-self:center;min-width:42px}
+#copyResults .periods:first-of-type span{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
+#copyPanel .error{color:var(--error-color,#dc4545)}
+#copyFooter{flex:none;justify-content:flex-end;border-top:1px solid var(--divider-color,#8886);padding-top:10px}
+#copyFooter button{min-width:72px}
+#copyPanel #copyDays{gap:2px}
+@media(max-width:380px){#copyPanel{padding:12px}#copyPanel #copyDays button{font-size:12px}}
 #week h2{margin:0;font-size:18px;overflow-wrap:break-word}
 #weekDirty,#zoneDirty{color:var(--week-color,var(--accent));font-size:14px;white-space:nowrap}
 #weekDirty[hidden],#zoneDirty[hidden]{display:inline!important;visibility:hidden}
@@ -523,6 +586,7 @@ ha-card{gap:12px}
     <div id="weekError" role="alert"></div>
    </div>
    <div class="group">
+    <button id="weekCopy" hidden title="Copy schedule" aria-label="Copy schedule"><ha-icon icon="mdi:content-copy"></ha-icon></button>
     <button id="weekEdit" hidden title="Edit" aria-label="Edit"><ha-icon icon="mdi:pencil-outline"></ha-icon></button>
     <button id="weekRetry" hidden aria-label="Retry" title="Retry"><ha-icon icon="mdi:refresh"></ha-icon></button>
     <button id="weekClose" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button>
@@ -542,6 +606,30 @@ ha-card{gap:12px}
   <div id="weekFooter" hidden><button id="weekCancel">Cancel</button><span id="weekSaveWrap">
     <button id="weekSave">Save</button><span id="weekSaveTip" role="tooltip" hidden></span>
    </span></div>
+ </dialog>
+ <dialog id="copyPanel" aria-labelledby="copyTitle">
+  <div class="row"><div><h2 id="copyTitle">Copy schedule</h2><div id="copySource"></div></div>
+   <button id="copyClose" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button></div>
+  <div id="copyBody">
+   <div id="copyForm">
+    <div class="choices" role="group" aria-label="Season">
+     <button id="copyHeat"><ha-icon icon="mdi:fire"></ha-icon>Heat</button>
+     <button id="copyCool"><ha-icon icon="mdi:snowflake"></ha-icon>Cool</button>
+     <button id="copyBoth">Both</button>
+    </div>
+    <div class="row"><h3>Days</h3><button id="copyAllDays"></button></div>
+    <div class="choices" id="copyDays" role="group" aria-label="Days"></div>
+    <div id="copyOptions"><section>
+     <label><input id="copyLevels" type="checkbox">Copy T1, T2 and T3</label>
+     <small id="copyHint"></small>
+    </section></div>
+    <div class="row"><h3>Destinations</h3><button id="copyAllTargets"></button></div>
+    <section id="copyTargets"></section>
+   </div>
+   <div id="copyResults" hidden></div>
+  </div>
+  <div id="copyStatus" role="status"></div>
+  <div id="copyFooter" class="group"><button id="copyBack">Cancel</button><button id="copyNext">Preview</button></div>
  </dialog>
 </ha-card>`;
 
@@ -615,6 +703,7 @@ class WeeklySchedule {
     };
     u.week.onclose = () => {
       if (u.week.open) return;
+      this.copy.close();
       notices.disconnect();
       resize?.disconnect();
       this.unlock?.();
@@ -651,6 +740,7 @@ class WeeklySchedule {
     });
     u.weekBody.addEventListener("scroll",hideTip);
     u.weekSave.onclick = () => this.save();
+    this.copy = new ScheduleCopy(this);
     this.request = 0;
   }
 
@@ -663,6 +753,7 @@ class WeeklySchedule {
       u.week.close();
       return;
     }
+    this.copy.update();
     const revision = zone.attributes.vimar_schedule_revision;
     if (revision === this.revision) return;
     this.revision = revision;
@@ -674,6 +765,7 @@ class WeeklySchedule {
       return;
     }
     u.weekEdit.disabled = true;
+    u.weekCopy.hidden = true;
     // A single gateway write can generate several intermediate reports.
     this.timer = setTimeout(() => this.load(), 600);
   }
@@ -723,7 +815,7 @@ class WeeklySchedule {
     u.weekDirty.hidden = true;
     u.weekHint.textContent = "";
     u.weekBody.inert = false;
-    u.weekBody.hidden = u.weekFooter.hidden = u.weekEdit.hidden = true;
+    u.weekBody.hidden = u.weekFooter.hidden = u.weekEdit.hidden = u.weekCopy.hidden = true;
     u.weekClose.hidden = false;
     u.weekRetry.hidden = true;
     u.weekStatus.textContent = this.t("Loading schedule…");
@@ -837,6 +929,7 @@ class WeeklySchedule {
     this.data = this.draft || this.programs[season];
     u.weekHeat.disabled = u.weekCool.disabled = editing;
     u.weekEdit.hidden = editing || !(this.canEditDays || canEditLevels);
+    u.weekCopy.hidden = editing || !this.copy.available();
     u.weekEdit.disabled = false;
     u.weekFooter.hidden = !editing;
     u.weekCancel.textContent = this.t("Cancel");
@@ -1006,6 +1099,263 @@ class WeeklySchedule {
           if (i === 0) periods[0].start = "00:00";
         });
     });
+  }
+}
+
+class ScheduleCopy {
+  constructor(week) {
+    this.week = week;
+    this.card = week.card;
+    const u = this.ui = week.ui;
+    this.request = 0;
+    this.modes = {heat:u.copyHeat, cool:u.copyCool, both:u.copyBoth};
+    u.weekCopy.onclick = () => this.open();
+    u.copyClose.onclick = () => this.close();
+    u.copyPanel.oncancel = event => {
+      event.preventDefault();
+      if (!this.busy) this.close();
+    };
+    u.copyBack.onclick = () => this.preview ? this.form() : this.close();
+    u.copyNext.onclick = () => this.submit();
+    for (const [season, button] of Object.entries(this.modes)) {
+      button.onclick = () => { this.season = season; this.targets(); };
+    }
+    u.copyLevels.onchange = () => this.targets();
+    u.copyTargets.onchange = () => this.validate();
+    u.copyAllTargets.onclick = () => {
+      const all = this.inputs.every(input => input.checked);
+      for (const input of this.inputs) input.checked = !all;
+      this.validate();
+    };
+    u.copyAllDays.onclick = () => {
+      this.days = new Set(this.days.size === 7 ? [] : weekDays);
+      this.validate();
+    };
+  }
+
+  t(key) { return this.week.t(key); }
+
+  available() {
+    const hass = this.card._hass;
+    return hass.user?.is_admin && !!hass.services?.vimar_byme_plus?.copy_weekly_schedule;
+  }
+
+  close() {
+    this.request++;
+    if (this.ui.copyPanel.open) this.ui.copyPanel.close();
+  }
+
+  dayName(day, weekday = "short") {
+    return new Date(2024,0,1+weekDays.indexOf(day)).toLocaleDateString(this.card.numberLocale,{weekday});
+  }
+
+  open() {
+    const u = this.ui;
+    if (!this.available() || this.week.draft || u.weekCopy.hidden) return;
+    this.source = this.week.entity;
+    this.season = this.week.season;
+    this.days = new Set(weekDays);
+    this.inputs = [];
+    u.copySource.textContent = this.t("From") + " · " + u.weekZone.textContent;
+    u.copyLevels.checked = false;
+    u.copyDays.replaceChildren();
+    for (const day of weekDays) {
+      const button = addWeekElement(u.copyDays,"button",this.dayName(day));
+      button.setAttribute("aria-label",this.dayName(day,"long"));
+      button.onclick = () => {
+        if (this.days.has(day)) this.days.delete(day);
+        else this.days.add(day);
+        this.validate();
+      };
+    }
+    const {heat,cool} = this.week.programs;
+    u.copyHeat.hidden = !heat;
+    u.copyCool.hidden = !cool;
+    u.copyBoth.hidden = !heat || !cool;
+    this.form();
+    u.copyPanel.showModal();
+  }
+
+  form(message = "") {
+    const u = this.ui;
+    this.preview = null;
+    this.busy = false;
+    u.copyResults.hidden = true;
+    u.copyForm.hidden = u.copyForm.inert = u.copyNext.hidden = false;
+    u.copyBack.disabled = u.copyClose.disabled = false;
+    u.copyBack.textContent = this.t("Cancel");
+    u.copyNext.textContent = this.t("Preview");
+    u.copyStatus.textContent = this.t(message);
+    u.copyStatus.className = message ? "error" : "";
+    u.copyBody.scrollTop = 0;
+    this.targets();
+  }
+
+  selected() {
+    return this.inputs.filter(input => input.checked).map(input => input.value);
+  }
+
+  targets() {
+    const u = this.ui, hass = this.card._hass;
+    const keep = this.selected(), seasons = this.season === "both" ? ["heat","cool"] : [this.season];
+    const entry = hass.entities?.[this.source]?.config_entry_id;
+    const name = zone => zone.attributes.friendly_name || zone.entity_id;
+    const zones = Object.values(hass.states).filter(zone => {
+      const id = zone.entity_id, a = zone.attributes;
+      if (id === this.source || !id.startsWith("climate.") || !live(zone) || !a.vimar_weekly_schedule) return false;
+      const other = hass.entities?.[id]?.config_entry_id;
+      if (entry && other && entry !== other) return false;
+      return seasons.every(s => a.vimar_schedule_writable?.includes(s) &&
+        (!u.copyLevels.checked || a.vimar_levels_writable?.includes(s)));
+    }).sort((a,b) => name(a).localeCompare(name(b)));
+    for (const [mode, button] of Object.entries(this.modes)) button.setAttribute("aria-pressed",mode === this.season);
+    u.copyPanel.style.setProperty("--copy-color",this.season === "heat" ? "#c66129" :
+      this.season === "cool" ? "#3971c7" : "var(--primary-color,#147aa1)");
+    u.copyHint.textContent = this.t(u.copyLevels.checked ?
+      "Temperatures will change for the entire season, including unselected days." :
+      "Each thermostat keeps its own temperatures.");
+    u.copyTargets.replaceChildren();
+    this.names = new Map();
+    this.inputs = zones.map(zone => {
+      const label = addWeekElement(u.copyTargets,"label"), input = addWeekElement(label,"input");
+      const id = zone.entity_id;
+      Object.assign(input,{type:"checkbox", value:id, checked:keep.includes(id)});
+      const text = zones.some(other => other !== zone && name(other) === name(zone)) ?
+        name(zone) + " · " + id : name(zone);
+      this.names.set(id,text);
+      label.append(text);
+      return input;
+    });
+    u.copyAllTargets.hidden = !zones.length;
+    if (!zones.length) addWeekElement(u.copyTargets,"p",this.t("No compatible thermostats available."));
+    this.validate();
+  }
+
+  validate() {
+    const u = this.ui, count = this.selected().length;
+    weekDays.forEach((day,i) => u.copyDays.children[i].setAttribute("aria-pressed",this.days.has(day)));
+    u.copyAllDays.textContent = this.t(this.days.size === 7 ? "Clear selection" : "Select all");
+    u.copyAllTargets.textContent = this.t(count === this.inputs.length ? "Clear selection" : "Select all");
+    u.copyNext.disabled = !count || !this.days.size;
+  }
+
+  revisions() {
+    return [this.source,...this.selected()].map(id => {
+      const zone = this.card._hass.states[id];
+      return live(zone) ? zone.attributes.vimar_schedule_revision : null;
+    });
+  }
+
+  update() {
+    if (!this.ui.copyPanel.open) return;
+    if (!this.available()) return this.close();
+    if (!this.busy && this.preview && !same(this.snapshot,this.revisions())) {
+      this.form("Schedules changed. Preview again.");
+    }
+  }
+
+  async submit() {
+    const u = this.ui;
+    if (this.busy || u.copyNext.disabled || !this.available()) return;
+    const request = ++this.request;
+    const ids = this.selected(), applying = !!this.preview;
+    const data = {source_entity_id:this.source, season:this.season, copy_setpoints:u.copyLevels.checked,
+      days:weekDays.filter(day => this.days.has(day))};
+    const call = async (targets, preview) => {
+      const result = await this.card._hass.callWS({
+        type:"call_service",domain:"vimar_byme_plus",service:"copy_weekly_schedule",
+        target:{entity_id:targets},service_data:{...data,preview},return_response:true
+      });
+      return result.response;
+    };
+    this.busy = u.copyForm.inert = u.copyBack.disabled = u.copyNext.disabled = u.copyClose.disabled = true;
+    u.copyStatus.className = "";
+    u.copyStatus.textContent = this.t("Checking schedules…");
+    if (!applying) this.snapshot = this.revisions();
+    let writing = false;
+    try {
+      // Recheck the plan because the copy service reads live schedules on each call.
+      const plan = await call(ids,true);
+      if (request !== this.request) return;
+      if (!same(this.snapshot,this.revisions()) || (applying && ids.some(id => !same(plan[id],this.preview[id])))) {
+        return this.form("Schedules changed. Preview again.");
+      }
+      const pending = ids.filter(id => plan[id]?.status === "preview");
+      const failed = ids.some(id => !["preview","unchanged"].includes(plan[id]?.status));
+      if (!applying) {
+        this.preview = plan;
+        this.results(ids,plan);
+        u.copyNext.textContent = this.t("Copy") + " (" + pending.length + ")";
+        u.copyNext.disabled = failed || !pending.length;
+        u.copyBack.textContent = this.t("Back");
+        u.copyStatus.className = failed ? "error" : "";
+        u.copyStatus.textContent = this.t(failed ? "Check the selected destinations." :
+          pending.length ? "Only the changes shown will be applied." : "No changes needed.");
+        return;
+      }
+      if (failed || !pending.length) return this.form("Check the selected destinations.");
+      u.copyStatus.textContent = this.t("Copying…");
+      writing = true;
+      const response = await call(pending,false);
+      if (request !== this.request) return;
+      this.results(ids,{...plan,...response},true);
+      this.preview = null;
+      u.copyNext.hidden = true;
+      u.copyBack.textContent = this.t("Done");
+      u.copyStatus.textContent = "";
+    } catch {
+      if (request === this.request) this.form(writing ?
+        "Copy not confirmed. Check the destinations before retrying." :
+        "Unable to preview. Check access and availability.");
+    } finally {
+      if (request === this.request) this.busy = u.copyClose.disabled = u.copyBack.disabled = false;
+    }
+  }
+
+  results(ids, response, done = false) {
+    const u = this.ui, add = addWeekElement, box = u.copyResults;
+    u.copyForm.hidden = true;
+    box.hidden = false;
+    box.replaceChildren();
+    const mode = this.modes[this.season].textContent;
+    const days = weekDays.filter(d => this.days.has(d)).map(d => this.dayName(d)).join(", ");
+    add(box,"div",mode + " · " + days).id = "copySummary";
+    if (u.copyLevels.checked && !done) add(box,"p",u.copyHint.textContent);
+    for (const id of ids) {
+      const section = add(box,"section"), item = response[id];
+      add(section,"h3",this.names.get(id));
+      if (item?.status !== "preview" || done) {
+        const label = {copied:"Copied",unchanged:"Already identical",partial:"Partially copied. Check this thermostat."};
+        const message = add(section,"div",this.t(label[item?.status] || (done ? "Copy failed" : "Unavailable")));
+        if (!["copied","unchanged"].includes(item?.status)) message.className = "error";
+        continue;
+      }
+      for (const [season, change] of Object.entries(item.changes)) {
+        add(section,"strong",this.t(season === "heat" ? "Heat" : "Cool"));
+        for (const [level, diff] of Object.entries(change.setpoints || {})) {
+          const row = add(section,"div");
+          row.className = "diff";
+          add(row,"b",level).style.borderColor = weekColors[Number(level[1])-1];
+          const temp = n => this.card.degrees.format(n) + " °C";
+          add(row,"span",temp(diff.from) + " → " + temp(diff.to));
+        }
+        for (const [day, diff] of Object.entries(change.days || {})) {
+          const group = add(section,"div");
+          group.className = "day";
+          add(group,"b",this.dayName(day,"long"));
+          for (const periods of [diff.from,diff.to]) {
+            const row = add(group,"div");
+            row.className = "periods";
+            add(row,"small",this.t(periods === diff.to ? "After" : "Before"));
+            for (const {start,level} of periods) {
+              const chip = add(row,"span",start + " · T" + (level+1));
+              if (periods === diff.to) chip.style.background = weekColors[level];
+            }
+          }
+        }
+      }
+    }
+    u.copyBody.scrollTop = 0;
   }
 }
 
