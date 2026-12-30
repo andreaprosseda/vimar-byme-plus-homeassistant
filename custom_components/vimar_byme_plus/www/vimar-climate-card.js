@@ -314,8 +314,15 @@ ha-card{gap:12px}
 .dialArea:has(>button:not([hidden])){padding-top:clamp(0px,72px - 25cqw,44px)}
 .dialArea>button{position:absolute;top:0;width:40px;height:40px;padding:0;color:var(--sub)}
 .dialArea>button:is(:hover,:focus-visible):enabled{color:var(--ink)}
-#calendar{left:0}
-#configureZone{right:0}
+#calendar,#configureZone{right:0}
+#calendar:not([hidden])+#configureZone{top:48px}
+.dialArea:has(#dayClock:not([hidden])),.dialArea:has(#calendar:not([hidden])+#configureZone:not([hidden])){padding-top:clamp(0px,170px - 50cqw,68px)}
+#dayClock{left:0;width:clamp(62px,20cqw,74px);height:auto;aspect-ratio:1;border:0;border-radius:50%;flex-direction:column;gap:2px;color:var(--ink)}
+#dayClock::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--periods);mask:radial-gradient(closest-side,transparent calc(100% - 6px),black calc(100% - 5px))}
+#dayMarker{position:absolute;inset:2.5px;transform:rotate(var(--now));pointer-events:none}
+#dayMarker::before{content:"";position:absolute;left:50%;top:0;transform:translate(-50%,-50%);width:7px;height:7px;border-radius:50%;background:var(--level);border:2px solid white;box-shadow:0 1px 4px #0009}
+#dayTime{font-size:clamp(13px,4.4cqw,16px);line-height:1.15;font-variant-numeric:tabular-nums}
+#dayLevel{font-size:12px;line-height:1.1;color:var(--sub)}
 #dial{position:relative;width:min(100%,264px);margin:auto;aspect-ratio:260/208}
 #face{width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
 #face[aria-disabled=true]{cursor:default;touch-action:auto}
@@ -592,6 +599,9 @@ ha-card{gap:12px}
    <div id="center"><small id="activity"></small><b id="target"></b></div>
    <div id="buttons" class="group"><button id="down" aria-label="Lower temperature">&minus;</button><button id="up" aria-label="Raise temperature">+</button></div>
   </div>
+  <button id="dayClock" hidden aria-haspopup="dialog" aria-controls="week">
+   <time id="dayTime"></time><span id="dayLevel"></span><span id="dayMarker" aria-hidden="true"></span>
+  </button>
   <button id="calendar" hidden aria-label="Weekly schedule" title="Weekly schedule" aria-haspopup="dialog" aria-controls="week"><ha-icon icon="mdi:calendar-clock"></ha-icon></button>
   <button id="configureZone" hidden aria-label="Thermostat settings" title="Thermostat settings" aria-haspopup="dialog" aria-controls="zonePanel"><ha-icon icon="mdi:tune-variant"></ha-icon></button>
  </div>
@@ -759,10 +769,10 @@ class WeeklySchedule {
     };
     const notices = new MutationObserver(fitNotice);
     const resize = typeof ResizeObserver === "function" ? new ResizeObserver(fitNotice) : null;
-    u.calendar.onclick = () => {
+    u.dayClock.onclick = u.calendar.onclick = event => {
       this.entity = card.config.entity;
       this.season = card.season;
-      this.day = 0;
+      this.day = event.currentTarget === u.dayClock ? card.clock.day : 0;
       this.revision = card.zone.attributes.vimar_schedule_revision;
       u.weekZone.textContent = card.zone.attributes.friendly_name || this.entity;
       u.week.showModal();
@@ -873,8 +883,7 @@ class WeeklySchedule {
     u.weekBody.scrollTop = 0;
   }
 
-  async read(service) {
-    const entity = this.entity;
+  async read(service, entity = this.entity) {
     const result = await this.card._hass.callWS({
       type:"call_service", domain:"vimar_byme_plus", service,
       target:{entity_id:entity}, return_response:true
@@ -2015,7 +2024,12 @@ class ClimateGroup {
 }
 
 class VimarClimateCard extends HTMLElement {
+  connectedCallback() {
+    this.render();
+  }
+
   disconnectedCallback() {
+    this.stopClock();
     this.groupSettings?.close();
     this.preferences?.dispose();
     this.weekly?.unlock?.();
@@ -2263,6 +2277,85 @@ class VimarClimateCard extends HTMLElement {
     }
   }
 
+  stopClock() {
+    clearTimeout(this.clockTimer);
+    this.clock = null;
+    this.ui.dayClock.hidden = true;
+  }
+
+  updateClock() {
+    const {calendar} = this.ui;
+    const {time_zone:timeZone} = this._hass.config;
+    if (!this.isConnected || calendar.hidden || calendar.disabled || !this.season ||
+        !this._hass.services?.vimar_byme_plus?.get_weekly_schedule) {
+      if (this.clock) this.stopClock();
+      return;
+    }
+    const entity = this.zone.entity_id, revision = this.zone.attributes.vimar_schedule_revision;
+    const previous = this.clock;
+    if (previous?.entity === entity && previous.revision === revision) {
+      if (previous.programs && (previous.season !== this.season || previous.lang !== this.numberLocale ||
+          previous.timeZone !== timeZone)) this.drawClock();
+      return;
+    }
+    if (previous?.entity === entity) clearTimeout(this.clockTimer);
+    else this.stopClock();
+    const clock = this.clock = {entity,revision};
+    // Coalesce intermediate gateway reports. Minute ticks only use the local copy.
+    this.clockTimer = setTimeout(async () => {
+      try {
+        const programs = await this.weekly.read("get_weekly_schedule",entity);
+        if (this.clock !== clock) return;
+        clock.programs = programs;
+        this.drawClock();
+      } catch {
+        // Keep the calendar usable even if the schedule cannot be read.
+        if (this.clock === clock) {
+          this.stopClock();
+          this.clock = {entity,revision};
+          this.clockTimer = setTimeout(() => {
+            this.stopClock();
+            this.updateClock();
+          },60000);
+        }
+      }
+    },previous ? 600 : 0);
+  }
+
+  drawClock() {
+    clearTimeout(this.clockTimer);
+    const clock = this.clock, {dayClock,dayTime,dayLevel} = this.ui;
+    clock.season = this.season;
+    clock.lang = this.numberLocale;
+    clock.timeZone = this._hass.config.time_zone;
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat("en-GB",{
+      timeZone:clock.timeZone,weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"
+    }).formatToParts(now);
+    const {weekday,hour,minute} = Object.fromEntries(parts.map(p => [p.type,p.value]));
+    const day = clock.day = weekDays.indexOf(weekday.toLowerCase());
+    const program = clock.programs?.[clock.season];
+    const periods = program?.days?.[day];
+    dayClock.hidden = !periods?.length;
+    if (dayClock.hidden) return;
+    const minutes = Number(hour)*60 + Number(minute);
+    const current = periods.findLast(p => timeSlot(p.start)*20 <= minutes);
+    if (!current) return;
+    const stops = periods.map(({start,level},i) => {
+      const end = periods[i+1]?.start || "24:00";
+      return weekColors[level]+" "+timeSlot(start)*5+"deg "+timeSlot(end)*5+"deg";
+    });
+    dayClock.style.setProperty("--periods","conic-gradient("+stops.join(",")+")");
+    dayClock.style.setProperty("--now",minutes/4+"deg");
+    dayClock.style.setProperty("--level",weekColors[current.level]);
+    dayTime.textContent = hour+":"+minute;
+    dayClock.title = this.translateLabel("Weekly schedule")+" · "+dayTime.textContent+
+      " · T"+(current.level+1)+" · "+this.degrees.format(program.setpoints[current.level])+" °C";
+    dayClock.setAttribute("aria-label",dayClock.title);
+    dayLevel.textContent = "T"+(current.level+1);
+    this.clockTimer = setTimeout(() => this.drawClock(),60000 - Date.now()%60000);
+  }
+
   render() {
     const hass = this._hass, config = this.config, u = this.ui;
     if (!hass || !config) return;
@@ -2298,6 +2391,7 @@ class VimarClimateCard extends HTMLElement {
     const protectedZone = off && ["Protection", "Absence"].includes(a.preset_mode);
     const active = online && ["heating","cooling"].includes(action);
     const season = this.season = off ? a.vimar_season : online ? zone.state : null;
+    this.updateClock();
     this.style.setProperty("--accent", season === "heat" ? "#e66922" : season === "cool" ? "#327dda" : "#6c7279");
     u.name.textContent = config.name || a.friendly_name || config.entity;
     const registry = hass.entities?.[config.entity];
