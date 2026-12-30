@@ -25,6 +25,7 @@ COPY_SCHEMA = {
         [vol.In(WEEKDAYS)], vol.Length(min=1), vol.Unique()
     ),
     vol.Optional("copy_setpoints", default=False): bool,
+    vol.Optional("copy_auxiliary", default=False): bool,
     vol.Optional("preview", default=False): bool,
 }
 
@@ -37,7 +38,28 @@ def _periods(day: list[dict]) -> list[dict]:
     return [{"start": p["start"], "level": p["level"]} for p in day]
 
 
-def _plan(zone, original, source, seasons, days, copy_setpoints):
+def _auxiliary(zone, source_settings, season):
+    """Validate the entire preset selection before touching the destination."""
+    changes = {}
+    for field in ("reduction", "economy", "protection"):
+        key = f"{season}_{field}"
+        if key not in source_settings or key not in zone.settings:
+            raise _error("schedule_unavailable")
+        value = source_settings[key]
+        if zone.settings[key] == value:
+            continue
+        if key not in zone.writable_settings:
+            raise _error("schedule_unavailable")
+        changes[field] = value
+    if changes:
+        try:
+            setting_commands(zone, {f"{season}_{k}": v for k, v in changes.items()})
+        except ValueError as exc:
+            raise _error("settings_invalid") from exc
+    return changes
+
+
+def _plan(zone, original, source, seasons, days, copy_setpoints, source_settings):
     """Check all requested seasons before the first write to this target."""
     plan = {}
     for season in seasons:
@@ -64,12 +86,21 @@ def _plan(zone, original, source, seasons, days, copy_setpoints):
                 setting_commands(zone, {key: levels})
             except ValueError as exc:
                 raise _error("settings_invalid") from exc
-        if changed or levels:
-            plan[season] = {"days": changed, "setpoints": levels}
+        auxiliary = (
+            _auxiliary(zone, source_settings, season)
+            if source_settings is not None
+            else {}
+        )
+        if changed or levels or auxiliary:
+            plan[season] = {
+                "days": changed,
+                "setpoints": levels,
+                "auxiliary": auxiliary,
+            }
     return plan
 
 
-def _preview(before, plan):
+def _preview(before, plan, settings):
     """Compare each destination with its plan without changing the write payload."""
     changes = {}
     for season, change in plan.items():
@@ -90,6 +121,11 @@ def _preview(before, plan):
                     zip(current["setpoints"], levels, strict=True), start=1
                 )
                 if old != new
+            }
+        if auxiliary := change["auxiliary"]:
+            diff["auxiliary"] = {
+                field: {"from": settings[f"{season}_{field}"], "to": value}
+                for field, value in auxiliary.items()
             }
         changes[season] = diff
     return changes
@@ -115,6 +151,9 @@ async def async_copy_weekly_schedule(target: Climate, call: ServiceCall) -> dict
         origin = await source.async_get_weekly_schedule()
         before = await target.async_get_weekly_schedule()
         settings = deepcopy(target._component.settings)
+        source_settings = (
+            deepcopy(source._component.settings) if data["copy_auxiliary"] else None
+        )
         plan = _plan(
             target._component,
             before,
@@ -122,21 +161,31 @@ async def async_copy_weekly_schedule(target: Climate, call: ServiceCall) -> dict
             seasons,
             data["days"],
             data["copy_setpoints"],
+            source_settings,
         )
         if not plan:
             return {"status": "unchanged"}
         if data["preview"]:
-            return {"status": "preview", "changes": _preview(before, plan)}
+            return {"status": "preview", "changes": _preview(before, plan, settings)}
 
         expected = deepcopy(before)
-        for season, change in plan.items():
+
+        async def check_current():
             if (
                 not source.available
                 or not target.available
                 or await source.async_get_weekly_schedule() != origin
+                or await target.async_get_weekly_schedule() != expected
+                or (
+                    source_settings is not None
+                    and source._component.settings != source_settings
+                )
             ):
                 raise _error("schedule_changed")
+
+        for season, change in plan.items():
             if change["days"]:
+                await check_current()
                 await target.async_set_weekly_schedule(
                     season, change["days"], expected[season]
                 )
@@ -147,13 +196,7 @@ async def async_copy_weekly_schedule(target: Climate, call: ServiceCall) -> dict
                         for p in periods
                     ]
             if levels := change["setpoints"]:
-                if (
-                    not source.available
-                    or not target.available
-                    or await source.async_get_weekly_schedule() != origin
-                    or await target.async_get_weekly_schedule() != expected
-                ):
-                    raise _error("schedule_changed")
+                await check_current()
                 await target.async_set_program_setpoints(
                     season, expected=settings, t1=levels[0], t2=levels[1], t3=levels[2]
                 )
@@ -163,7 +206,16 @@ async def async_copy_weekly_schedule(target: Climate, call: ServiceCall) -> dict
                 for day in expected[season]["days"]:
                     for period in day:
                         period["temperature"] = levels[period["level"]]
-        if await target.async_get_weekly_schedule() != expected:
+            if auxiliary := change["auxiliary"]:
+                await check_current()
+                await target.async_set_auxiliary_setpoints(
+                    season, expected=settings, **auxiliary
+                )
+                confirmed.append(season + "_auxiliary")
+                settings.update({f"{season}_{k}": v for k, v in auxiliary.items()})
+        if await target.async_get_weekly_schedule() != expected or (
+            source_settings is not None and target._component.settings != settings
+        ):
             raise _error("schedule_changed")
     except HomeAssistantError as exc:
         if not call.return_response:

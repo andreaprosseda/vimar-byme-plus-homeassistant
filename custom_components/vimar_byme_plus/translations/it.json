@@ -242,6 +242,10 @@
                     "name": "Giorni",
                     "description": "Ometti per copiare tutta la settimana."
                 },
+                "copy_auxiliary": {
+                    "name": "Copia Riduzione, Assenza e Protezione",
+                    "description": "Applica solo le differenze per tutta la stagione selezionata, anche nei giorni esclusi."
+                },
                 "copy_setpoints": {
                     "name": "Copia T1, T2 e T3",
                     "description": "Sostituisce le temperature di tutta la stagione, anche per i giorni non selezionati."

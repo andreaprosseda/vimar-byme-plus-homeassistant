@@ -57,6 +57,7 @@ def _setup(**options):
 
     target.async_set_weekly_schedule = AsyncMock(side_effect=write)
     target.async_set_program_setpoints = AsyncMock(side_effect=set_levels)
+    target.async_set_auxiliary_setpoints = AsyncMock()
     call = SimpleNamespace(
         data=vol.Schema(COPY_SCHEMA)(
             {"source_entity_id": "climate.source", "season": "heat", **options}
@@ -65,6 +66,46 @@ def _setup(**options):
         context=SimpleNamespace(user_id=None),
     )
     return source, target, call
+
+
+async def test_selective_auxiliary_copy():
+    source, target, call = _setup(copy_auxiliary=True, preview=True)
+    source.programs.update(target.programs)
+    for zone in (source, target):
+        zone._component.settings.update(
+            heat_reduction=18, heat_economy=17, heat_protection=8
+        )
+    source._component.settings["heat_reduction"] = 19
+    target._component.writable_settings = ("heat_reduction",)
+    assert await async_copy_weekly_schedule(target, call) == {
+        "status": "preview",
+        "changes": {"heat": {"auxiliary": {"reduction": {"from": 18, "to": 19}}}},
+    }
+    target.async_set_auxiliary_setpoints.assert_not_awaited()
+
+    async def write(season, expected, **fields):
+        assert expected == target._component.settings
+        assert season == "heat" and fields == {"reduction": 19}
+        target._component.settings["heat_reduction"] = 19
+
+    target.async_set_auxiliary_setpoints.side_effect = write
+    call.data["preview"] = False
+    assert await async_copy_weekly_schedule(target, call) == {
+        "status": "copied",
+        "confirmed": ["heat_auxiliary"],
+    }
+    assert (await async_copy_weekly_schedule(target, call))["status"] == "unchanged"
+    target.async_set_auxiliary_setpoints.assert_awaited_once()
+    target.async_set_weekly_schedule.assert_not_awaited()
+    target.async_set_program_setpoints.assert_not_awaited()
+
+
+async def test_missing_auxiliary_blocks_schedule_write():
+    _, target, call = _setup(copy_auxiliary=True, copy_setpoints=True)
+    assert (await async_copy_weekly_schedule(target, call))["status"] == "failed"
+    target.async_set_weekly_schedule.assert_not_awaited()
+    target.async_set_program_setpoints.assert_not_awaited()
+    target.async_set_auxiliary_setpoints.assert_not_awaited()
 
 
 async def test_selected_days_and_preview():

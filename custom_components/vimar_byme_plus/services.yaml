@@ -232,6 +232,11 @@ copy_weekly_schedule:
           multiple: true
           translation_key: climate_copy_days
           options: [mon, tue, wed, thu, fri, sat, sun]
+    copy_auxiliary:
+      required: false
+      default: false
+      selector:
+        boolean: {}
     copy_setpoints:
       required: false
       default: false

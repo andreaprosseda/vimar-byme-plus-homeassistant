@@ -242,6 +242,10 @@
           "name": "Days",
           "description": "Omit to copy the entire week."
         },
+        "copy_auxiliary": {
+          "name": "Copy Reduction, Economy and Protection",
+          "description": "Apply only changed preset temperatures for the entire selected season, including unselected days."
+        },
         "copy_setpoints": {
           "name": "Copy T1, T2 and T3",
           "description": "Replaces temperatures for the entire season, including unselected days."

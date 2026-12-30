@@ -381,8 +381,11 @@ The active season and preset stay unchanged.
 
 By default, T1/T2/T3 refer to each destination's own temperatures.
 **Setting `copy_setpoints: true` replaces all three temperatures for the
-entire selected season, including days you did not copy.** Auxiliary
-temperatures are never copied. When requesting a response, check each
+entire selected season, including days you did not copy.** Set
+`copy_auxiliary: true` to also copy Reduction, Economy and Protection for
+the entire selected season independently of T1/T2/T3. It defaults to false.
+The preview lists only changed presets under `auxiliary` and only those
+fields are written. When requesting a response, check each
 target's `status` and any `confirmed` fields. Destinations are independent.
 A failure does not roll back earlier writes. Check the affected programs
 before retrying a failed or partial copy.
