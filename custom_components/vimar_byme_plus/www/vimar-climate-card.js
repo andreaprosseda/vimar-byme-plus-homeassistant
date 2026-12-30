@@ -7,6 +7,15 @@ const italian = new Map(Object.entries({
   "Preset temperatures": "Temperature dei preset",
   "Economy": "Assenza",
   "Power behaviour": "Comportamento ON/OFF",
+  "Device": "Dispositivo",
+  "Standby display": "Display a riposo",
+  "Room temperature": "Temperatura ambiente",
+  "Setpoint offset": "Scostamento dal setpoint",
+  "Heating limit": "Limite inverno",
+  "Cooling limit": "Limite estate",
+  "No limit": "Nessuno",
+  "Lock thermostat controls": "Blocca comandi sul termostato",
+  "Start/stop optimization": "Ottimizzazione avvio e arresto",
   "Applies to future commands in both seasons.": "Vale per i prossimi comandi in entrambe le stagioni.",
   "Read only": "Sola lettura",
   "Loading settings": "Caricamento impostazioni",
@@ -327,7 +336,7 @@ ha-card{gap:12px}
 #zonePanel[open]{display:flex;flex-direction:column;gap:12px}
 #zonePanel h2{margin:0;font-size:18px}
 #zoneName,#zonePanel p{color:var(--sub);margin:3px 0;font-size:13px}
-#zoneFields{overflow:auto;overscroll-behavior:contain}
+#zoneFields{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--divider-color,#8886) transparent}
 #zoneFields h3{margin:10px 0;font-size:15px}
 #zoneFields section{display:grid;align-items:center;gap:8px;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
 #zoneFields strong{font-size:14px;--mdc-icon-size:16px;flex-wrap:wrap;display:flex;justify-content:center;align-items:center;gap:4px}
@@ -338,6 +347,18 @@ ha-card{gap:12px}
 #zoneFields input:invalid{border-color:currentColor}
 #zoneFields span,#zoneFields label{font-size:14px;overflow-wrap:anywhere}
 #zoneFields [data-changed]:valid{border-color:var(--accent)}
+#zoneFields .device{grid-template-columns: minmax(0,1fr) minmax(0,1.45fr)}
+#zoneFields .device label{display:flex;align-items:center;gap:6px;min-height:40px;--mdc-icon-size:16px}
+#zoneFields .device ha-icon{flex:none}
+#zoneFields .device label span{color:var(--ink)}
+#zoneFields .device .toggle{grid-column:1/-1;justify-content:space-between;cursor:pointer}
+#zoneFields input[role=switch]{appearance:none;flex:none;width:42px;min-height:24px;margin:0;padding:2px;border-radius:20px;cursor:pointer;background:color-mix(in srgb,var(--ink) 35%,transparent)}
+#zoneFields input[role=switch]::before{content:"";display:block;width:18px;height:18px;border-radius:50%;background:white}
+#zoneFields input[role=switch]:checked{background:var(--accent)}
+#zoneFields input[role=switch]:checked::before{transform:translateX(18px)}
+#zoneFields input[role=switch][data-changed]{outline:1px solid var(--accent);outline-offset:2px}
+#zoneFields input[role=switch]:disabled{opacity:.5;cursor:default}
+@media(max-width:440px){#zoneFields .device{grid-template-columns:repeat(2,minmax(0,1fr))}#zoneFields .device .display,#zoneFields .device .display+select{grid-column:1/-1}#zoneFields .device .display{min-height:0}}
 #zoneStatus{font-size:13px;min-height:18px}
 #zoneFooter{flex-wrap:wrap;justify-content:flex-end;border-top:1px solid var(--divider-color,#8886);padding-top:10px}
 #zoneSave{background:var(--primary-color,#147aa1);color:var(--text-primary-color,#fff)}
@@ -1084,7 +1105,8 @@ class ThermostatSettings {
       field.id = "zone_" + key;
       field.disabled = !writable.includes(key);
       if (field.disabled) field.title = this.t("Read only");
-      field.value = values[key];
+      if (field.type === "checkbox") field.checked = values[key];
+      else field.value = values[key];
       this.controls.set(key, field);
     };
     const presets = ["reduction", "economy", "protection"];
@@ -1127,6 +1149,45 @@ class ThermostatSettings {
       }
       add(box,"p",this.t("Applies to future commands in both seasons."));
     }
+    const display = {ambient_temperature:"Room temperature", actual_setpoint:"Target temperature",
+      delta_setpoint:"Setpoint offset"};
+    const limits = {heat_limited_setpoint_range:"Heating limit", cool_limited_setpoint_range:"Cooling limit"};
+    const switches = {device_ui_lock:"Lock thermostat controls", start_stop_optimization:"Start/stop optimization"};
+    this.deviceKeys = ["device_display_mode", ...Object.keys(limits), ...Object.keys(switches)];
+    if (!this.deviceKeys.some(key => values[key] != null)) return;
+    add(box,"h3",this.t("Device"));
+    const device = add(box,"section");
+    device.className = "device";
+    if (values.device_display_mode != null) {
+      const label = add(device,"label",this.t("Standby display"));
+      label.className = "display";
+      label.htmlFor = "zone_device_display_mode";
+      const select = add(device,"select");
+      for (const [mode, text] of Object.entries(display)) add(select,"option",this.t(text)).value = mode;
+      register(select,"device_display_mode");
+    }
+    const format = new Intl.NumberFormat(this.card._hass.language || "en");
+    for (const [key, text] of Object.entries(limits)) {
+      if (values[key] == null) continue;
+      const label = add(device,"label"), heat = key.startsWith("heat_");
+      label.htmlFor = "zone_" + key;
+      label.className = heat ? "heat" : "cool";
+      add(label,"ha-icon").setAttribute("icon",heat ? "mdi:fire" : "mdi:snowflake");
+      add(label,"span",this.t(text));
+      const select = add(device,"select");
+      add(select,"option",this.t("No limit")).value = 0;
+      for (let n = 0.5; n <= 5; n += 0.5) add(select,"option","±" + format.format(n) + " °C").value = n;
+      register(select,key);
+    }
+    for (const [key, text] of Object.entries(switches)) {
+      if (values[key] == null) continue;
+      const label = add(device,"label",this.t(text));
+      label.className = "toggle";
+      const input = add(label,"input");
+      input.type = "checkbox";
+      input.setAttribute("role","switch");
+      register(input,key);
+    }
   }
 
   validate() {
@@ -1136,7 +1197,9 @@ class ThermostatSettings {
     for (const [key, input] of this.controls) {
       if (input.disabled) continue;
       editable = true;
-      const value = input.type === "number" ? input.valueAsNumber : input.value;
+      const value = input.type === "number" ? input.valueAsNumber :
+        input.type === "checkbox" ? input.checked :
+        typeof this.base.values[key] === "number" ? Number(input.value) : input.value;
       const changed = value !== this.base.values[key];
       input.toggleAttribute("data-changed", changed);
       if (changed) this.changes[key] = value;
@@ -1161,15 +1224,20 @@ class ThermostatSettings {
     let expected = this.base.values, written = false;
     try {
       // Each service compares the complete snapshot, including weekly levels.
-      for (const season of ["heat", "cool", null]) {
+      for (const [service, season] of [
+        ["set_auxiliary_setpoints","heat"], ["set_auxiliary_setpoints","cool"],
+        ["set_climate_behaviour"], ["set_climate_device_settings"]
+      ]) {
         const prefix = season ? season + "_" : "";
-        const entries = Object.entries(this.changes).filter(([key]) =>
-          season ? key.startsWith(prefix) : key.endsWith("_behaviour"));
+        const entries = Object.entries(this.changes).filter(([key]) => {
+          if (this.deviceKeys.includes(key)) return service === "set_climate_device_settings";
+          if (season) return key.startsWith(prefix);
+          return service === "set_climate_behaviour" && key.endsWith("_behaviour");
+        });
         if (!entries.length) continue;
         const data = Object.fromEntries(entries.map(([key,value]) => [key.slice(prefix.length),value]));
         if (season) data.season = season;
-        await this.card._hass.callService("vimar_byme_plus",
-          season ? "set_auxiliary_setpoints" : "set_climate_behaviour", {entity_id:this.entity,expected,...data});
+        await this.card._hass.callService("vimar_byme_plus",service,{entity_id:this.entity,expected,...data});
         if (request !== this.request || !u.zonePanel.open) return;
         written = true;
         expected = {...expected,...Object.fromEntries(entries)};
