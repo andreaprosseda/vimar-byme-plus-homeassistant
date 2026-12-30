@@ -432,6 +432,9 @@ ha-card{gap:12px}
 #groupTargets label span{margin-left:auto;color:var(--sub);font-size:13px;white-space:nowrap}
 #groupResults p{margin:6px 0}
 #groupResults>strong{margin-top:0}
+#groupResults .seasonLabel{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;--mdc-icon-size:16px}
+#groupResults .seasonLabel ha-icon{color:#e77a38}
+#groupResults .seasonLabel ha-icon[icon="mdi:snowflake"]{color:#5096ec}
 #groupPanel #groupProgress{font-size:13px;color:var(--sub)}
 @media(max-width:420px){#groupPanel #groupValues{gap:5px;padding:7px}#groupPanel #groupValues label{font-size:13px}#groupValues input::placeholder{font-size:13px}}
 @media(max-width:390px){#zoneGroup span{display:none}}
@@ -550,6 +553,7 @@ ha-card{gap:12px}
  <div id="heading" class="row">
   <button id="close" aria-label="Close" hidden><ha-icon icon="mdi:close"></ha-icon></button>
   <button id="title" title="Open native panel"><span id="area"></span><span id="name"></span></button>
+  <button id="mainGroup" hidden aria-label="Group settings" title="Group settings" aria-haspopup="dialog" aria-controls="groupPanel"><ha-icon icon="mdi:home-group"></ha-icon></button>
   <button id="history" aria-label="History" title="History"><ha-icon icon="mdi:chart-box-outline"></ha-icon></button>
   <button id="settings" aria-label="Settings" title="Settings"><ha-icon icon="mdi:cog-outline"></ha-icon></button>
   <button id="menuToggle" aria-label="More options" aria-expanded="false" aria-controls="menu"><ha-icon icon="mdi:dots-vertical"></ha-icon></button>
@@ -721,7 +725,7 @@ function addWeekElement(parent, tag, text = "") {
 function lockBackground(dialog) {
   const style = document.createElement("style");
   style.textContent = "html,body{overflow:hidden!important;overscroll-behavior:none!important}";
-  if (dialog.id === "week" || dialog.id === "zonePanel") style.textContent += "dialog[data-vimar-climate]{overflow:hidden!important}";
+  if (["week","zonePanel","groupPanel"].includes(dialog.id)) style.textContent += "dialog[data-vimar-climate]{overflow:hidden!important}";
   document.head.append(style);
   const controller = new AbortController();
   const guard = event => {
@@ -1714,7 +1718,7 @@ class ClimateGroup {
     this.card = card;
     this.request = 0;
     const u = this.ui = card.ui;
-    u.zoneGroup.onclick = () => this.open();
+    u.mainGroup.onclick = u.zoneGroup.onclick = () => this.open();
     u.groupClose.onclick = () => this.close();
     u.groupPanel.oncancel = event => {
       event.preventDefault();
@@ -1758,17 +1762,21 @@ class ClimateGroup {
   update() {
     const u = this.ui;
     const services = this.hass.services?.vimar_byme_plus;
-    u.zoneGroup.hidden = u.configureZone.hidden || !services?.get_climate_settings ||
+    u.mainGroup.disabled = u.configureZone.disabled;
+    u.mainGroup.hidden = u.zoneGroup.hidden = u.configureZone.hidden || !services?.get_climate_settings ||
       ![...u.groupAction.options].some(option => services[option.value]);
     if (!u.groupPanel.open) return;
-    if (!u.zonePanel.open || u.zoneGroup.hidden || this.entity !== this.card.config.entity) return this.close();
+    if ((this.fromSettings && !u.zonePanel.open) || u.mainGroup.hidden || u.mainGroup.disabled ||
+        this.entity !== this.card.config.entity) return this.close();
     if (this.busy) return;
     if (this.plan && this.stale()) this.form(false,"Settings changed. Preview again.");
   }
 
   open() {
     const u = this.ui;
-    if (u.zoneGroup.hidden || u.zoneGroup.disabled || u.groupPanel.open) return;
+    if (u.mainGroup.hidden || u.mainGroup.disabled || u.groupPanel.open) return;
+    this.fromSettings = u.zonePanel.open;
+    if (this.fromSettings && u.zoneGroup.disabled) return;
     this.entity = this.card.config.entity;
     this.season = this.card.season === "cool" ? "cool" : "heat";
     for (const option of u.groupAction.options) {
@@ -1777,10 +1785,13 @@ class ClimateGroup {
     u.groupAction.value = [...u.groupAction.options].find(option => !option.disabled).value;
     this.form(true);
     u.groupPanel.showModal();
+    this.unlock = lockBackground(u.groupPanel);
   }
 
   close() {
     this.request++;
+    this.unlock?.();
+    this.unlock = null;
     if (this.ui.groupPanel.open) this.ui.groupPanel.close();
   }
 
@@ -1867,8 +1878,7 @@ class ClimateGroup {
     const item = {id,title,stamp,data:{season:this.season},diff:[]};
     if (stamp == null) return {...item,error:"Unavailable"};
     if (this.switching) {
-      if (stamp !== this.season) item.diff.push(this.t(stamp === "heat" ? "Heat" : "Cool") +
-        " → " + this.t(this.season === "heat" ? "Heat" : "Cool"));
+      if (stamp !== this.season) item.diff.push(stamp);
       return item;
     }
     if (!settings) return {...item,error:"Unavailable"};
@@ -1919,12 +1929,27 @@ class ClimateGroup {
     const failed = this.plan.some(item => item.error);
     const count = this.plan.filter(item => item.diff.length && !item.error).length;
     u.groupResults.replaceChildren();
-    addWeekElement(u.groupResults,"strong",u.groupAction.selectedOptions[0].textContent +
-      " · " + this.t(this.season === "heat" ? "Heat" : "Cool"));
+    const seasonLabel = (parent,season) => {
+      const label = addWeekElement(parent,"span");
+      label.className = "seasonLabel";
+      const icon = addWeekElement(label,"ha-icon");
+      icon.setAttribute("icon",season === "heat" ? "mdi:fire" : "mdi:snowflake");
+      icon.setAttribute("aria-hidden","true");
+      label.append(this.t(season === "heat" ? "Heat" : "Cool"));
+    };
+    const heading = addWeekElement(u.groupResults,"strong",u.groupAction.selectedOptions[0].textContent + " · ");
+    seasonLabel(heading,this.season);
     for (const item of this.plan) {
       const section = addWeekElement(u.groupResults,"section");
       addWeekElement(section,"h3",item.title);
-      for (const text of item.diff) addWeekElement(section,"p",text);
+      for (const change of item.diff) {
+        const row = addWeekElement(section,"p");
+        if (this.switching) {
+          seasonLabel(row,change);
+          row.append(" → ");
+          seasonLabel(row,this.season);
+        } else row.textContent = change;
+      }
       item.result = addWeekElement(section,"div",item.error ? this.t(item.error) :
         item.diff.length ? "" : this.t("No change"));
       if (item.error) item.result.className = "error";
