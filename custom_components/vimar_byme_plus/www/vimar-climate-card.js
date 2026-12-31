@@ -40,6 +40,8 @@ const italian = new Map(Object.entries({
   "Temperatures will change for the entire season, including unselected days.": "Le temperature cambieranno per tutta la stagione, anche nei giorni esclusi.",
   "No compatible thermostats available.": "Nessun termostato compatibile disponibile.",
   "Preview": "Anteprima",
+  "Schedule changes": "Modifiche alla programmazione",
+  "Temperature changes apply to all periods using these levels this season.": "Le nuove temperature si applicano a tutte le fasce che usano questi livelli nella stagione selezionata.",
   "Back": "Indietro",
   "Copy": "Copia",
   "Done": "Fine",
@@ -393,8 +395,8 @@ ha-card{gap:12px}
 #week[open]{display:flex;flex-direction:column}
 #week .weekHeader,#weekFooter{flex:none}
 #weekBody{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 2px 6px}
-#zonePanel,#dayCopy{width:min(440px,96vw);max-width:96vw;max-height:92dvh;background:var(--card-background-color,#fff);color:var(--ink);border:0;border-radius:18px;padding:16px;font:inherit;overscroll-behavior:contain}
-#dayCopy::backdrop{background:#0008}
+#zonePanel,#dayCopy,#weekReview{width:min(440px,96vw);max-width:96vw;max-height:92dvh;background:var(--card-background-color,#fff);color:var(--ink);border:0;border-radius:18px;padding:16px;font:inherit;overscroll-behavior:contain}
+#weekReview::backdrop,#dayCopy::backdrop{background:#0008}
 #dayCopy h2{margin:0;font-size:18px}
 #dayCopy p{font-size:13px;color:var(--sub)}
 #dayCopy label{display:grid;grid-template-columns:22px minmax(0,1fr) 45%;align-items:center;gap:8px;min-height:44px;padding:4px 8px;cursor:pointer;border-radius:8px}
@@ -479,15 +481,15 @@ ha-card{gap:12px}
 #copyOptions label+label{border-top:1px solid var(--divider-color,#8886)}
 #copyOptions small{display:block;line-height:1.4}
 #copyOptions:has(:checked) small{color:var(--ink);font-weight:600}
-:is(#copyResults,#groupResults) section{margin-top:10px;padding:12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-:is(#copyResults,#groupResults) h3+div,:is(#copyResults,#groupResults) .day{margin-top:8px}
-:is(#copyResults,#groupResults) strong{display:block;margin:10px 0 4px;color:var(--sub)}
-:is(#copyResults,#groupResults) .diff{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0;font-size:14px}
-#copyResults .diff b,#groupResults .levelLabel{border-left:4px solid;padding-left:6px;white-space:nowrap}
-:is(#copyResults,#groupResults) .periods{display:flex;gap:4px;flex-wrap:wrap;margin:5px 0}
-:is(#copyResults,#groupResults) .periods span{padding:4px 6px;border-radius:5px;color:white;font-size:13px}
-:is(#copyResults,#groupResults) .periods small{align-self:center;min-width:42px}
-:is(#copyResults,#groupResults) .periods:first-of-type span{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
+:is(#copyResults,#groupResults,#reviewBody) section{margin-top:10px;padding:12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+:is(#copyResults,#groupResults,#reviewBody) h3+div,:is(#copyResults,#groupResults,#reviewBody) .day{margin-top:8px}
+:is(#copyResults,#groupResults,#reviewBody) strong{display:block;margin:10px 0 4px;color:var(--sub)}
+:is(#copyResults,#groupResults,#reviewBody) .diff{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0;font-size:14px}
+#reviewBody .diff b,#copyResults .diff b,#groupResults .levelLabel{border-left:4px solid;padding-left:6px;white-space:nowrap}
+:is(#copyResults,#groupResults,#reviewBody) .periods{display:flex;gap:4px;flex-wrap:wrap;margin:5px 0}
+:is(#copyResults,#groupResults,#reviewBody) .periods span{padding:4px 6px;border-radius:5px;color:white;font-size:13px}
+:is(#copyResults,#groupResults,#reviewBody) .periods small{align-self:center;min-width:42px}
+:is(#copyResults,#groupResults,#reviewBody) .periods:first-of-type span{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
 :is(#copyPanel,#groupPanel) .error{color:var(--error-color,#dc4545)}
 :is(#copyFooter,#groupFooter){flex:none;justify-content:flex-end;border-top:1px solid var(--divider-color,#8886);padding-top:10px}
 :is(#copyFooter,#groupFooter) button{min-width:72px}
@@ -576,6 +578,23 @@ ha-card{gap:12px}
  #weekDetails select.level option:is(:hover,:focus-visible){background:color-mix(in srgb,var(--level-color) 35%,transparent)}
 }
 #weekDetails button{padding:0;font-size:20px}
+#weekPreview{margin-right:auto;color:var(--week-color)}
+#weekReview[open]{width:min(540px,96vw);display:flex;flex-direction:column;gap:10px}
+#reviewBody{overflow:auto;overscroll-behavior:contain;min-height:0;font-variant-numeric:tabular-nums;container-type:inline-size}
+#reviewBody .day{background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:10px;padding:10px}
+#reviewBody .day b{text-transform:capitalize}
+#reviewBody .periods span{padding-inline:6px;white-space:nowrap}
+#reviewBody .periods:first-of-type span{padding-left:2px}
+@container(max-width:325px){
+ #reviewBody .periods span{font-size:12px;padding-inline:5px}
+ #reviewBody .periods:first-of-type span{padding-left:1px}
+}
+@container(max-width:282px){#reviewBody .periods small{width:100%}}
+#reviewZone,#reviewBody small,#reviewBody p{font-size:13px;color:var(--sub)}
+#reviewZone{overflow-wrap:anywhere}
+#weekReview .group{justify-content:flex-end;border-top:1px solid var(--divider-color,#8886);padding-top:10px}
+#reviewSave{background:var(--week-color);color:white}
+@container(max-width:340px){#weekFooter{gap:4px}#weekFooter button{padding:0 7px;font-size:14px}}
 #weekSaveWrap{position:relative;display:flex;border-radius:12px}
 #weekSave:disabled{pointer-events:none}
 #weekSaveWrap[tabindex]{cursor:help}
@@ -691,9 +710,14 @@ ha-card{gap:12px}
    <div id="weekChart"></div>
    <div id="weekDetails"></div>
   </div>
-  <div id="weekFooter" hidden><button id="weekCancel">Cancel</button><span id="weekSaveWrap">
+  <div id="weekFooter" hidden><button id="weekPreview">Preview</button><button id="weekCancel">Cancel</button><span id="weekSaveWrap">
     <button id="weekSave">Save</button><span id="weekSaveTip" role="tooltip" hidden></span>
    </span></div>
+  <dialog id="weekReview" aria-labelledby="reviewTitle">
+   <div><h2 id="reviewTitle">Schedule changes</h2><div id="reviewZone"></div></div>
+   <div id="reviewBody"></div>
+   <div class="group"><button id="reviewBack">Back</button><button id="reviewSave">Save</button></div>
+  </dialog>
   <dialog id="dayCopy" aria-labelledby="dayTitle">
    <div class="row"><h2 id="dayTitle">Copy day</h2><button id="dayAll">Select all</button></div>
    <div id="daySource"></div>
@@ -835,6 +859,7 @@ class WeeklySchedule {
     u.week.onclose = () => {
       if (u.week.open) return;
       this.copy.close();
+      u.weekReview.close();
       u.dayCopy.close();
       notices.disconnect();
       resize?.disconnect();
@@ -873,6 +898,12 @@ class WeeklySchedule {
       }
     });
     u.weekBody.addEventListener("scroll",hideTip);
+    u.weekPreview.onclick = () => this.previewChanges();
+    u.reviewBack.onclick = () => u.weekReview.close();
+    u.reviewSave.onclick = () => {
+      u.weekReview.close();
+      this.save();
+    };
     u.weekSave.onclick = () => this.save();
     this.copy = new ScheduleCopy(this);
     this.request = 0;
@@ -906,7 +937,7 @@ class WeeklySchedule {
 
   setSaveReason(reason) {
     const {weekSave,weekSaveWrap,weekSaveTip} = this.ui;
-    weekSave.disabled = !!reason;
+    this.ui.weekPreview.disabled = weekSave.disabled = !!reason;
     weekSaveTip.hidden = true;
     weekSaveTip.textContent = reason;
     if (reason) {
@@ -921,6 +952,7 @@ class WeeklySchedule {
 
   block(message) {
     const u = this.ui;
+    u.weekReview.close();
     u.dayCopy.close();
     u.weekStatus.textContent = this.t(message);
     u.weekHint.textContent = "";
@@ -1009,6 +1041,28 @@ class WeeklySchedule {
     u.weekStatus.textContent = "";
     u.weekHint.textContent = valid && levels && temperatureChanged ?
       this.t("All periods using this temperature will change.") : "";
+  }
+
+  previewChanges() {
+    const u = this.ui, base = this.programs[this.season];
+    const {days,levels} = this.changes(true);
+    const change = {days:{},setpoints:{}};
+    for (const [day,to] of Object.entries(days)) {
+      change.days[day] = {from:base.days[weekDays.indexOf(day)],to};
+    }
+    this.draft.setpoints.forEach((to,i) => {
+      const from = base.setpoints[i];
+      if (from !== to) change.setpoints["T"+(i+1)] = {from,to};
+    });
+    u.reviewZone.textContent = u.weekZone.textContent+" · "+this.t(this.season === "heat" ? "Heat" : "Cool");
+    u.reviewBody.replaceChildren();
+    if (levels) addWeekElement(u.reviewBody,"p",this.t("Temperature changes apply to all periods using these levels this season."));
+    const unchanged = !levels && !Object.keys(days).length;
+    if (unchanged) addWeekElement(u.reviewBody,"p",this.t("No changes to save."));
+    this.copy.renderChanges(u.reviewBody,change);
+    u.reviewSave.disabled = unchanged;
+    u.weekReview.showModal();
+    u.reviewBody.scrollTop = 0;
   }
 
   async save() {
@@ -1579,6 +1633,33 @@ class ScheduleCopy {
     }
   }
 
+  renderChanges(section,change) {
+    const add = addWeekElement;
+    for (const [level, diff] of Object.entries({...change.setpoints,...change.auxiliary})) {
+      const row = add(section,"div");
+      row.className = "diff";
+      const label = this.t(level[0].toUpperCase()+level.slice(1));
+      add(row,"b",label).style.borderColor = weekColors[Number(level[1])-1] || "var(--copy-color)";
+      const temp = n => this.card.degrees.format(n) + " °C";
+      add(row,"span",temp(diff.from) + " → " + temp(diff.to));
+    }
+    for (const [day, diff] of Object.entries(change.days || {})) {
+      const group = add(section,"div");
+      group.className = "day";
+      add(group,"b",this.dayName(day,"long"));
+      for (const periods of [diff.from,diff.to]) {
+        const row = add(group,"div");
+        row.className = "periods";
+        add(row,"small",this.t(periods === diff.to ? "After" : "Before"));
+        for (const {start,level} of periods) {
+          const chip = add(row,"span",start + " · T" + (level+1));
+          if (periods === diff.to) chip.style.background = weekColors[level];
+          else chip.style.borderLeft = "4px solid " + weekColors[level];
+        }
+      }
+    }
+  }
+
   results(ids, response, done = false) {
     const u = this.ui, add = addWeekElement, box = u.copyResults;
     u.copyForm.hidden = true;
@@ -1602,29 +1683,7 @@ class ScheduleCopy {
       }
       for (const [season, change] of Object.entries(item.changes)) {
         add(section,"strong",this.t(season === "heat" ? "Heat" : "Cool"));
-        for (const [level, diff] of Object.entries({...change.setpoints,...change.auxiliary})) {
-          const row = add(section,"div");
-          row.className = "diff";
-          const label = this.t(level[0].toUpperCase()+level.slice(1));
-          add(row,"b",label).style.borderColor = weekColors[Number(level[1])-1] || "var(--copy-color)";
-          const temp = n => this.card.degrees.format(n) + " °C";
-          add(row,"span",temp(diff.from) + " → " + temp(diff.to));
-        }
-        for (const [day, diff] of Object.entries(change.days || {})) {
-          const group = add(section,"div");
-          group.className = "day";
-          add(group,"b",this.dayName(day,"long"));
-          for (const periods of [diff.from,diff.to]) {
-            const row = add(group,"div");
-            row.className = "periods";
-            add(row,"small",this.t(periods === diff.to ? "After" : "Before"));
-            for (const {start,level} of periods) {
-              const chip = add(row,"span",start + " · T" + (level+1));
-              if (periods === diff.to) chip.style.background = weekColors[level];
-              else chip.style.borderLeft = "4px solid " + weekColors[level];
-            }
-          }
-        }
+        this.renderChanges(section,change);
       }
     }
     u.copyBody.scrollTop = 0;
