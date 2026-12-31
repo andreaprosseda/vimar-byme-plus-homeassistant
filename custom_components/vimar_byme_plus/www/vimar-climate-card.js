@@ -26,6 +26,8 @@ const italian = new Map(Object.entries({
   "Copy direction": "Direzione di copia",
   "Copy to": "Copia verso",
   "Copy day": "Copia giorno",
+  "Drag onto a period to assign this level": "Trascina su una fascia per assegnare questo livello",
+  "Drag to copy the level to another period": "Trascina per copiare il livello su un’altra fascia",
   "Replace the selected days in this draft. Save the week to apply.": "Sostituisci i giorni selezionati nella bozza. Salva la settimana per applicare le modifiche.",
   "Copy from": "Copia da",
   "Source thermostat": "Termostato di origine",
@@ -553,6 +555,13 @@ ha-card{gap:12px}
 #weekChart .track::after,#weekScale::after{content:"";position:absolute;inset:auto 0 0;height:6px;pointer-events:none;background:linear-gradient(to right,#fff9 1px,transparent 1px) 0 0/ calc(100% / 24) 100%,linear-gradient(to right,#fff5 1px,transparent 1px) 0 bottom/ calc(100% / 72) 3px repeat-x}
 #weekChart .track span{height:36px;display:grid;place-items:center;overflow:hidden;white-space:nowrap;color:white;font-size:13px;container-type:inline-size;flex:none}
 #weekChart .track b{font-weight:550}
+#week .levelSource{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#weekKey b.levelSource{touch-action:none;min-height:26px}
+#weekKey b.levelSource:hover{color:var(--week-color)}
+#week .draggingLevel{cursor:grabbing}
+#weekBody.copyingLevel .grip{pointer-events:none}
+#weekChart .track .dropLevel{outline:2px solid white;outline-offset:-2px;box-shadow:inset 0 0 0 4px var(--drop-color)}
+#levelGhost{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap;border:1px solid #fffc;border-radius:12px;padding:5px 10px;color:white;font-size:13px;font-weight:600;box-shadow:0 2px 8px #0006}
 @container(max-width:54px){#weekChart .track b{display:none}}
 #weekScale{position:relative;height:25px;margin:0 var(--edge) 0 calc(var(--edge) + var(--day-width));font-size:12px;color:var(--sub)}
 #weekScale::after{filter:drop-shadow(0 0 1px #555);background-color:#8884;border-radius:2px}
@@ -710,6 +719,7 @@ ha-card{gap:12px}
    <div id="weekChart"></div>
    <div id="weekDetails"></div>
   </div>
+  <div id="levelGhost" hidden aria-hidden="true"></div>
   <div id="weekFooter" hidden><button id="weekPreview">Preview</button><button id="weekCancel">Cancel</button><span id="weekSaveWrap">
     <button id="weekSave">Save</button><span id="weekSaveTip" role="tooltip" hidden></span>
    </span></div>
@@ -854,10 +864,16 @@ class WeeklySchedule {
     };
     u.weekClose.onclick = () => u.week.close();
     u.week.oncancel = event => {
+      this.cancelLevelDrag?.();
       if (this.draft || this.saving) event.preventDefault();
     };
+    // Let a swipe scroll the chart until a long press starts a copy.
+    u.weekChart.addEventListener("touchmove",event => {
+      if (!u.levelGhost.hidden && event.cancelable) event.preventDefault();
+    },{passive:false});
     u.week.onclose = () => {
       if (u.week.open) return;
+      this.cancelLevelDrag?.();
       this.copy.close();
       u.weekReview.close();
       u.dayCopy.close();
@@ -952,6 +968,7 @@ class WeeklySchedule {
 
   block(message) {
     const u = this.ui;
+    this.cancelLevelDrag?.();
     u.weekReview.close();
     u.dayCopy.close();
     u.weekStatus.textContent = this.t(message);
@@ -1137,6 +1154,7 @@ class WeeklySchedule {
       icon.setAttribute("aria-hidden","true");
       icon.style.setProperty("--mdc-icon-size",[14,18,22][heating ? i : 2-i]+"px");
       title.append("T"+(i+1));
+      if (editing && this.canEditDays) this.levelSource(title,i);
       if (editing && canEditLevels) {
         const input = addWeekElement(label,"input");
         Object.assign(input,{type:"number",min:"4",max:"40",step:"0.1",required:true,value:v.toFixed(1)});
@@ -1188,6 +1206,7 @@ class WeeklySchedule {
   }
 
   timeline() {
+    this.cancelLevelDrag?.();
     const u = this.ui, add = addWeekElement;
     clearTimeout(this.nowTimer);
     this.scaleResize ??= new ResizeObserver(() => this.updateNow());
@@ -1215,6 +1234,11 @@ class WeeklySchedule {
         block.style.backgroundColor = weekColors[level];
         block.title = start+"–"+end+" · T"+(level+1)+" · "+this.temp(level);
         names.push(block.title);
+        if (this.draft && this.canEditDays) {
+          block.dataset.day = i;
+          block.dataset.period = j;
+          this.levelSource(block,level);
+        }
         add(block,"b",this.temp(level));
       });
       if (this.draft && this.canEditDays && i===this.day) {
@@ -1242,6 +1266,104 @@ class WeeklySchedule {
       this.scaleResize.observe(marker);
       this.updateNow();
     }
+  }
+
+  levelSource(source,level) {
+    const {week,weekBody,levelGhost:ghost} = this.ui;
+    const period = source.hasAttribute("data-period");
+    const hint = this.t(period ? "Drag to copy the level to another period" : "Drag onto a period to assign this level");
+    source.title = period ? source.title+" · "+hint : hint;
+    source.classList.add("levelSource");
+    source.oncontextmenu = event => { if (this.cancelLevelDrag) event.preventDefault(); };
+    source.onpointerdown = start => {
+      if (!start.isPrimary || start.button !== 0 || this.cancelLevelDrag || weekBody.inert) return;
+      const touch = start.pointerType === "touch";
+      const id = start.pointerId, controller = new AbortController();
+      const options = {signal:controller.signal};
+      let x = start.clientX, y = start.clientY, target, timer, frame;
+      const locate = () => {
+        const hit = this.card.shadowRoot.elementFromPoint(x,y);
+        const next = hit?.closest("[data-period]");
+        if (next === target) return;
+        target?.classList.remove("dropLevel");
+        target = next;
+        target?.classList.add("dropLevel");
+      };
+      const position = () => {
+        const box = week.getBoundingClientRect(), half = ghost.offsetWidth/2+4;
+        ghost.style.left = Math.max(half,Math.min(box.width-half,x-box.left))+"px";
+        ghost.style.top = Math.max(ghost.offsetHeight+4,y-box.top-(touch ? 40 : 14))+"px";
+        locate();
+        if (!frame) frame = requestAnimationFrame(scroll);
+      };
+      const scroll = () => {
+        frame = null;
+        const box = weekBody.getBoundingClientRect();
+        const delta = y < box.top+32 ? -6 : y > box.bottom-32 ? 6 : 0;
+        if (!delta || x < box.left || x > box.right || y < box.top || y > box.bottom) return;
+        const previous = weekBody.scrollTop;
+        weekBody.scrollTop += delta;
+        if (weekBody.scrollTop === previous) return;
+        locate();
+        frame = requestAnimationFrame(scroll);
+      };
+      const begin = () => {
+        ghost.textContent = "T"+(level+1)+" · "+this.temp(level);
+        ghost.style.background = weekColors[level];
+        weekBody.classList.add("copyingLevel");
+        weekBody.style.setProperty("--drop-color",weekColors[level]);
+        ghost.hidden = false;
+        source.classList.add("draggingLevel");
+        position();
+      };
+      const cancel = this.cancelLevelDrag = () => {
+        clearTimeout(timer);
+        cancelAnimationFrame(frame);
+        controller.abort();
+        target?.classList.remove("dropLevel");
+        source.classList.remove("draggingLevel");
+        weekBody.classList.remove("copyingLevel");
+        weekBody.style.removeProperty("--drop-color");
+        ghost.hidden = true;
+        this.cancelLevelDrag = null;
+      };
+      source.setPointerCapture(id);
+      if (touch && period) timer = setTimeout(begin,320);
+      source.addEventListener("pointermove",move => {
+        if (move.pointerId !== id) return;
+        x = move.clientX;
+        y = move.clientY;
+        if (!ghost.hidden) position();
+        else if (Math.hypot(x-start.clientX,y-start.clientY) >= 6) {
+          if (touch && period) cancel();
+          else begin();
+        }
+      },options);
+      source.addEventListener("pointerup",end => {
+        if (end.pointerId !== id) return;
+        if (ghost.hidden) return cancel();
+        x = end.clientX;
+        y = end.clientY;
+        locate();
+        cancel();
+        // A drop must not focus the numeric input or trigger the source day's click.
+        const suppress = e => { e.preventDefault(); e.stopPropagation(); };
+        week.addEventListener("click",suppress,{once:true,capture:true});
+        setTimeout(() => week.removeEventListener("click",suppress,true),0);
+        if (!target || weekBody.inert || !this.draft) return;
+        const {day,period:index} = target.dataset;
+        const destination = this.draft.days[day][index];
+        if (destination.level === level) return;
+        destination.level = level;
+        this.day = Number(day);
+        this.timeline();
+        this.validate();
+      },options);
+      const interrupt = event => { if (event.pointerId === id) cancel(); };
+      source.addEventListener("lostpointercapture",interrupt,options);
+      source.addEventListener("pointercancel",interrupt,options);
+      window.addEventListener("blur",cancel,options);
+    };
   }
 
   boundary(track,periods,j) {
