@@ -342,6 +342,41 @@ type: custom:vimar-climate-card
 entity: climate.studio
 ```
 
+**Vimar Climate Mini** uses the same resource. Tap it to open the full
+thermostat controls. For a dashboard tile, enable the optional background
+and room name. Both are off by default for floor plans.
+
+```yaml
+type: custom:vimar-climate-mini-card
+entity: climate.studio
+layout: compact
+background: true
+show_name: true
+```
+
+For a floor plan, add an entry under the picture-elements card's `elements` list.
+
+```yaml
+- type: custom:vimar-climate-mini-card
+  entity: climate.studio
+  layout: vertical
+  style:
+    left: 48%
+    top: 63%
+    color: black
+```
+
+Choose `vertical` (default), `horizontal` or `compact`. The mini card finds
+related sensors like the full card. Set `humidity`, `air_quality` or `fan`
+to explicit entity IDs if needed. The signed difference is room temperature
+minus target. A colored flame or snowflake indicates active output, even
+when protection runs with the thermostat off. A, M, T and R indicate Auto,
+Manual, Timed manual and Reduction. The percentage is the current fan speed.
+
+Set any of `show_temperature`, `show_delta`, `show_humidity`, `show_air_quality`,
+`show_action`, `show_mode`, `show_fan` or `animated` to `false` to hide a reading
+or stop the fan animation.
+
 Use the calendar at the top left of the temperature dial to open the weekly
 schedule for a supported zone. Select
 a day to see the exact times and temperatures. Switching between Heat and

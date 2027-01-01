@@ -1,8 +1,17 @@
 // Standalone dashboard card. All commands go through Home Assistant services.
 const TAG = "vimar-climate-card";
+const MINI = "vimar-climate-mini-card";
 
 // Keep protocol values in English. Only the displayed labels are translated.
 const italian = new Map(Object.entries({
+  "Background": "Sfondo",
+  "Show name": "Mostra nome",
+  "Animate fan": "Anima ventola",
+  "Vertical": "Verticale",
+  "Horizontal": "Orizzontale",
+  "Compact": "Compatto",
+  "Output": "Uscita",
+  "Compact thermostat and room sensors": "Termostato compatto e sensori della stanza",
   "Group settings": "Impostazioni di gruppo",
   "Group": "Gruppo",
   "Group action": "Comando di gruppo",
@@ -2857,6 +2866,130 @@ class VimarClimateCard extends HTMLElement {
   }
 }
 
+const miniOptions = {
+  background:"Background", show_name:"Show name", show_temperature:"Current temperature",
+  show_delta:"Current temperature minus target", show_humidity:"Humidity",
+  show_air_quality:"Air quality", show_action:"Output", show_mode:"Preset",
+  show_fan:"Fan", animated:"Animate fan"
+};
+const miniDefaults = Object.fromEntries(Object.keys(miniOptions).map(key =>
+  [key, key !== "background" && key !== "show_name"]));
+const layouts = ["vertical","horizontal","compact"];
+const miniTemplate = document.createElement("template");
+miniTemplate.innerHTML = `
+<style>
+:host{display:block;width:fit-content;max-width:100%;font-variant-numeric:tabular-nums}
+button{display:flex;flex-direction:column;align-items:flex-end;gap:2px;box-sizing:border-box;
+  border:0;background:transparent;color:inherit;padding:0;cursor:pointer;
+  font-family:inherit;font-size:12px;line-height:1.1;font-weight:500;white-space:nowrap;margin:auto}
+button.panel{padding:7px 10px;background:var(--ha-card-background,var(--card-background-color,#fff));
+  color:var(--primary-text-color,#202124);border:1px solid var(--ha-card-border-color,#8884);
+  border-radius:var(--ha-card-border-radius,12px);box-shadow:var(--ha-card-box-shadow,none)}
+span{display:inline-flex;align-items:center;gap:3px}
+[hidden],.line:not(:has(> :not([hidden]))){display:none}
+#name{font-weight:600;max-width:130px;overflow:hidden;text-overflow:ellipsis;display:block}
+#name[hidden]{display:none}
+#temperature{font-size:18px;font-weight:600}
+#humidity{font-size:14px;color:var(--mini-humidity,#1976d2)}
+#delta{font-size:11px;opacity:.78}
+ha-icon{--mdc-icon-size:16px;width:16px;height:16px;display:inline-flex}
+#air{--mdc-icon-size:19px;width:19px;height:19px}
+#fan{gap:2px}
+#fan.spin ha-icon{animation:rotate var(--period) linear infinite}
+@keyframes rotate{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#fan.spin ha-icon{animation:none}}
+</style>
+<button type="button"><span id="name"></span>
+  <span class="line"><span id="humidity"></span><ha-icon id="air" icon="mdi:air-filter"></ha-icon></span>
+  <span class="line"><span id="temperature"></span></span>
+  <span class="line"><span id="delta"></span><ha-icon id="action"></ha-icon><span id="mode"></span></span>
+  <span class="line"><span id="fan"><ha-icon icon="mdi:fan"></ha-icon><span id="speed"></span></span>
+</button>`;
+
+class VimarClimateMiniCard extends HTMLElement {
+  static getConfigElement() { return document.createElement(MINI+"-editor"); }
+  static getStubConfig(hass) { return VimarClimateCard.getStubConfig(hass); }
+  getCardSize() { return this.config?.layout === "horizontal" && !this.config.show_name ? 1 : 2; }
+
+  constructor() {
+    super();
+    this.attachShadow({mode:"open"});
+  }
+  setConfig(config) {
+    if (!config.entity?.startsWith("climate.")) throw new Error("Expected a climate entity");
+    const layout = config.layout ?? "vertical";
+    if (!layouts.includes(layout)) throw new Error("Invalid climate mini layout");
+    this.config = {...miniDefaults,...config};
+    this.shadowRoot.replaceChildren(miniTemplate.content.cloneNode(true));
+    const u = this.ui = Object.fromEntries([...this.shadowRoot.querySelectorAll("[id]")].map(e=>[e.id,e]));
+    const button = this.shadowRoot.querySelector("button");
+    const [probes,reading,status] = button.querySelectorAll(".line");
+    if (layout !== "vertical") {
+      reading.append(u.delta);
+      probes.before(reading);
+      if (layout === "horizontal") reading.append(u.humidity,u.air);
+      status.append(u.fan);
+    }
+    button.classList.toggle("panel",!!config.background);
+    button.onclick = event => {
+      event.stopPropagation();
+      openClimateDialog(this,config.entity,config);
+    };
+    this.render();
+  }
+  get hass() { return this._hass; }
+  set hass(value) { this._hass = value; this.render(); }
+  render() {
+    const {config:c,ui:u,hass} = this;
+    if (!c || !hass) return;
+    const zone = hass.states[c.entity], a = zone?.attributes || {};
+    const {fan,humidity,air} = related(hass,c);
+    const t = translator(hass), locale = hass.language || hass.locale?.language || "en";
+    const sources = [c,zone,fan,humidity,air,locale];
+    if (this.sources && sources.every((value,i) => value === this.sources[i])) return;
+    this.sources = sources;
+    const online = live(zone), off = zone?.state === "off";
+    const current = online ? a.current_temperature : null;
+    const rh = numeric(humidity?.state) ? humidity.state : !c.humidity && online ? a.current_humidity : null;
+    const name = c.name || a.friendly_name || c.entity;
+    const labels = [name];
+    function show(key,text,label=text) {
+      const el = u[key === "air_quality" ? "air" : key];
+      el.hidden = !c["show_"+key] || !text;
+      if (el.hidden) return;
+      if (key === "fan") u.speed.textContent = text;
+      else if (key !== "action" && key !== "air_quality") el.textContent = text;
+      el.title = label;
+      if (key !== "name") labels.push(label);
+    }
+    show("name",name);
+    const temp = numeric(current) ? Number(current).toLocaleString(locale,{maximumFractionDigits:1})+"°" : "—";
+    show("temperature",temp,online ? temp : t("Unavailable"));
+    const delta = numeric(current) && numeric(a.temperature) && !off ?
+      (Math.round(current*10)-Math.round(a.temperature*10))/10 : null;
+    const diff = delta == null ? "" : delta.toLocaleString(locale,{signDisplay:"exceptZero"})+"°";
+    show("delta",diff,t("Current temperature minus target")+" "+diff);
+    show("humidity",numeric(rh) ? Math.round(rh)+"%" : "");
+    show("air_quality",airColors.has(air?.state),t("Air quality")+" ("+air?.state+")");
+    if (!u.air.hidden) u.air.style.color = airColors.get(air.state);
+    const action = off ? a.vimar_output || "off" : a.hvac_action;
+    const cool = action === "cooling" || (action !== "heating" && (off ? a.vimar_season : zone?.state) === "cool");
+    show("action",online && action,action && t(action[0].toUpperCase()+action.slice(1)));
+    u.action.setAttribute("icon",cool ? "mdi:snowflake" : "mdi:fire");
+    u.action.style.color = action === "heating" ? "#e66922" : action === "cooling" ? "#327dda" : "#969696";
+    const mode = !online ? "Unavailable" : off ? "Off" : a.preset_mode || "On";
+    const codes = {Auto:"A",Manual:"M","Timed manual":"T",Reduction:"R",Economy:"E",Protection:"P",Absence:"AB",Off:"OFF",On:"ON",Unavailable:"—"};
+    show("mode",codes[mode] || mode,t(mode));
+    const speed = !live(fan) ? null : fan.state === "off" ? 0 :
+      numeric(fan.attributes.percentage) ? Number(fan.attributes.percentage) : null;
+    const percent = speed == null ? "—" : speed+"%";
+    show("fan",fan && percent,t("Fan")+" "+percent);
+    u.fan.classList.toggle("spin",c.animated && speed > 0);
+    if (speed > 0) u.fan.style.setProperty("--period",60/speed+"s");
+    this.shadowRoot.querySelector("button").setAttribute("aria-label",labels.join(", "));
+  }
+}
+
 class VimarClimateEditor extends HTMLElement {
   setConfig(config) {this.config = config; this.update();}
   set hass(value) {this._hass = value; this.update();}
@@ -2864,14 +2997,12 @@ class VimarClimateEditor extends HTMLElement {
     if (!this.config || !this._hass) return;
     if (!this.form) {
       this.form = document.createElement("ha-form");
-      this.form.schema = Object.entries(fields).map(([name,[domain]]) => ({
-        name, required:name === "entity", selector:{entity:{domain}}
-      }));
       this.form.addEventListener("value-changed", event => {
         event.stopPropagation();
         const config = {...this.config};
-        for (const key of Object.keys(fields)) {
-          if (event.detail.value[key]) config[key] = event.detail.value[key];
+        for (const {name:key} of this.form.schema) {
+          const value = event.detail.value[key];
+          if (value != null && value !== "") config[key] = value;
           else delete config[key];
         }
         this.dispatchEvent(new CustomEvent("config-changed", {bubbles:true,composed:true,detail:{config}}));
@@ -2881,12 +3012,30 @@ class VimarClimateEditor extends HTMLElement {
     const t = translator(this._hass);
     if (this.translateLabel !== t) {
       this.translateLabel = t;
-      this.form.computeLabel = field => t(fields[field.name][1]) +
-        (field.name === "entity" ? "" : " (" + t("optional") + ")");
+      const schema = Object.entries(fields)
+        .filter(([name]) => !this.mini || !["duration","remaining"].includes(name))
+        .map(([name,[domain]]) => ({name,required:name === "entity",selector:{entity:{domain}}}));
+      if (this.mini) {
+        schema.push({name:"layout",selector:{select:{options:layouts.map(value =>
+          ({value,label:t(value[0].toUpperCase()+value.slice(1))}))}}});
+        for (const name of Object.keys(miniOptions)) schema.push({name,selector:{boolean:{}}});
+      }
+      this.form.schema = schema;
+      this.form.computeLabel = ({name}) => fields[name] ? t(fields[name][1]) +
+        (name === "entity" ? "" : " (" + t("optional") + ")") : t(miniOptions[name] || "Layout");
     }
     this.form.hass = this._hass;
-    this.form.data = this.config;
+    this.form.data = this.mini ? {...miniDefaults,layout:"vertical",...this.config} : this.config;
   }
+}
+
+if (!customElements.get(MINI)) {
+  customElements.define(MINI+"-editor",class extends VimarClimateEditor { get mini() { return true; } });
+  customElements.define(MINI,VimarClimateMiniCard);
+  (window.customCards ||= []).push({
+    type:MINI,name:"Vimar Climate Mini",preview:true,
+    get description() { return translator()("Compact thermostat and room sensors"); }
+  });
 }
 
 if (!customElements.get(TAG)) {
@@ -2902,13 +3051,14 @@ if (!customElements.get(TAG)) {
 let currentDialog;
 let openingNative = false;
 
-function openClimateDialog(root, entityId) {
+function openClimateDialog(root, entityId, config) {
   const dialog = document.createElement("dialog");
   dialog.dataset.vimarClimate = "";
   dialog.setAttribute("aria-label", "Vimar Climate");
   dialog.style.cssText = "width:min(420px,94vw);max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:0;border:0;border-radius:20px;background:var(--card-background-color,#fff);color:var(--primary-text-color);box-shadow:0 12px 70px #0005";
   const card = document.createElement(TAG);
-  card.setConfig({entity: entityId});
+  const links = Object.fromEntries(Object.keys(fields).filter(key => config?.[key]).map(key => [key,config[key]]));
+  card.setConfig({...links,entity: entityId});
   card.setAttribute("popup", "");
   card.ui.close.hidden = false;
   let last = root.hass;
@@ -2936,7 +3086,8 @@ function openClimateDialog(root, entityId) {
       if (!dialog.open || !dialog.isConnected || !root.isConnected) return cleanup();
       if (root.hass === last) return;
       last = root.hass;
-      if (!last?.states[entityId]?.attributes.vimar_climate_popup) return dialog.close();
+      const zone = last?.states[entityId];
+      if (!zone || (!config && !zone.attributes.vimar_climate_popup)) return dialog.close();
       card.hass = last;
     }, 300);
   } catch (error) {
