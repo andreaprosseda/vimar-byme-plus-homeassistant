@@ -19,6 +19,7 @@ from homeassistant.util import dt as dt_util
 from . import CoordinatorConfigEntry
 from .base_entity import BaseEntity
 from .coordinator import Coordinator
+from .timed_manual_remaining import TimedManualRemaining
 from .vimar.model.component.vimar_sensor import VimarSensor
 from .vimar.utils.logger import log_info
 
@@ -46,7 +47,14 @@ async def async_setup_entry(
     """Set up component based on a config entry."""
     coordinator = entry.runtime_data
     components = coordinator.data.get_sensors()
-    entities = [_build(coordinator, component) for component in components]
+    entities: list[RestoreSensor] = [
+        _build(coordinator, component) for component in components
+    ]
+    entities.extend(
+        TimedManualRemaining(coordinator, zone)
+        for zone in coordinator.data.get_climates()
+        if zone.timed_manual_writable
+    )
     log_info(__name__, f"Sensors found: {len(entities)}")
     async_add_entities(entities, True)
 

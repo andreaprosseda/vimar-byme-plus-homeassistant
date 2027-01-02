@@ -1,6 +1,7 @@
 {
   "domain": "vimar_byme_plus",
   "name": "VIMAR By-me Plus HUB",
+  "after_dependencies": ["http"],
   "codeowners": ["@andreaprosseda"],
   "config_flow": true,
   "dependencies": [],

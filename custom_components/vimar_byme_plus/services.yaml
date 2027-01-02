@@ -1,3 +1,17 @@
+set_season:
+  target:
+    entity:
+      integration: vimar_byme_plus
+      domain: climate
+  fields:
+    season:
+      required: true
+      selector:
+        select:
+          options:
+            - heat
+            - cool
+
 restart:
   fields:
     entry_id:

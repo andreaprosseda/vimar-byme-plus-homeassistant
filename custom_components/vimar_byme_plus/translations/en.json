@@ -43,8 +43,16 @@
                 "title": "Configure VIMAR By-me Plus HUB",
                 "description": "Pick the section to configure.",
                 "menu_options": {
+                    "climate_card": "Climate card",
                     "counters": "Pulse counter type",
                     "realtime": "Real-time auto-refresh interval"
+                }
+            },
+            "climate_card": {
+                "title": "Climate card",
+                "description": "The dashboard card is always available. This option only changes the default thermostat dialog for this gateway.",
+                "data": {
+                    "enabled": "Open Vimar Climate when selecting a thermostat"
                 }
             },
             "counters": {
@@ -67,6 +75,16 @@
         }
     },
     "services": {
+        "set_season": {
+            "name": "Set season",
+            "description": "Switch between heating and cooling without changing the preset or turning the zone on.",
+            "fields": {
+                "season": {
+                    "name": "Season",
+                    "description": "Heating or cooling."
+                }
+            }
+        },
         "restart": {
             "name": "Restart integration",
             "description": "Reload the VIMAR By-me Plus HUB integration. Useful from automations to recover from a stuck connection.",
