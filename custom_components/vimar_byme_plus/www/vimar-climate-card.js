@@ -2882,7 +2882,7 @@ miniTemplate.innerHTML = `
 button{display:flex;flex-direction:column;align-items:flex-end;gap:2px;box-sizing:border-box;
   border:0;background:transparent;color:inherit;padding:0;cursor:pointer;
   font-family:inherit;font-size:12px;line-height:1.1;font-weight:500;white-space:nowrap;margin:auto}
-button.panel{padding:7px 10px;background:var(--ha-card-background,var(--card-background-color,#fff));
+button.panel{padding:var(--mini-padding,7px 10px);background:var(--ha-card-background,var(--card-background-color,#fff));
   color:var(--primary-text-color,#202124);border:1px solid var(--ha-card-border-color,#8884);
   border-radius:var(--ha-card-border-radius,12px);box-shadow:var(--ha-card-box-shadow,none)}
 span{display:inline-flex;align-items:center;gap:3px}
@@ -2891,7 +2891,10 @@ span{display:inline-flex;align-items:center;gap:3px}
 #name[hidden]{display:none}
 #temperature{font-size:18px;font-weight:600}
 #humidity{font-size:14px;color:var(--mini-humidity,#1976d2)}
-#delta{font-size:11px;opacity:.78}
+#delta{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+#delta[data-sign="1"]{color:var(--mini-warmer,color-mix(in srgb,#ff7020 70%,currentColor))}
+#delta[data-sign="-1"]{color:var(--mini-cooler,color-mix(in srgb,#1882eb 75%,currentColor))}
+#delta[data-sign="0"]{opacity:.7}
 ha-icon{--mdc-icon-size:16px;width:16px;height:16px;display:inline-flex}
 #air{--mdc-icon-size:19px;width:19px;height:19px}
 #fan{gap:2px}
@@ -2969,6 +2972,7 @@ class VimarClimateMiniCard extends HTMLElement {
       (Math.round(current*10)-Math.round(a.temperature*10))/10 : null;
     const diff = delta == null ? "" : delta.toLocaleString(locale,{signDisplay:"exceptZero"})+"°";
     show("delta",diff,t("Current temperature minus target")+" "+diff);
+    u.delta.dataset.sign = Math.sign(delta);
     show("humidity",numeric(rh) ? Math.round(rh)+"%" : "");
     show("air_quality",airColors.has(air?.state),t("Air quality")+" ("+air?.state+")");
     if (!u.air.hidden) u.air.style.color = airColors.get(air.state);
